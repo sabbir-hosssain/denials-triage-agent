@@ -1,0 +1,13 @@
+# Fictional procedure codes (D10). Invented for this demo; they stand in for visit-type services that would
+# otherwise need CPT codes (AMA-licensed, never used here). They mean nothing outside this repo.
+synthetic: true
+codes:
+  ZZ001: { gist: "Fictional: telehealth visit, new patient, short" }
+  ZZ002: { gist: "Fictional: telehealth visit, new patient, long" }
+  ZZ003: { gist: "Fictional: telehealth visit, established patient, short" }
+  ZZ004: { gist: "Fictional: telehealth visit, established patient, long" }
+  ZZ010: { gist: "Fictional: behavioural health session, 45 minutes" }
+  ZZ011: { gist: "Fictional: behavioural health session add-on, interactive complexity" }
+  ZZ020: { gist: "Fictional: remote monitoring setup" }
+  ZZ021: { gist: "Fictional: remote monitoring, monthly review" }
+  ZZ030: { gist: "Fictional: lab draw coordination (always bundled into a visit by SH Plan A)" }

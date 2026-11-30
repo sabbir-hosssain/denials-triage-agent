@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sabbir-hosssain/denials-triage-agent/config/payer_rules.schema.json",
+  "title": "Fictional payer rules (docs/SPEC.md §5). Frozen at Gate 1.",
+  "description": "One YAML file per fictional payer under data/universe/payers/. The simulator applies front-end rules first (any failure produces a rejected 277CA and stops), then adjudication rules in list order. Money is a string with two decimal places. Every code a rule emits must come from data/codes/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["payer_id", "name", "plan_type", "synthetic", "rules"],
+  "properties": {
+    "payer_id": { "type": "string", "pattern": "^SH-PLAN-[ABC]$" },
+    "name": { "enum": ["SH Plan A", "SH Plan B", "SH Plan C"] },
+    "plan_type": { "enum": ["commercial", "medicaid_mco", "ma_like"] },
+    "synthetic": { "const": true },
+    "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rule" } }
+  },
+  "$defs": {
+    "money": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{2}$" },
+    "rate": { "type": "string", "pattern": "^0\\.[0-9]{1,4}$|^1\\.0{1,4}$" },
+    "procedure": { "type": "string", "pattern": "^([A-V][0-9]{4}|ZZ[0-9]{3})$" },
+    "procedures": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/procedure" } },
+    "carc": { "type": "string", "pattern": "^([0-9]{1,3}|[A-Z][0-9]{1,2})$" },
+    "rarc": { "type": "string", "pattern": "^(M|MA|N)[0-9]{1,4}$" },
+    "emit_ack": {
+      "description": "A rejected 277CA: claim status category and status code from data/codes/claim_status.yaml.",
+      "type": "object", "additionalProperties": false, "required": ["status_category", "status_code"],
+      "properties": { "status_category": { "type": "string" }, "status_code": { "type": "string" } }
+    },
+    "emit_adj": {
+      "description": "An 835 adjustment: group, CARC and optional RARCs, all from data/codes/.",
+      "type": "object", "additionalProperties": false, "required": ["group", "carc"],
+      "properties": {
+        "group": { "enum": ["CO", "PR", "OA", "PI"] },
+        "carc": { "$ref": "#/$defs/carc" },
+        "rarcs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/rarc" } }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-C]-[0-9]{2}$" },
+        "type": { "enum": ["frontend_required_field", "frontend_member_id_format", "coverage_window", "prior_auth_required", "timely_filing_days", "duplicate_window_days", "non_covered_codes", "bundling_pairs", "requires_info", "cob_secondary", "fee_schedule", "cost_share"] },
+        "note": { "type": "string", "description": "Plain-English description of the invented rule." }
+      },
+      "oneOf": [
+        { "additionalProperties": false, "required": ["id", "type", "field", "emit"],
+          "properties": { "id": {}, "type": { "const": "frontend_required_field" }, "note": {},
+            "field": { "enum": ["member_id", "diagnoses", "rendering_provider", "billing_provider.npi_like", "billing_provider.tax_id_like", "patient.birth_date"] },
+            "emit": { "$ref": "#/$defs/emit_ack" } } },
+        { "additionalProperties": false, "required": ["id", "type", "pattern", "emit"],
+          "properties": { "id": {}, "type": { "const": "frontend_member_id_format" }, "note": {},
+            "pattern": { "type": "string", "description": "Python re.fullmatch pattern the member ID must match." },
+            "emit": { "$ref": "#/$defs/emit_ack" } } },
+        { "additionalProperties": false, "required": ["id", "type", "emit_before", "emit_after"],
+          "properties": { "id": {}, "type": { "const": "coverage_window" }, "note": {},
+            "emit_before": { "$ref": "#/$defs/emit_adj" }, "emit_after": { "$ref": "#/$defs/emit_adj" } } },
+        { "additionalProperties": false, "required": ["id", "type", "codes", "emit"],
+          "properties": { "id": {}, "type": { "const": "prior_auth_required" }, "note": {},
+            "codes": { "$ref": "#/$defs/procedures" }, "emit": { "$ref": "#/$defs/emit_adj" } } },
+        { "additionalProperties": false, "required": ["id", "type", "days", "emit"],
+          "properties": { "id": {}, "type": { "const": "timely_filing_days" }, "note": {},
+            "days": { "type": "integer", "minimum": 1 }, "emit": { "$ref": "#/$defs/emit_adj" } } },
+        { "additionalProperties": false, "required": ["id", "type", "days", "emit"],
+          "properties": { "id": {}, "type": { "const": "duplicate_window_days" }, "note": {},
+            "days": { "type": "integer", "minimum": 0 }, "emit": { "$ref": "#/$defs/emit_adj" } } },
+        { "additionalProperties": false, "required": ["id", "type", "codes", "emit"],
+          "properties": { "id": {}, "type": { "const": "non_covered_codes" }, "note": {},
+            "codes": { "$ref": "#/$defs/procedures" },
+            "emit": { "allOf": [ { "$ref": "#/$defs/emit_adj" }, { "properties": { "group": { "enum": ["CO", "PR"] } } } ] } } },
+        { "additionalProperties": false, "required": ["id", "type", "pairs", "emit"],
+          "properties": { "id": {}, "type": { "const": "bundling_pairs" }, "note": {},
+            "pairs": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["primary", "included"],
+              "properties": { "primary": { "$ref": "#/$defs/procedure" }, "included": { "$ref": "#/$defs/procedure" } } } },
+            "emit": { "$ref": "#/$defs/emit_adj" } } },
+        { "additionalProperties": false, "required": ["id", "type", "codes", "emit"],
+          "properties": { "id": {}, "type": { "const": "requires_info" }, "note": {},
+            "codes": { "$ref": "#/$defs/procedures" },
+            "requires": { "enum": ["prior_auth_ref", "modifier", "second_diagnosis"], "description": "What the claim must carry for these codes." },
+            "emit": { "allOf": [ { "$ref": "#/$defs/emit_adj" }, { "required": ["rarcs"], "properties": { "rarcs": { "minItems": 1 } } } ] } } },
+        { "additionalProperties": false, "required": ["id", "type", "emit"],
+          "properties": { "id": {}, "type": { "const": "cob_secondary" }, "note": {},
+            "emit": { "$ref": "#/$defs/emit_adj" } } },
+        { "additionalProperties": false, "required": ["id", "type", "allowed", "emit"],
+          "properties": { "id": {}, "type": { "const": "fee_schedule" }, "note": {},
+            "allowed": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/procedure" }, "additionalProperties": { "$ref": "#/$defs/money" },
+              "description": "Allowed amount per unit, by procedure code." },
+            "emit": { "allOf": [ { "$ref": "#/$defs/emit_adj" }, { "properties": { "group": { "const": "CO" } } } ] } } },
+        { "additionalProperties": false, "required": ["id", "type"],
+          "properties": { "id": {}, "type": { "const": "cost_share" }, "note": {},
+            "deductible": { "$ref": "#/$defs/money", "description": "Applied first, per claim, to the allowed amount (CARC from emit_deductible)." },
+            "copay": { "$ref": "#/$defs/money", "description": "Applied next, per claim." },
+            "coinsurance_rate": { "$ref": "#/$defs/rate", "description": "Applied last, to what remains of the allowed amount." },
+            "emit_deductible": { "$ref": "#/$defs/emit_adj" }, "emit_copay": { "$ref": "#/$defs/emit_adj" }, "emit_coinsurance": { "$ref": "#/$defs/emit_adj" } } }
+      ]
+    }
+  }
+}

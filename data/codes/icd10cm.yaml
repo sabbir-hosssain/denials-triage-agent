@@ -1,0 +1,17 @@
+# ICD-10-CM subset (CDC/CMS; public). Gists are this project's own words.
+# status: INFERENCE from general knowledge; story E3.1 verifies each against the CDC FY2026 ICD-10-CM tabular list.
+synthetic_descriptions: true
+source: https://www.cdc.gov/nchs/icd/icd-10-cm/
+codes:
+  F41.1:  { gist: "Generalised anxiety disorder", status: INFERENCE }
+  F32.A:  { gist: "Depression, unspecified", status: INFERENCE }
+  F17.210: { gist: "Nicotine dependence, cigarettes, uncomplicated", status: INFERENCE }
+  E11.9:  { gist: "Type 2 diabetes without complications", status: INFERENCE }
+  E66.9:  { gist: "Obesity, unspecified", status: INFERENCE }
+  I10:    { gist: "Essential (primary) hypertension", status: INFERENCE }
+  J06.9:  { gist: "Acute upper respiratory infection, unspecified", status: INFERENCE }
+  M54.50: { gist: "Low back pain, unspecified", status: INFERENCE }
+  R51.9:  { gist: "Headache, unspecified", status: INFERENCE }
+  Z00.00: { gist: "Adult general exam without abnormal findings", status: INFERENCE }
+  Z13.31: { gist: "Screening for depression", status: INFERENCE }
+  Z71.41: { gist: "Alcohol abuse counselling for the patient", status: INFERENCE }

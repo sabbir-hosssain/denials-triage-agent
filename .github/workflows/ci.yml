@@ -1,0 +1,69 @@
+name: ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]   # no label events
+  push:
+    branches: [main]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync && uv run ruff check .
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync && uv run pytest -q -m "not oracle"
+  invariants:
+    # Balancing checks on every generated remit (SPEC §3). Real once E3.3 writes data/x12/.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          uv sync
+          if [ -f tests/data/test_invariants.py ]; then
+            uv run pytest -q tests/data/test_invariants.py
+          else
+            echo "invariants: placeholder until E3.4 adds tests/data/test_invariants.py"
+          fi
+  oracle-conformance:
+    # Parses every generated 837P and 835 with the pinned x12sdk and compares key values with our canonical objects (SPEC §4).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          uv sync
+          if [ -d tests/fixtures/x12 ] || [ -d data/x12 ]; then
+            uv run pytest -q -m oracle
+          else
+            echo "oracle-conformance: placeholder until E1.6 adds fixtures"
+          fi
+  oracle-pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/oracle_pin_check.py
+  score-replay:
+    runs-on: ubuntu-latest
+    env: { TRIAGE_MODE: replay }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          uv sync
+          if [ -f scoring/run.py ]; then
+            uv run python -m scoring.run --mode replay --enforce-gates
+          else
+            echo "score-replay: placeholder until E5.2 adds scoring/run.py"
+          fi
+  redaction:
+    runs-on: ubuntu-latest
+    env: { REDACTION_DENYLIST: "${{ secrets.REDACTION_DENYLIST }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/redaction_check.py

@@ -1,0 +1,14 @@
+# HCPCS Level II subset (CMS; public). Gists are this project's own words.
+# status: FACT = checked against a CMS source on 30 Nov 2026 (named); INFERENCE = from general knowledge,
+# to be verified against the CMS 2026 HCPCS quarterly file in story E3.1 before any scenario uses it.
+synthetic_descriptions: true
+source: https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system
+codes:
+  G2211: { gist: Visit complexity add-on for ongoing care, status: "FACT (CMS CR 14447, transmittal 13753, effective 1 Jan 2026)" }
+  G0444: { gist: Annual depression screening, status: INFERENCE }
+  G0442: { gist: Annual alcohol misuse screening, status: INFERENCE }
+  G0443: { gist: Brief alcohol misuse counselling, status: INFERENCE }
+  G0447: { gist: Behavioural counselling for obesity, status: INFERENCE }
+  G0136: { gist: Social determinants of health risk assessment, status: INFERENCE }
+  Q3014: { gist: Telehealth originating-site facility fee, status: INFERENCE }
+  T1014: { gist: Telehealth transmission per minute (Medicaid use), status: INFERENCE }
