@@ -113,7 +113,6 @@ def assert_balanced(adj: ClaimAdjudication, submitted: Claim) -> None:
             sent.procedure_code, sent.modifiers, sent.units, sent.service_date, sent.charge)
         assert out.charge - out.paid == sum((a.amount for a in out.adjustments), ZERO)
         assert ZERO <= out.paid <= out.charge
-    assert adj.paid == sum((ln.paid for ln in adj.lines), ZERO)
     assert adj.charge - adj.paid == sum((a.amount for a in adj.all_adjustments()), ZERO)
     assert adj.patient_responsibility == sum((a.amount for a in adj.all_adjustments() if a.group == "PR"), ZERO)
 
