@@ -18,7 +18,16 @@ import yaml
 from data.generator import build
 from data.generator import universe as uni
 from triage import codes
-from triage.schema import NON_DENIAL_ADJUSTMENTS, TAXONOMY, ZERO, Remit, ScenarioLabel
+from triage.schema import (
+    NON_DENIAL_ADJUSTMENTS,
+    TAXONOMY,
+    ZERO,
+    Adjustment,
+    ClaimAdjudication,
+    LineAdjudication,
+    Remit,
+    ScenarioLabel,
+)
 from triage.x12 import envelope as env
 from triage.x12.parse_835 import parse_835
 
@@ -321,11 +330,44 @@ def test_the_remit_matches_the_label_on_denial_versus_not(scenario_id: str, corp
         assert has_denial and TAXONOMY[root][0]
 
 
-def test_no_processed_claim_in_the_corpus_pays_nothing_unless_it_is_a_cost_share_only_claim(corpus: dict) -> None:
-    for out in corpus.values():
-        if out.remit is not None and out.remit.payment_amount == ZERO:
-            (adj,) = out.remit.claims
-            assert adj.status in ("paid", "denied")
+def zero_payment_violations(adj) -> list[str]:
+    """Gate 1b (decisions/gate-1b.md, "A processed claim may pay 0.00"; schema.NON_DENIAL_ADJUSTMENTS): a claim that
+    pays 0.00 is EITHER `denied`, with a denial adjustment on every line, OR `paid`, with only cost-share and
+    contractual adjustments. Returns what is wrong; empty means the claim obeys the rule. A claim that pays
+    something is outside the rule."""
+    if adj.paid != ZERO:
+        return []
+    if adj.status == "denied":
+        return [f"line {ln.line_no} of a denied claim has no denial adjustment" for ln in adj.lines
+                if all((a.group, a.carc) in NON_DENIAL_ADJUSTMENTS for a in ln.adjustments)]
+    if adj.status == "paid":
+        return [f"a paid 0.00 claim carries {a.group}-{a.carc}" for a in adj.all_adjustments()
+                if (a.group, a.carc) not in NON_DENIAL_ADJUSTMENTS]
+    return [f"status {adj.status} on a claim that pays 0.00"]
+
+
+def test_every_generated_claim_that_pays_nothing_is_a_denial_on_every_line_or_a_cost_share_only_paid_claim(
+    corpus: dict,
+) -> None:
+    for scenario_id, out in corpus.items():
+        for adj in out.remit.claims if out.remit is not None else ():
+            assert zero_payment_violations(adj) == [], scenario_id
+
+
+def test_the_zero_payment_rule_can_fail() -> None:
+    """Counter-examples built with model_construct, which skips the schema validators that would refuse some of them."""
+    adjustment = lambda group, carc: Adjustment.model_construct(group=group, carc=carc, amount=D("10.00"))
+    line = lambda *adjustments: LineAdjudication.model_construct(line_no=1, adjustments=adjustments)
+    claim = lambda status, *lines: ClaimAdjudication.model_construct(status=status, paid=ZERO, lines=lines)
+    denied_ok = claim("denied", line(adjustment("CO", "96")))
+    assert zero_payment_violations(denied_ok) == []
+    # a "denied" claim whose only adjustment is a write-down or cost share has no denial on its line
+    assert zero_payment_violations(claim("denied", line(adjustment("CO", "45")))) != []
+    assert zero_payment_violations(claim("denied", line(adjustment("CO", "96")), line(adjustment("PR", "1")))) != []
+    # a "paid" 0.00 claim may not carry a denial adjustment; cost share alone is fine
+    assert zero_payment_violations(claim("paid", line(adjustment("PR", "1")))) == []
+    assert zero_payment_violations(claim("paid", line(adjustment("CO", "96")))) != []
+    assert zero_payment_violations(claim("partially_paid", line(adjustment("CO", "96")))) != []
 
 
 # ------------------------------------------------------------------ evidence_expected indexes (decisions/58.md)
