@@ -1,0 +1,37 @@
+{
+  "scenario_id": "S-903",
+  "omit_fields": ["rendering_provider"],
+  "payer": { "id": "SH-PLAN-C", "name": "SH Plan C", "role": "payer", "synthetic": true },
+  "claim": {
+    "claim_id": "TH-0903",
+    "billing_provider": {
+      "id": "BP-001", "name": "TeleHealthSH", "role": "billing_provider",
+      "npi_like": "1000000001", "tax_id_like": "900000001",
+      "address": { "line1": "100 Sample Row", "city": "Fairview", "state": "OH", "zip": "44000" },
+      "synthetic": true
+    },
+    "rendering_provider": {
+      "id": "RP-901", "name": "Dr. Sample Clinician", "role": "rendering_provider", "npi_like": "1000000002",
+      "synthetic": true
+    },
+    "patient": {
+      "id": "PT-9003", "name": "Casey Fixture", "role": "patient", "birth_date": "1955-05-17", "sex": "F",
+      "address": { "line1": "50 Demo Court", "city": "Easton", "state": "CA", "zip": "90001" },
+      "synthetic": true
+    },
+    "coverage": {
+      "payer_id": "SH-PLAN-C", "member_id": "C301AB9003", "plan_type": "ma_like",
+      "effective_from": "2025-01-01", "is_primary": true, "synthetic": true
+    },
+    "diagnoses": ["E11.9"],
+    "lines": [
+      { "line_no": 1, "procedure_code": "G0444", "modifiers": [], "units": "1", "charge": "45.00",
+        "service_date": "2026-05-06", "diagnosis_pointers": [1] }
+    ],
+    "total_charge": "45.00",
+    "submitted_on": "2026-05-08",
+    "prior_auth_ref": null,
+    "frequency_code": "1",
+    "synthetic": true
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0013",
+  "dollars_at_stake": "116.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "116.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[1].adjustments[0].carc",
+      "get_remit_claim:lines[1].rarcs[0]",
+      "get_claim:lines[1].modifiers"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "CO-16 with remark M51 on the add-on line: information is missing, and Plan B rule B-10 says that code needs a modifier. The session line has its authorization reference. Add the modifier and resubmit.",
+    "root_cause": "missing_information",
+    "route": "correct_and_resubmit"
+  },
+  "narrative": "A behavioural health session and its interactive complexity add-on were billed to Plan B; the add-on line has no modifier.",
+  "payer_id": "SH-PLAN-B",
+  "rules_fired": [
+    "B-10",
+    "B-14"
+  ],
+  "scenario_id": "S-013",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}

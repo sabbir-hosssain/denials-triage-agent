@@ -1,0 +1,37 @@
+{
+  "accepted_by_front_end": false,
+  "claim_id": "TH-0032",
+  "dollars_at_stake": "150.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": "B-04",
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "150.00",
+    "evidence_expected": [
+      "get_acknowledgment:accepted",
+      "get_acknowledgment:status_category",
+      "get_acknowledgment:status_code",
+      "get_payer_rules:rules",
+      "get_claim:coverage.member_id",
+      "get_coverage:all"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "The 277CA rejected the claim for an invalid subscriber ID (A7). The member ID on the claim does not match the 8-digit shape in Plan B's rule or the coverage record. Correct the ID and resubmit; this is a rejection, not a denial.",
+    "root_cause": "frontend_rejection",
+    "route": "correct_and_resubmit"
+  },
+  "narrative": "A new-patient telehealth visit billed with a member ID that has one digit too few.",
+  "payer_id": "SH-PLAN-B",
+  "rules_fired": [
+    "B-04"
+  ],
+  "scenario_id": "S-032",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}

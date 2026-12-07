@@ -1,0 +1,10 @@
+{
+  "claim_id": "TH-0032",
+  "accepted": false,
+  "status_category": "A7",
+  "status_code": "33",
+  "message": "SH Plan B rejected the claim before processing (rule B-04): the member ID is not in the format this payer issues.",
+  "total_charge": "150.00",
+  "payer_claim_ref": null,
+  "synthetic": true
+}

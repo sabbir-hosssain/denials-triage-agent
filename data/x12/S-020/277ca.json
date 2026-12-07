@@ -1,0 +1,10 @@
+{
+  "claim_id": "TH-0020",
+  "accepted": false,
+  "status_category": "A7",
+  "status_code": "164",
+  "message": "SH Plan A rejected the claim before processing (rule A-05): the member ID is not in the format this payer issues.",
+  "total_charge": "110.00",
+  "payer_claim_ref": null,
+  "synthetic": true
+}
