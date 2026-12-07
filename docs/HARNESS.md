@@ -19,7 +19,7 @@ The orchestrator writes one row per milestone and asks the architect for minutes
 - STATED by the orchestrator (its own session; not on GitHub): `gh pr checks --watch` exited with an error when started before checks had registered, and the orchestrator restarted it each time.
 
 ## Process slips (bootstrap session)
-- The bootstrap agent passed text through a heredoc in its own shell twice: a commit message on 30 Nov, before the repo's hooks were active, and an empty no-op on 7 Dec. Neither changed anything. The hook blocks heredocs for agents that run inside the repo.
+- The bootstrap agent passed text through a heredoc in its own shell three times: a commit message on 30 Nov, before the repo's hooks were active, and two empty no-ops on 7 Dec (Gate 1 close-out and the Gate 1b PR). None changed anything. That agent runs outside the repo's Claude Code hooks; the hook blocks heredocs for agents that run inside the repo.
 
 ## Sources
 - M1 run 1 row: merged PRs #45, #46, #47, #48, #49, #51, #54, #55, #56 and open PR #52, with their verdict comments (fix rounds = changes-requested verdicts per PR); issues #50 and #53; `ci` runs on main for b31a660, 0c66b89, a4d098f, aad0ad4, f4d161d, ec3f618, ae409cc; test counts from the reviewer verdicts on PR #56 (450) and PR #49 (721); review queue = each PR's last check `completedAt` on GitHub to the orchestrator's dispatch time in its session (STATED by the orchestrator; not on GitHub).

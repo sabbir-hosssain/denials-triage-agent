@@ -168,8 +168,8 @@ def test_render_rejects_malformed_body_segments(segment: tuple[str, ...]) -> Non
 
 
 def test_component_separator_is_allowed_in_body_elements() -> None:
-    text = env.render(_envelope(), (("SV1", "HC:ZZ003:95", "150.00", "UN", "1"),))
-    assert "SV1*HC:ZZ003:95*150.00*UN*1~" in text
+    text = env.render(_envelope(), (("SV1", "HC:ZZ003:GT", "150.00", "UN", "1"),))
+    assert "SV1*HC:ZZ003:GT*150.00*UN*1~" in text
 
 
 # ---------------------------------------------------------------- envelope validation

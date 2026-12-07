@@ -103,7 +103,7 @@ def service_lines(draw: st.DrawFn, line_no: int) -> ServiceLine:
     return ServiceLine(
         line_no=line_no,
         procedure_code=draw(st.sampled_from(CODES)),
-        modifiers=draw(st.sampled_from([(), ("95",)])),
+        modifiers=draw(st.sampled_from([(), ("GT",)])),
         units=Decimal(draw(st.sampled_from(["1", "2", "0.5", "1.25"]))),
         charge=draw(st.integers(min_value=1, max_value=50_000).map(lambda cents: Decimal(cents) / 100)),
         service_date=DAY0 + timedelta(days=draw(st.sampled_from([-90, 0, 0, 1, 5, 40]))),
@@ -192,7 +192,7 @@ def remit_for(payer: rules.PayerRules, adjudications: tuple[ClaimAdjudication, .
         payer=Party(id=payer.payer_id, name=payer.name, role="payer"),
         payee=payee,
         payment_amount=total,
-        payment_method="NON" if total == ZERO else "ACH",
+        payment_method="NON" if total == ZERO else "CHK",
         payment_date=date(2026, 3, 20),
         trace_number="TRN0000001",
         claims=adjudications,

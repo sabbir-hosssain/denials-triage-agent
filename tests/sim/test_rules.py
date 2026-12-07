@@ -23,7 +23,7 @@ PAYER: dict = {
     "plan_type": "commercial",
     "synthetic": True,
     "rules": [
-        {"id": "A-01", "type": "frontend_required_field", "field": "member_id", "emit": ACK},
+        {"id": "A-01", "type": "frontend_required_field", "field": "rendering_provider", "emit": ACK},
         {"id": "A-02", "type": "frontend_member_id_format", "pattern": "SHA[0-9]{8}",
          "emit": {"status_category": "A7", "status_code": "164"}},
         {"id": "A-03", "type": "coverage_window",

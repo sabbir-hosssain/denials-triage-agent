@@ -114,10 +114,10 @@ def test_rejection_uses_the_codes_of_the_rule_that_fired_not_fixed_ones(tmp_path
     assert_rejected(frontend.apply_frontend(submitted, payer(tmp_path, rule)), submitted, rule)
 
 
-def test_blank_member_id_counts_as_missing(tmp_path: Path) -> None:
-    rule = required_rule("member_id")
+def test_blank_member_id_fails_the_format_rule(tmp_path: Path) -> None:
+    """Gate 1b (#50): a missing member ID is no longer a required-field edit; it fails the payer's format edit."""
     submitted = claim(member_id="   ")
-    assert_rejected(frontend.apply_frontend(submitted, payer(tmp_path, rule)), submitted, rule)
+    assert_rejected(frontend.apply_frontend(submitted, payer(tmp_path, FORMAT_RULE)), submitted, FORMAT_RULE)
 
 
 @pytest.mark.parametrize("member_id", ["SHB00000001", "SHA0000001", "SHA00000001X", "xSHA00000001", "sha00000001"])
@@ -132,8 +132,8 @@ def test_member_id_that_matches_the_pattern_is_accepted(tmp_path: Path) -> None:
 
 
 def test_first_failing_rule_in_file_order_decides_the_rejection(tmp_path: Path) -> None:
-    required = required_rule("member_id")
-    submitted = claim(member_id="")  # fails both rules
+    required = required_rule("rendering_provider")
+    submitted = without(claim(member_id=""), "rendering_provider")  # fails both rules
     assert_rejected(frontend.apply_frontend(submitted, payer(tmp_path, required, FORMAT_RULE)), submitted, required)
     assert_rejected(frontend.apply_frontend(submitted, payer(tmp_path, FORMAT_RULE, required)), submitted,
                     FORMAT_RULE)
@@ -141,7 +141,7 @@ def test_first_failing_rule_in_file_order_decides_the_rejection(tmp_path: Path) 
 
 def test_a_passing_rule_before_a_failing_one_does_not_hide_the_failure(tmp_path: Path) -> None:
     submitted = claim(member_id="BAD")
-    rule_list = (required_rule("member_id"), ADJUDICATION_RULE, FORMAT_RULE)
+    rule_list = (required_rule("rendering_provider"), ADJUDICATION_RULE, FORMAT_RULE)
     assert_rejected(frontend.apply_frontend(submitted, payer(tmp_path, *rule_list)), submitted, FORMAT_RULE)
 
 
@@ -210,8 +210,8 @@ def test_payer_claim_ref_is_the_same_in_a_fresh_process(tmp_path: Path, hash_see
 
 
 def test_payer_claim_ref_differs_by_claim_seed_and_payer(tmp_path: Path) -> None:
-    plan_a = payer(tmp_path, required_rule("member_id"))
-    plan_b = payer(tmp_path, required_rule("member_id", rule_id="B-10"), letter="B")
+    plan_a = payer(tmp_path, required_rule("rendering_provider"))
+    plan_b = payer(tmp_path, required_rule("rendering_provider", rule_id="B-10"), letter="B")
 
     def ref(submitted: Claim, plan: rules.PayerRules, seed: int = 0) -> str | None:
         return frontend.apply_frontend(submitted, plan, seed=seed).acknowledgment.payer_claim_ref
@@ -236,7 +236,7 @@ def test_payer_claim_ref_is_safe_to_place_in_an_x12_element(tmp_path: Path) -> N
 @pytest.mark.parametrize("member_id", [MEMBER_ID, "BAD", ""])
 def test_message_is_our_own_words_and_carries_no_patient_data(tmp_path: Path, member_id: str) -> None:
     submitted = claim(member_id=member_id)
-    ack = frontend.apply_frontend(submitted, payer(tmp_path, required_rule("member_id"), FORMAT_RULE)).acknowledgment
+    ack = frontend.apply_frontend(submitted, payer(tmp_path, required_rule("rendering_provider"), FORMAT_RULE)).acknowledgment
     assert ack.message.strip()
     assert PATIENT_NAME not in ack.message
     assert not member_id or member_id not in ack.message

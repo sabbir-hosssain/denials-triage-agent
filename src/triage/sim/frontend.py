@@ -25,12 +25,10 @@ ACCEPTED_CODE = "20"
 REF_DIGEST_CHARS = 12
 
 # The `field` values config/payer_rules.schema.json allows, and where each lives on the canonical Claim.
+# Gate 1b (#50): only situational fields whose absence leaves a structurally valid 837P.
 REQUIRED_FIELDS: Mapping[str, Callable[[Claim], Any]] = {
-    "member_id": lambda c: c.coverage.member_id,
-    "diagnoses": lambda c: c.diagnoses,
     "rendering_provider": lambda c: c.rendering_provider,
     "billing_provider.npi_like": lambda c: c.billing_provider.npi_like,
-    "billing_provider.tax_id_like": lambda c: c.billing_provider.tax_id_like,
     "patient.birth_date": lambda c: c.patient.birth_date,
 }
 

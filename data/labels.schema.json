@@ -41,7 +41,7 @@
         },
         "omit_fields": {
           "type": "array", "uniqueItems": true,
-          "items": { "enum": ["member_id", "diagnoses", "rendering_provider", "billing_provider.npi_like", "billing_provider.tax_id_like", "patient.birth_date"] },
+          "items": { "enum": ["rendering_provider", "billing_provider.npi_like", "patient.birth_date"] },
           "description": "Fields deliberately left off the 837P to trigger a front-end rejection."
         },
         "prior_claims": {
