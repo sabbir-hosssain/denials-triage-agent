@@ -7,7 +7,7 @@ On the carrier `m1-carrier` (model-input stories; HARNESS_DESIGN §2; merges to 
 Active (by lane): sim #20 (E2.2), builder dispatched · data #25 (E3.2), data-author dispatched, PR goes to `m1-carrier` · x12: dispatch #14 (E1.2) after this merge. Agent and scoring lanes idle until M3 (docs/PLAN.md §3). Blocked (architect): none for M1.
 M1 exit: generator produces 837P, 277CA and 835 for all 40 scenarios; oracle job green; invariants hold; data tests pass.
 For Gate 2 (read decisions/13.md, 19.md, 24.md before repeating): unenforced payer-file conventions (#19); mapping rows no rule type can emit (#24); envelope values X12_SUBSET §1 leaves open (#13).
-Oracle: the `oracle-conformance` job is a placeholder until E1.6 adds fixtures (PR #45 comment 7489054410 names the run); green there is not oracle evidence yet.
+Oracle: the `oracle-conformance` job is a placeholder until E1.6 adds fixtures (PR #45 comment 7488895993 names the run); green there is not oracle evidence yet.
 Harness metrics (review queue time, orchestrator catches) are kept for docs/HARNESS.md at the M1 close, with their GitHub timestamps; they are not repeated here.
 Verified at bootstrap: x12sdk 3.2.0 covers 837P (X222A2) and 835 (X221A1), not 277CA (X214) (decisions/M0.md).
 Repo settings: main protected, strict, 8 required checks; auto-merge off, so merge with `gh pr merge --squash` after the merge check (no `--auto`).
