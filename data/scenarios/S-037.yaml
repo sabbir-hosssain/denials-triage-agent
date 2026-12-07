@@ -1,0 +1,37 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-037
+split: test
+synthetic: true
+narrative: A long established-patient visit, billed once and paid by Plan A.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0007
+  member_id: A100000007
+  rendering_provider_id: RP-001
+  submitted_on: '2026-07-25'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ004
+    modifiers: []
+    units: '1'
+    charge: '170.00'
+    service_date: '2026-07-21'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-15
+- A-16
+label:
+  root_cause: trap_patient_responsibility
+  route: bill_patient
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:status
+  - get_remit_claim:patient_responsibility
+  - get_remit_claim:claim_adjustments[0].group
+  label_rationale: Not a denial. Plan A paid at its fee schedule; the PR copay and coinsurance are the patient's share. After
+    posting, bill the patient.

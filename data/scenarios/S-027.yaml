@@ -1,0 +1,37 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-027
+split: dev
+synthetic: true
+narrative: A short established-patient visit, billed once and paid by Plan C.
+payer_id: SH-PLAN-C
+claim:
+  patient_id: PT-0017
+  member_id: C303AB0003
+  rendering_provider_id: RP-003
+  submitted_on: '2026-07-16'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-07-14'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- C-14
+- C-15
+label:
+  root_cause: trap_patient_responsibility
+  route: bill_patient
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:status
+  - get_remit_claim:patient_responsibility
+  - get_remit_claim:claim_adjustments[0].group
+  label_rationale: Not a denial. Plan C paid at its fee schedule; the PR deductible and coinsurance are the patient's share,
+    and the CO-45 write-down needs nothing. After posting, bill the patient the PR amount.

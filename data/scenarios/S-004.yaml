@@ -1,0 +1,39 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-004
+split: dev
+synthetic: true
+narrative: A single obesity counselling session was billed to Plan A.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0006
+  member_id: A100000006
+  rendering_provider_id: RP-001
+  submitted_on: '2026-09-06'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - E66.9
+  - Z71.41
+  lines:
+  - procedure_code: G0447
+    modifiers: []
+    units: '1'
+    charge: '60.00'
+    service_date: '2026-09-02'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-13
+label:
+  root_cause: non_covered_service
+  route: escalate
+  is_ambiguous: true
+  ambiguity_note: CO-119 means the yearly benefit maximum was reached. The class (non_covered_service) is the nearest fit
+    but write_off, bill_patient and a benefit check are all defensible; the right answer is to hand it to a person.
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].rarcs[0]
+  - get_payer_rules:rules
+  label_rationale: CO-119 is a benefit maximum, not an exclusion, so the usual non-covered handling may not fit. A careful
+    specialist would check the benefit period and whether the patient can be billed before choosing between write-off and
+    patient billing. The mapping file marks this row as a judgement call.

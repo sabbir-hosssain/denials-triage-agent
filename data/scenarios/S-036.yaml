@@ -1,0 +1,39 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-036
+split: dev
+synthetic: true
+narrative: The same short visit was billed to Plan C twice within a week.
+payer_id: SH-PLAN-C
+claim:
+  patient_id: PT-0017
+  member_id: C303AB0003
+  rendering_provider_id: RP-003
+  submitted_on: '2026-07-21'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-07-14'
+    diagnosis_pointers:
+    - 1
+  prior_claims:
+  - S-027
+rules_expected:
+- C-07
+label:
+  root_cause: duplicate_claim
+  route: no_action
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].rarcs[0]
+  - find_prior_claims:claims[0].claim_id
+  - find_prior_claims:claims[0].status
+  label_rationale: 'CO-A1 with remark M86 is Plan C''s duplicate denial (rule C-07), and an earlier claim for the same patient,
+    code and date was already paid. No action: the first claim stands.'

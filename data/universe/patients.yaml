@@ -3,70 +3,70 @@
 # Coverage fields match triage.schema.Coverage. A patient is always the subscriber (docs/X12_SUBSET.md).
 #
 # Special cases the scenarios (E3.2) can lean on:
-#   PT-021, PT-022, PT-023  coverage terminated in 2026 (service after the end date -> coverage_inactive)
-#   PT-024, PT-028          Plan A primary with a secondary coverage (other_payer_primary when billed to the secondary)
-#   PT-025                  Plan C primary with Plan A secondary
-#   PT-026                  Plan A coverage that starts 2026-07-01 (service before it -> coverage_inactive)
-#   PT-027                  Plan A ended 2026-05-31, Plan B began 2026-06-01 (billed to the old payer -> bill_other_payer)
+#   PT-0021, PT-0022, PT-0023  coverage terminated in 2026 (service after the end date -> coverage_inactive)
+#   PT-0024, PT-0028          Plan A primary with a secondary coverage (other_payer_primary when billed to the secondary)
+#   PT-0025                  Plan C primary with Plan A secondary
+#   PT-0026                  Plan A coverage that starts 2026-07-01 (service before it -> coverage_inactive)
+#   PT-0027                  Plan A ended 2026-05-31, Plan B began 2026-06-01 (billed to the old payer -> bill_other_payer)
 synthetic: true
 patients:
-  - { id: PT-001, name: "Odalys Brenwick", birth_date: 1984-03-12, sex: F, address: { line1: "12 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
+  - { id: PT-0001, name: "Odalys Brenwick", birth_date: 1984-03-12, sex: F, address: { line1: "12 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000001, plan_type: commercial, effective_from: 2025-01-01, synthetic: true } ] }
-  - { id: PT-002, name: "Tavish Lorrimer", birth_date: 1991-11-02, sex: M, address: { line1: "14 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
+  - { id: PT-0002, name: "Tavish Lorrimer", birth_date: 1991-11-02, sex: M, address: { line1: "14 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000002, plan_type: commercial, effective_from: 2025-01-01, synthetic: true } ] }
-  - { id: PT-003, name: "Perpetua Nolwenn", birth_date: 1977-07-30, sex: F, address: { line1: "16 Sample Row", city: Riverton, state: OH, zip: "44002" }, synthetic: true,
+  - { id: PT-0003, name: "Perpetua Nolwenn", birth_date: 1977-07-30, sex: F, address: { line1: "16 Sample Row", city: Riverton, state: OH, zip: "44002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000003, plan_type: commercial, effective_from: 2024-06-01, synthetic: true } ] }
-  - { id: PT-004, name: "Casimir Oddvar", birth_date: 1968-01-19, sex: M, address: { line1: "18 Sample Row", city: Riverton, state: OH, zip: "44002" }, synthetic: true,
+  - { id: PT-0004, name: "Casimir Oddvar", birth_date: 1968-01-19, sex: M, address: { line1: "18 Sample Row", city: Riverton, state: OH, zip: "44002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000004, plan_type: commercial, effective_from: 2024-06-01, synthetic: true } ] }
-  - { id: PT-005, name: "Wilhelmina Fairchild-Oku", birth_date: 1995-05-05, sex: F, address: { line1: "20 Sample Row", city: Lakeside, state: OH, zip: "44003" }, synthetic: true,
+  - { id: PT-0005, name: "Wilhelmina Fairchild-Oku", birth_date: 1995-05-05, sex: F, address: { line1: "20 Sample Row", city: Lakeside, state: OH, zip: "44003" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000005, plan_type: commercial, effective_from: 2025-03-01, synthetic: true } ] }
-  - { id: PT-006, name: "Ignatius Prewitt", birth_date: 1982-09-23, sex: M, address: { line1: "22 Sample Row", city: Lakeside, state: OH, zip: "44003" }, synthetic: true,
+  - { id: PT-0006, name: "Ignatius Prewitt", birth_date: 1982-09-23, sex: M, address: { line1: "22 Sample Row", city: Lakeside, state: OH, zip: "44003" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000006, plan_type: commercial, effective_from: 2025-03-01, synthetic: true } ] }
-  - { id: PT-007, name: "Saoirse Valdemar", birth_date: 1999-12-14, sex: F, address: { line1: "24 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
+  - { id: PT-0007, name: "Saoirse Valdemar", birth_date: 1999-12-14, sex: F, address: { line1: "24 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000007, plan_type: commercial, effective_from: 2026-01-01, synthetic: true } ] }
-  - { id: PT-008, name: "Bartholomew Quillon", birth_date: 1973-04-08, sex: M, address: { line1: "26 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
+  - { id: PT-0008, name: "Bartholomew Quillon", birth_date: 1973-04-08, sex: M, address: { line1: "26 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000008, plan_type: commercial, effective_from: 2026-01-01, synthetic: true } ] }
-  - { id: PT-009, name: "Linnea Ashgrove", birth_date: 1990-02-27, sex: F, address: { line1: "30 Test Lane", city: Marlow, state: TX, zip: "75001" }, synthetic: true,
+  - { id: PT-0009, name: "Linnea Ashgrove", birth_date: 1990-02-27, sex: F, address: { line1: "30 Test Lane", city: Marlow, state: TX, zip: "75001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-B, member_id: B20000001, plan_type: medicaid_mco, effective_from: 2025-01-01, synthetic: true } ] }
-  - { id: PT-010, name: "Dashiell Tormund", birth_date: 2001-08-16, sex: M, address: { line1: "32 Test Lane", city: Marlow, state: TX, zip: "75001" }, synthetic: true,
+  - { id: PT-0010, name: "Dashiell Tormund", birth_date: 2001-08-16, sex: M, address: { line1: "32 Test Lane", city: Marlow, state: TX, zip: "75001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-B, member_id: B20000002, plan_type: medicaid_mco, effective_from: 2025-01-01, synthetic: true } ] }
-  - { id: PT-011, name: "Philomena Rathbourne", birth_date: 1986-10-01, sex: F, address: { line1: "34 Test Lane", city: Marlow, state: TX, zip: "75001" }, synthetic: true,
+  - { id: PT-0011, name: "Philomena Rathbourne", birth_date: 1986-10-01, sex: F, address: { line1: "34 Test Lane", city: Marlow, state: TX, zip: "75001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-B, member_id: B20000003, plan_type: medicaid_mco, effective_from: 2025-05-01, synthetic: true } ] }
-  - { id: PT-012, name: "Everard Mossgate", birth_date: 1979-06-21, sex: M, address: { line1: "36 Test Lane", city: Hollis, state: TX, zip: "75002" }, synthetic: true,
+  - { id: PT-0012, name: "Everard Mossgate", birth_date: 1979-06-21, sex: M, address: { line1: "36 Test Lane", city: Hollis, state: TX, zip: "75002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-B, member_id: B20000004, plan_type: medicaid_mco, effective_from: 2025-05-01, synthetic: true } ] }
-  - { id: PT-013, name: "Calliope Dunmore", birth_date: 1993-03-03, sex: F, address: { line1: "38 Test Lane", city: Hollis, state: TX, zip: "75002" }, synthetic: true,
+  - { id: PT-0013, name: "Calliope Dunmore", birth_date: 1993-03-03, sex: F, address: { line1: "38 Test Lane", city: Hollis, state: TX, zip: "75002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-B, member_id: B20000005, plan_type: medicaid_mco, effective_from: 2026-01-01, synthetic: true } ] }
-  - { id: PT-014, name: "Rafferty Ellowen", birth_date: 1988-12-09, sex: M, address: { line1: "40 Test Lane", city: Hollis, state: TX, zip: "75002" }, synthetic: true,
+  - { id: PT-0014, name: "Rafferty Ellowen", birth_date: 1988-12-09, sex: M, address: { line1: "40 Test Lane", city: Hollis, state: TX, zip: "75002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-B, member_id: B20000006, plan_type: medicaid_mco, effective_from: 2026-01-01, synthetic: true } ] }
-  - { id: PT-015, name: "Gwendolyn Hartigan-Vale", birth_date: 1955-05-17, sex: F, address: { line1: "50 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
+  - { id: PT-0015, name: "Gwendolyn Hartigan-Vale", birth_date: 1955-05-17, sex: F, address: { line1: "50 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-C, member_id: C301AB0001, plan_type: ma_like, effective_from: 2025-01-01, synthetic: true } ] }
-  - { id: PT-016, name: "Leopold Wrenfield", birth_date: 1949-09-09, sex: M, address: { line1: "52 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
+  - { id: PT-0016, name: "Leopold Wrenfield", birth_date: 1949-09-09, sex: M, address: { line1: "52 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-C, member_id: C302AB0002, plan_type: ma_like, effective_from: 2025-01-01, synthetic: true } ] }
-  - { id: PT-017, name: "Marguerite Tolliver", birth_date: 1952-02-14, sex: F, address: { line1: "54 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
+  - { id: PT-0017, name: "Marguerite Tolliver", birth_date: 1952-02-14, sex: F, address: { line1: "54 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-C, member_id: C303AB0003, plan_type: ma_like, effective_from: 2024-07-01, synthetic: true } ] }
-  - { id: PT-018, name: "Anselm Brightwater", birth_date: 1958-11-26, sex: M, address: { line1: "56 Demo Court", city: Northgate, state: CA, zip: "90002" }, synthetic: true,
+  - { id: PT-0018, name: "Anselm Brightwater", birth_date: 1958-11-26, sex: M, address: { line1: "56 Demo Court", city: Northgate, state: CA, zip: "90002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-C, member_id: C304AB0004, plan_type: ma_like, effective_from: 2024-07-01, synthetic: true } ] }
-  - { id: PT-019, name: "Rosalind Kestrel-Amadi", birth_date: 1961-04-04, sex: F, address: { line1: "58 Demo Court", city: Northgate, state: CA, zip: "90002" }, synthetic: true,
+  - { id: PT-0019, name: "Rosalind Kestrel-Amadi", birth_date: 1961-04-04, sex: F, address: { line1: "58 Demo Court", city: Northgate, state: CA, zip: "90002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-C, member_id: C305AB0005, plan_type: ma_like, effective_from: 2026-01-01, synthetic: true } ] }
-  - { id: PT-020, name: "Thaddeus Pemberly", birth_date: 1947-08-31, sex: M, address: { line1: "60 Demo Court", city: Northgate, state: CA, zip: "90002" }, synthetic: true,
+  - { id: PT-0020, name: "Thaddeus Pemberly", birth_date: 1947-08-31, sex: M, address: { line1: "60 Demo Court", city: Northgate, state: CA, zip: "90002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-C, member_id: C306AB0006, plan_type: ma_like, effective_from: 2026-01-01, synthetic: true } ] }
-  - { id: PT-021, name: "Isolde Marchbanks", birth_date: 1985-01-25, sex: F, address: { line1: "62 Sample Row", city: Riverton, state: OH, zip: "44002" }, synthetic: true,
+  - { id: PT-0021, name: "Isolde Marchbanks", birth_date: 1985-01-25, sex: F, address: { line1: "62 Sample Row", city: Riverton, state: OH, zip: "44002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000021, plan_type: commercial, effective_from: 2025-01-01, effective_to: 2026-03-31, synthetic: true } ] }
-  - { id: PT-022, name: "Fenwick Aldous", birth_date: 1996-06-12, sex: M, address: { line1: "64 Test Lane", city: Marlow, state: TX, zip: "75001" }, synthetic: true,
+  - { id: PT-0022, name: "Fenwick Aldous", birth_date: 1996-06-12, sex: M, address: { line1: "64 Test Lane", city: Marlow, state: TX, zip: "75001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-B, member_id: B20000022, plan_type: medicaid_mco, effective_from: 2025-06-01, effective_to: 2026-02-28, synthetic: true } ] }
-  - { id: PT-023, name: "Hesper Lindqvist-Rowe", birth_date: 1951-10-20, sex: F, address: { line1: "66 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
+  - { id: PT-0023, name: "Hesper Lindqvist-Rowe", birth_date: 1951-10-20, sex: F, address: { line1: "66 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-C, member_id: C323AB0023, plan_type: ma_like, effective_from: 2024-01-01, effective_to: 2026-04-30, synthetic: true } ] }
-  - { id: PT-024, name: "Ottoline Strand", birth_date: 1992-07-07, sex: F, address: { line1: "68 Sample Row", city: Lakeside, state: OH, zip: "44003" }, synthetic: true,
+  - { id: PT-0024, name: "Ottoline Strand", birth_date: 1992-07-07, sex: F, address: { line1: "68 Sample Row", city: Lakeside, state: OH, zip: "44003" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000024, plan_type: commercial, effective_from: 2025-01-01, is_primary: true, synthetic: true },
                    { payer_id: SH-PLAN-B, member_id: B20000024, plan_type: medicaid_mco, effective_from: 2025-01-01, is_primary: false, synthetic: true } ] }
-  - { id: PT-025, name: "Lucan Heathwood", birth_date: 1956-03-29, sex: M, address: { line1: "70 Demo Court", city: Northgate, state: CA, zip: "90002" }, synthetic: true,
+  - { id: PT-0025, name: "Lucan Heathwood", birth_date: 1956-03-29, sex: M, address: { line1: "70 Demo Court", city: Northgate, state: CA, zip: "90002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-C, member_id: C325AB0025, plan_type: ma_like, effective_from: 2025-01-01, is_primary: true, synthetic: true },
                    { payer_id: SH-PLAN-A, member_id: A100000025, plan_type: commercial, effective_from: 2025-01-01, is_primary: false, synthetic: true } ] }
-  - { id: PT-026, name: "Merrin Castellane", birth_date: 1989-09-18, sex: F, address: { line1: "72 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
+  - { id: PT-0026, name: "Merrin Castellane", birth_date: 1989-09-18, sex: F, address: { line1: "72 Sample Row", city: Fairview, state: OH, zip: "44001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000026, plan_type: commercial, effective_from: 2026-07-01, synthetic: true } ] }
-  - { id: PT-027, name: "Jorund Beaumaris", birth_date: 1994-02-02, sex: M, address: { line1: "74 Sample Row", city: Riverton, state: OH, zip: "44002" }, synthetic: true,
+  - { id: PT-0027, name: "Jorund Beaumaris", birth_date: 1994-02-02, sex: M, address: { line1: "74 Sample Row", city: Riverton, state: OH, zip: "44002" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000027, plan_type: commercial, effective_from: 2025-01-01, effective_to: 2026-05-31, synthetic: true },
                    { payer_id: SH-PLAN-B, member_id: B20000027, plan_type: medicaid_mco, effective_from: 2026-06-01, synthetic: true } ] }
-  - { id: PT-028, name: "Evangeline Rushmere", birth_date: 1960-12-24, sex: F, address: { line1: "76 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
+  - { id: PT-0028, name: "Evangeline Rushmere", birth_date: 1960-12-24, sex: F, address: { line1: "76 Demo Court", city: Easton, state: CA, zip: "90001" }, synthetic: true,
       coverages: [ { payer_id: SH-PLAN-A, member_id: A100000028, plan_type: commercial, effective_from: 2025-01-01, is_primary: true, synthetic: true },
                    { payer_id: SH-PLAN-C, member_id: C328AB0028, plan_type: ma_like, effective_from: 2025-01-01, is_primary: false, synthetic: true } ] }

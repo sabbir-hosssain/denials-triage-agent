@@ -1,0 +1,34 @@
+# Labels card: the scenario corpus
+
+Everything here is synthetic (`synthetic: true`). The providers, patients, payers (SH Plan A, B, C) and their rules are invented. Nothing describes a real payer, patient or provider.
+
+## What this is
+
+A labelled corpus of 40 scenarios (`data/scenarios/S-001.yaml` to `S-040.yaml`): 26 in the dev split and 14 in the test split. Each spec holds the claim inputs, the payer, the payer rule IDs that must fire, and a label: `root_cause`, `route`, `is_ambiguous` (with a note), `evidence_expected` and `label_rationale`. `dollars_at_stake` is not in the specs. Code computes it from the simulator output.
+
+## How the labels were written
+
+By a non-biller with AI help, from the scenario design. Each label says what a careful billing specialist would conclude from the 835 (or the 277CA for a rejection) and the claim. It is not a biller's or a coder's judgement, and nobody with billing experience has certified it. The labels were written without reading the agent, its tools or its prompts, so they are not fitted to its behaviour. A Gate 2 spot-check by a person is how the code and rule meanings get checked.
+
+The code-to-class mapping is `data/codes/mapping.yaml`. Every row of it is also an inference.
+
+## Coverage
+
+- Test split: every one of the 11 classes at least once, each trap at least twice, plus one ambiguous scenario labelled `abstain`.
+- Dev split: every class at least once, plus four ambiguous scenarios.
+- Five scenarios are ambiguous (12.5%). Two are CO-119 benefit-maximum denials, the one mapping candidate row the invented payer rules can generate. Three are claims with two unrelated denial classes, where the mapping says to abstain and escalate. Each has an `ambiguity_note`.
+- Duplicate scenarios point at an earlier clean paid scenario (`prior_claims`), so the duplicate claim is checkable.
+
+## Limits
+
+1. **Small and hand-built.** 40 scenarios cannot measure real-world accuracy. Counts are for a demo, not a benchmark. One scenario moves a rate by 2.5 points, or 7 points in the 14-scenario test split.
+2. **Invented payers.** Payer rules are made up and simpler than real ones. Each scenario fires one or two rules, so the corpus is cleaner than real remits.
+3. **Judgement calls in the routes.** Several routes are the author's reading, not a fact in the data:
+   - Timely filing: appeal when the claim is no more than 30 days past the payer's limit (proof of earlier submission may exist), write off when later. The 30 days is an invented cut-off. The data cannot show whether proof exists.
+   - Plan B claims paid with only a small flat copay are labelled `trap_contractual_adjustment` (no action), on the reading that a copay is collected at the visit. Plan A and Plan C claims, which have coinsurance or a deductible, are labelled `trap_patient_responsibility` (bill the patient). The 835 does not say whether a copay was collected. See decisions/25.md.
+   - Coverage ended with no other coverage: `investigate`. With other active coverage: `bill_other_payer`.
+   - Prior authorization missing: `appeal` (retroactive authorization) in every case. No scenario is labelled `write_off` for this class.
+   - Non-covered service: `bill_patient` only for the PR-group denial (the patient agreed in advance, INFERENCE), otherwise `write_off`.
+4. **Not covered.** CO-253 (sequestration), CO-31, CO-198, CO-146 and CO-50 cannot be generated from the current rule types, so no scenario has them. Reversals, payer-level adjustments and multi-claim remits are out of scope.
+5. **Evidence references are a plan.** `evidence_expected` entries are `tool:field` paths written from the tool contract (docs/TOOLS.md) before the simulator exists. The generator story may need to adjust a path; a correct cite of the same fact should count.
+6. **Labels are frozen once `data/scenarios/LOCKED` exists.** Until then they may change, only with a note in decisions.

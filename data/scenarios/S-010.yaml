@@ -1,0 +1,39 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-010
+split: test
+synthetic: true
+narrative: A short established-patient visit was billed to Plan A without the patient's date of birth.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0008
+  member_id: A100000008
+  rendering_provider_id: RP-001
+  submitted_on: '2026-10-24'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-10-20'
+    diagnosis_pointers:
+    - 1
+  omit_fields:
+  - patient.birth_date
+rules_expected:
+- A-03
+label:
+  root_cause: frontend_rejection
+  route: correct_and_resubmit
+  is_ambiguous: false
+  evidence_expected:
+  - get_acknowledgment:accepted
+  - get_acknowledgment:status_category
+  - get_acknowledgment:status_code
+  - get_payer_rules:rules
+  label_rationale: 'The 277CA returned the claim unprocessed (A6, field 158: date of birth). It was never adjudicated, so
+    there is no denial. Add the date of birth and resubmit.'
