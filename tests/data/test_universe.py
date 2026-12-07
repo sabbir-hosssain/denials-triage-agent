@@ -94,7 +94,9 @@ def test_payer_file_is_valid_against_the_schema(key: str) -> None:
 @pytest.mark.parametrize("key", sorted(PAYERS))
 def test_rule_ids_are_unique_ordered_and_carry_the_plan_letter(key: str) -> None:
     ids = [r["id"] for r in PAYERS[key]["rules"]]
-    assert len(set(ids)) == len(ids) and ids == sorted(ids)
+    # Unique, never renumbered (decisions/<#58>.md): a rule added after a removal gets a new number (C-16), and the
+    # front-end-first order test below is the order requirement, so the ids need not be ascending.
+    assert len(set(ids)) == len(ids)
     assert all(i.startswith(f"{key}-") for i in ids)
 
 

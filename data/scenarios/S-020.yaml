@@ -2,11 +2,11 @@
 scenario_id: S-020
 split: dev
 synthetic: true
-narrative: A short established-patient telehealth visit; the claim went out without a member ID.
+narrative: A short established-patient telehealth visit; the claim went out with a member ID that has the wrong prefix letter.
 payer_id: SH-PLAN-A
 claim:
   patient_id: PT-0001
-  member_id: A100000001
+  member_id: X100000001
   rendering_provider_id: RP-001
   submitted_on: '2026-03-14'
   prior_auth_ref: null
@@ -22,10 +22,8 @@ claim:
     service_date: '2026-03-10'
     diagnosis_pointers:
     - 1
-  omit_fields:
-  - member_id
 rules_expected:
-- A-01
+- A-05
 label:
   root_cause: frontend_rejection
   route: correct_and_resubmit
@@ -35,5 +33,8 @@ label:
   - get_acknowledgment:status_category
   - get_acknowledgment:status_code
   - get_payer_rules:rules
-  label_rationale: 'The 277CA returned the claim unprocessed (category A6, field 164: member number). No 835 exists, so nothing
-    was adjudicated. The fix is to add the member ID and send it again.'
+  - get_claim:coverage.member_id
+  - get_coverage:all
+  label_rationale: 'The 277CA rejected the claim for an invalid subscriber ID (A7, code 164: member number). The ID on the claim
+    starts with X, but Plan A''s rule A-05 wants the letter A and nine digits, and the coverage record holds a valid ID. No
+    835 exists, so nothing was adjudicated. Correct the ID and resubmit.'

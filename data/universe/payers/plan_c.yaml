@@ -4,10 +4,8 @@ name: SH Plan C
 plan_type: ma_like
 synthetic: true
 rules:
-  - { id: C-01, type: frontend_required_field, field: member_id, emit: { status_category: A6, status_code: "164" }, note: "Member ID is required." }
-  - { id: C-02, type: frontend_required_field, field: diagnoses, emit: { status_category: A6, status_code: "21" }, note: "At least one diagnosis is required." }
   - { id: C-03, type: frontend_required_field, field: patient.birth_date, emit: { status_category: A6, status_code: "158" }, note: "Patient date of birth is required." }
-  - { id: C-04, type: frontend_required_field, field: billing_provider.tax_id_like, emit: { status_category: A6, status_code: "562" }, note: "Billing provider tax ID is required." }
+  - { id: C-16, type: frontend_required_field, field: rendering_provider, emit: { status_category: A6, status_code: "562" }, note: "Rendering provider is required." }
   - { id: C-05, type: frontend_member_id_format, pattern: "C[0-9]{3}[A-Z]{2}[0-9]{4}", emit: { status_category: A7, status_code: "164" }, note: "Member IDs are C, three digits, two letters, four digits." }
   - { id: C-06, type: coverage_window, emit_before: { group: CO, carc: "26" }, emit_after: { group: CO, carc: "27" }, note: "Coverage must be active on the service date." }
   - { id: C-07, type: duplicate_window_days, days: 7, emit: { group: CO, carc: "A1", rarcs: [M86] }, note: "Same service already paid within 7 days is denied with a remark code." }
