@@ -8,7 +8,7 @@ A labelled corpus of 40 scenarios (`data/scenarios/S-001.yaml` to `S-040.yaml`):
 
 ## How the labels were written
 
-By a non-biller with AI help, from the scenario design. Each label says what a careful billing specialist would conclude from the 835 (or the 277CA for a rejection) and the claim. It is not a biller's or a coder's judgement, and nobody with billing experience has certified it. The labels were written without reading the agent, its tools or its prompts, so they are not fitted to its behaviour. A Gate 2 spot-check by a person is how the code and rule meanings get checked.
+By a non-biller with AI help, from the scenario design. Each label says what a careful billing specialist would conclude from the 835 (or the 277CA for a rejection) and the claim. It is not a biller's or a coder's judgement, and nobody with billing experience has certified it. STATED by the author (not independently verified): the labels were written without reading the agent, its tools or its prompts, so they are not fitted to its behaviour. A Gate 2 spot-check by a person is how the code and rule meanings get checked.
 
 The code-to-class mapping is `data/codes/mapping.yaml`. Every row of it is also an inference.
 
@@ -25,7 +25,7 @@ The code-to-class mapping is `data/codes/mapping.yaml`. Every row of it is also 
 2. **Invented payers.** Payer rules are made up and simpler than real ones. Each scenario fires one or two rules, so the corpus is cleaner than real remits.
 3. **Judgement calls in the routes.** Several routes are the author's reading, not a fact in the data:
    - Timely filing: appeal when the claim is no more than 30 days past the payer's limit (proof of earlier submission may exist), write off when later. The 30 days is an invented cut-off. The data cannot show whether proof exists.
-   - Plan B claims paid with only a small flat copay are labelled `trap_contractual_adjustment` (no action), on the reading that a copay is collected at the visit. Plan A and Plan C claims, which have coinsurance or a deductible, are labelled `trap_patient_responsibility` (bill the patient). The 835 does not say whether a copay was collected. See decisions/25.md.
+   - Traps follow what is in the 835. Plan B has no cost-share rule (orchestrator decision, decisions/25.md), so its paid claims carry only the CO-45 write-down and are `trap_contractual_adjustment` (no action). Plan A and Plan C paid claims carry a PR share and are `trap_patient_responsibility` (bill the patient). Plan B having no patient cost share is an invented simplification.
    - Coverage ended with no other coverage: `investigate`. With other active coverage: `bill_other_payer`.
    - Prior authorization missing: `appeal` (retroactive authorization) in every case. No scenario is labelled `write_off` for this class.
    - Non-covered service: `bill_patient` only for the PR-group denial (the patient agreed in advance, INFERENCE), otherwise `write_off`.

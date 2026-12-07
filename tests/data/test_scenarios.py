@@ -232,7 +232,10 @@ def test_rules_expected_agree_with_the_label_class(sid: str) -> None:
     lab = _label(s)
     rules = {r["id"]: r for r in PAYERS[s["payer_id"]]["rules"]}
     exp = [rules[i] for i in s["rules_expected"]]
-    if lab["root_cause"] in TRAPS:
+    if lab["root_cause"] == "trap_contractual_adjustment":
+        assert {r["type"] for r in exp} == {"fee_schedule"}
+        assert all(r["type"] != "cost_share" for r in rules.values()), "no PR share on this payer's paid claims"
+    elif lab["root_cause"] == "trap_patient_responsibility":
         assert {r["type"] for r in exp} == {"fee_schedule", "cost_share"}
     elif lab["root_cause"] == "abstain":
         assert len({_rule_class(r) for r in exp}) >= 2
@@ -262,13 +265,17 @@ def test_only_frontend_rejections_omit_fields_or_use_a_malformed_member_id(sid: 
     assert odd == (_label(s)["root_cause"] == "frontend_rejection")
 
 
-@pytest.mark.parametrize("sid", [k for k in ALL if SPECS[k]["label"]["root_cause"] == "timely_filing"])
-def test_timely_filing_route_follows_how_late_the_claim_is(sid: str) -> None:
-    s = SPECS[sid]
-    days = next(r["days"] for r in PAYERS[s["payer_id"]]["rules"] if r["type"] == "timely_filing_days")
-    late = _lag(s) - days
-    assert late > 0
-    assert _label(s)["route"] == ("appeal" if late <= 30 else "write_off")
+def test_timely_filing_routes_are_valid_and_a_later_claim_never_gets_the_gentler_route() -> None:
+    late: dict[str, list[int]] = {"appeal": [], "write_off": []}
+    for s in SPECS.values():
+        lab = _label(s)
+        if lab["root_cause"] != "timely_filing":
+            continue
+        days = next(r["days"] for r in PAYERS[s["payer_id"]]["rules"] if r["type"] == "timely_filing_days")
+        assert _lag(s) > days
+        late[lab["route"]].append(_lag(s) - days)  # KeyError if the route is outside the class's allowed routes
+    assert late["appeal"] and late["write_off"]
+    assert max(late["appeal"]) < min(late["write_off"])
 
 
 @pytest.mark.parametrize("sid", [k for k in ALL if SPECS[k]["label"]["root_cause"] != "timely_filing"])

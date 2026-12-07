@@ -24,7 +24,6 @@ claim:
     - 1
 rules_expected:
 - B-14
-- B-15
 label:
   root_cause: trap_contractual_adjustment
   route: no_action
@@ -33,5 +32,5 @@ label:
   - get_remit_claim:status
   - get_remit_claim:claim_adjustments[0].carc
   - get_remit_claim:claim_adjustments[0].group
-  label_rationale: Not a denial. Plan B paid at its contract rate; CO-45 is the contractual write-down, and the only patient
-    share is a small flat PR copay collected at the visit. No action.
+  label_rationale: Not a denial. Plan B paid at its contract rate; CO-45 is the contractual write-down, and there is no PR
+    patient share. Nothing is left to bill or fix. No action.

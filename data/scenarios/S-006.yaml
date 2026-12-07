@@ -24,7 +24,6 @@ claim:
     - 1
 rules_expected:
 - B-14
-- B-15
 label:
   root_cause: trap_contractual_adjustment
   route: no_action
@@ -33,6 +32,5 @@ label:
   - get_remit_claim:status
   - get_remit_claim:claim_adjustments[0].carc
   - get_remit_claim:claim_adjustments[0].group
-  label_rationale: Not a denial. Plan B paid at its fee schedule and the CO-45 amount is the contractual write-down. The only
-    patient share is the small flat PR copay, which a Medicaid-style plan collects at the visit, so nothing is left to bill.
-    No action.
+  label_rationale: Not a denial. Plan B paid at its fee schedule and the CO-45 amount is the contractual write-down. The remit
+    carries no PR patient share, so nothing is left to bill. No action.

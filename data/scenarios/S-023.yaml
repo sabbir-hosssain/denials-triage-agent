@@ -24,7 +24,6 @@ claim:
     - 1
 rules_expected:
 - B-14
-- B-15
 label:
   root_cause: trap_contractual_adjustment
   route: no_action
@@ -33,5 +32,5 @@ label:
   - get_remit_claim:status
   - get_remit_claim:claim_adjustments[0].carc
   - get_remit_claim:claim_adjustments[0].group
-  label_rationale: Not a denial. The claim paid at the Plan B contract rate; CO-45 is the agreed write-down, and the small
-    PR copay is a point-of-service amount. No action.
+  label_rationale: Not a denial. The claim paid at the Plan B contract rate; CO-45 is the agreed write-down, and the remit
+    carries no PR patient share. No action.
