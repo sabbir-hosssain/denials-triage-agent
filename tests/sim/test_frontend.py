@@ -7,7 +7,10 @@ codes, which rule), never the wording of a message or the exact text of a payer 
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -179,6 +182,31 @@ def test_same_inputs_give_the_same_acknowledgment(tmp_path: Path) -> None:
     assert first.acknowledgment.payer_claim_ref == second.acknowledgment.payer_claim_ref
     rejected = claim(member_id="BAD")
     assert frontend.apply_frontend(rejected, plan, seed=7) == frontend.apply_frontend(rejected, plan, seed=7)
+
+
+REF_SCRIPT = (
+    "import sys\n"
+    "from triage.schema import Claim\n"
+    "from triage.sim import frontend\n"
+    "claim = Claim.model_validate_json(sys.stdin.read())\n"
+    "print(frontend.payer_claim_ref(claim, sys.argv[1], int(sys.argv[2])))\n"
+)
+
+
+@pytest.mark.parametrize("hash_seed", ["0", "1", "4242"])
+def test_payer_claim_ref_is_the_same_in_a_fresh_process(tmp_path: Path, hash_seed: str) -> None:
+    """Two calls in one process would agree even if the reference came from Python's per-process salted
+    hash(); a new interpreter with its own PYTHONHASHSEED would not."""
+    submitted = claim()
+    here = frontend.apply_frontend(submitted, payer(tmp_path, FORMAT_RULE), seed=7).acknowledgment.payer_claim_ref
+    fresh = subprocess.run(
+        [sys.executable, "-c", REF_SCRIPT, "SH-PLAN-A", "7"],
+        input=submitted.model_dump_json(),
+        env={**os.environ, "PYTHONHASHSEED": hash_seed},
+        capture_output=True, text=True, check=True,
+    )
+    assert here
+    assert fresh.stdout.strip() == here
 
 
 def test_payer_claim_ref_differs_by_claim_seed_and_payer(tmp_path: Path) -> None:
