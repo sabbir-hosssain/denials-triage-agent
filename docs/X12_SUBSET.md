@@ -27,7 +27,7 @@ Patient is always the subscriber (no 2000C loop). One claim per file.
 | 1000B receiver | `NM1*40*2*<payer name>*****46*<payer id>` | payer Party |
 | 2000A | `HL*1**20*1` | |
 | 2010AA billing provider | `NM1*85*2*<name>*****XX*<npi_like>`; `N3`; `N4`; `REF*EI*<tax_id_like>` | `Claim.billing_provider` |
-| 2000B | `HL*2*1*22*0`; `SBR*P*18*******<filing ind.>` | `Coverage.is_primary` → `P`/`S`; filing indicator from `plan_type` (`CI` commercial, `MC` Medicaid MCO, `16` MA-like — INFERENCE) |
+| 2000B | `HL*2*1*22*0`; `SBR*P*18*******<filing ind.>` | `Coverage.is_primary` → `P`/`S`; filing indicator from `plan_type`: `12` commercial (SH Plan A is a PPO product), `MC` Medicaid MCO, `16` MA-like — INFERENCE; the same code is used in the 835's CLP06 (gate-1b) |
 | 2010BA subscriber | `NM1*IL*1*<last>*<first>****MI*<member_id>`; `N3`; `N4`; `DMG*D8*<birth_date>*<sex>` | `Claim.patient`, `Coverage.member_id` |
 | 2010BB payer | `NM1*PR*2*<payer name>*****PI*<payer id>` | |
 | 2300 claim | `CLM*<claim_id>*<total_charge>***02:B:<frequency_code>*Y*A*Y*Y` | place of service `02` = telehealth (INFERENCE) |
@@ -36,7 +36,7 @@ Patient is always the subscriber (no 2000C loop). One claim per file.
 | 2310B rendering | `NM1*82*1*<last>*<first>****XX*<npi_like>` (only when present) | `Claim.rendering_provider` |
 | 2400 line | `LX*<line_no>`; `SV1*HC:<code>[:<mod>…]*<charge>*UN*<units>***<pointers as 1:2>`; `DTP*472*D8*<service_date>` | `ServiceLine` |
 
-Front-end rejection scenarios omit exactly the fields listed in the scenario's `omit_fields`; the renderer must still emit a well-formed envelope.
+Front-end rejection scenarios omit exactly the fields listed in the scenario's `omit_fields`; the renderer must still emit a well-formed envelope. **Every 837P stays structurally valid X12, including rejection claims** (gate-1b): `omit_fields` may name only situational data whose absence still parses (`rendering_provider`, `billing_provider.npi_like`, `patient.birth_date`), and other front-end rejections come from values that are present but fail a payer edit (for example `frontend_member_id_format`). INFERENCE: a file missing segments the implementation guide requires would be rejected on the 999 acknowledgment before any 277CA, and the 999 is out of scope (SPEC §4).
 
 ## 3. 277CA — claim acknowledgment (render only; no oracle)
 | Loop | Segment | Content |
@@ -53,13 +53,13 @@ Accepted = category `A2`, code `20`. Rejected = a rejection category from `data/
 ## 4. 835 — remittance (render and parse)
 | Loop | Segment | Content (canonical source) |
 |---|---|---|
-| header | `BPR*I*<payment_amount>*C*<ACH/CHK/NON>…*<payment_date>` (for `NON`: `BPR*H*0.00*C*NON` plus date) | `Remit` |
+| header | `BPR*I*<payment_amount>*C*CHK************<payment_date>` (for `NON`: `BPR*H*0.00*C*NON************<payment_date>`). **No ACH in Build 3** (gate-1b): ACH needs bank identifiers in BPR05–BPR15, which a public synthetic corpus shouldn't carry | `Remit` |
 | header | `TRN*1*<trace_number>*1<payer tax id like>` | |
 | header | `DTM*405*<production date>` | |
 | 1000A payer | `N1*PR*<payer name>`; `N3`; `N4`; `PER*BL*CLAIMS*TE*<fictional 555 number>` | `Remit.payer` |
 | 1000B payee | `N1*PE*<name>*XX*<npi_like>`; `REF*TJ*<tax_id_like>` | `Remit.payee` |
 | 2000 | `LX*1` | |
-| 2100 claim | `CLP*<claim_id>*<status code>*<charge>*<paid>*<patient_responsibility>*<filing ind.>*<payer_claim_ref>*02*<frequency_code>` | `ClaimAdjudication`; status code `1` paid/partially paid, `4` denied, `22` reversed (INFERENCE) |
+| 2100 claim | `CLP*<claim_id>*<status code>*<charge>*<paid>*<patient_responsibility>*<filing ind.>*<payer_claim_ref>*02*<frequency_code>` | `ClaimAdjudication`; status code `1` paid/partially paid (including a processed claim that pays 0.00), `4` denied, `22` reversed (INFERENCE); CLP06 = the SBR09 code for the plan (`12`, `MC`, `16`); `CI` isn't valid in CLP06 (FACT: x12sdk 3.2.0 enum, #53) |
 | 2100 | `CAS*<group>*<carc>*<amount>[*<qty>]*<carc>*<amount>…` — one CAS per group, up to 6 reason/amount pairs | `claim_adjustments` |
 | 2100 | `NM1*QC*1*<last>*<first>****MI*<member_id>` | patient (name from the universe; the parser drops it before tools) |
 | 2100 | `MOA***<rarc>*<rarc>…` (only when `claim_rarcs`) | `claim_rarcs` (INFERENCE: MOA carries claim-level remarks on professional remits) |

@@ -317,7 +317,7 @@ def test_bundling_needs_both_lines_on_the_same_service_date(tmp_path: Path) -> N
 @pytest.mark.parametrize("requires, present", [
     ("prior_auth_ref", {"prior_auth_ref": "AUTH-0001"}),
     ("second_diagnosis", {"diagnoses": ("J06.9", "I10")}),
-    ("modifier", {"lines": (line(1, VISIT, "120.00", modifiers=("95",)), line(2, DRAW, "35.50"))}),
+    ("modifier", {"lines": (line(1, VISIT, "120.00", modifiers=("GT",)), line(2, DRAW, "35.50"))}),
 ])
 def test_requires_info_denies_until_the_claim_carries_what_is_required(
     tmp_path: Path, requires: str, present: dict
@@ -331,7 +331,7 @@ def test_requires_info_denies_until_the_claim_carries_what_is_required(
 
 
 def test_requires_info_modifier_must_be_on_the_listed_line_itself(tmp_path: Path) -> None:
-    lines = (line(1, VISIT, "120.00"), line(2, DRAW, "35.50", modifiers=("95",)))
+    lines = (line(1, VISIT, "120.00"), line(2, DRAW, "35.50", modifiers=("GT",)))
     rule = requires_info("modifier")
     assert denied_lines(run(tmp_path, claim(lines=lines), rule).adjudication) == {1: emits(rule)}
 
@@ -339,7 +339,7 @@ def test_requires_info_modifier_must_be_on_the_listed_line_itself(tmp_path: Path
 def test_requires_info_without_a_requirement_always_asks_for_information(tmp_path: Path) -> None:
     rule = requires_info(None)
     full = claim(prior_auth_ref="AUTH-0001", diagnoses=("J06.9", "I10"),
-                 lines=(line(1, VISIT, "120.00", modifiers=("95",)), line(2, DRAW, "35.50")))
+                 lines=(line(1, VISIT, "120.00", modifiers=("GT",)), line(2, DRAW, "35.50")))
     assert denied_lines(run(tmp_path, full, rule).adjudication) == {1: emits(rule)}
 
 

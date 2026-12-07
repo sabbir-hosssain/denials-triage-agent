@@ -45,7 +45,7 @@
       "oneOf": [
         { "additionalProperties": false, "required": ["id", "type", "field", "emit"],
           "properties": { "id": {}, "type": { "const": "frontend_required_field" }, "note": {},
-            "field": { "enum": ["member_id", "diagnoses", "rendering_provider", "billing_provider.npi_like", "billing_provider.tax_id_like", "patient.birth_date"] },
+            "field": { "enum": ["rendering_provider", "billing_provider.npi_like", "patient.birth_date"] },
             "emit": { "$ref": "#/$defs/emit_ack" } } },
         { "additionalProperties": false, "required": ["id", "type", "pattern", "emit"],
           "properties": { "id": {}, "type": { "const": "frontend_member_id_format" }, "note": {},
