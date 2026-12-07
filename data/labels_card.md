@@ -14,12 +14,34 @@ The code-to-class mapping is `data/codes/mapping.yaml`. Every row of it is also 
 
 ## Coverage
 
+Scenarios by label class and split. A data test (`tests/data/test_labels_card.py`) recomputes this table from the specs, so it cannot drift.
+
+<!-- coverage:start -->
+| Class | Dev | Test | Total |
+|---|---|---|---|
+| `frontend_rejection` | 3 | 1 | 4 |
+| `coverage_inactive` | 2 | 1 | 3 |
+| `prior_auth_missing` | 2 | 1 | 3 |
+| `timely_filing` | 2 | 1 | 3 |
+| `duplicate_claim` | 2 | 1 | 3 |
+| `non_covered_service` | 3 | 1 | 4 |
+| `coding_bundling` | 2 | 1 | 3 |
+| `missing_information` | 2 | 1 | 3 |
+| `other_payer_primary` | 2 | 1 | 3 |
+| `trap_contractual_adjustment` | 2 | 2 | 4 |
+| `trap_patient_responsibility` | 2 | 2 | 4 |
+| `abstain` | 2 | 1 | 3 |
+| Total | 26 | 14 | 40 |
+<!-- coverage:end -->
+
+The `abstain` row is the three multi-class claims. The two CO-119 scenarios are counted under `non_covered_service` (route `escalate`) and are ambiguous. Ambiguous scenarios: 4 in dev, 1 in test.
+
 - Test split: every one of the 11 classes at least once, each trap at least twice, plus one ambiguous scenario labelled `abstain`.
 - Dev split: every class at least once, plus four ambiguous scenarios.
 - Five scenarios are ambiguous (12.5%). Two are CO-119 benefit-maximum denials, the one mapping candidate row the invented payer rules can generate. Three are claims with two unrelated denial classes, where the mapping says to abstain and escalate. Each has an `ambiguity_note`.
 - Duplicate scenarios point at an earlier clean paid scenario (`prior_claims`), so the duplicate claim is checkable.
 
-## Limits
+## Known limits
 
 1. **Small and hand-built.** 40 scenarios cannot measure real-world accuracy. Counts are for a demo, not a benchmark. One scenario moves a rate by 2.5 points, or 7 points in the 14-scenario test split.
 2. **Invented payers.** Payer rules are made up and simpler than real ones. Each scenario fires one or two rules, so the corpus is cleaner than real remits.
