@@ -29,8 +29,8 @@ label:
   route: bill_other_payer
   is_ambiguous: false
   evidence_expected:
-  - get_remit_claim:claim_adjustments[0].carc
-  - get_remit_claim:claim_adjustments[0].group
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].group
   - get_coverage:all
   label_rationale: OA-22 on the claim says another payer is primary. The coverage records show Plan A is primary and Plan
     C secondary. Bill Plan A first.

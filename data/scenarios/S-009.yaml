@@ -29,8 +29,8 @@ label:
   route: bill_other_payer
   is_ambiguous: false
   evidence_expected:
-  - get_remit_claim:claim_adjustments[0].carc
-  - get_remit_claim:claim_rarcs[0]
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].rarcs[0]
   - get_coverage:all
   label_rationale: 'CO-A1 with remark MA04: another coverage is primary (Plan B pays last, rule B-08). The coverage records
     show Plan A is primary. Bill Plan A first.'

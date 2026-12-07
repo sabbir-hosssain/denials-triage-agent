@@ -5,8 +5,6 @@ name: SH Plan A
 plan_type: commercial
 synthetic: true
 rules:
-  - { id: A-01, type: frontend_required_field, field: member_id, emit: { status_category: A6, status_code: "164" }, note: "Member ID is required." }
-  - { id: A-02, type: frontend_required_field, field: diagnoses, emit: { status_category: A6, status_code: "21" }, note: "At least one diagnosis is required." }
   - { id: A-03, type: frontend_required_field, field: patient.birth_date, emit: { status_category: A6, status_code: "158" }, note: "Patient date of birth is required." }
   - { id: A-04, type: frontend_required_field, field: rendering_provider, emit: { status_category: A6, status_code: "562" }, note: "Rendering provider is required." }
   - { id: A-05, type: frontend_member_id_format, pattern: "A[0-9]{9}", emit: { status_category: A7, status_code: "164" }, note: "Member IDs are the letter A and nine digits." }

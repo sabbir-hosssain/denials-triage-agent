@@ -4,8 +4,6 @@ name: SH Plan B
 plan_type: medicaid_mco
 synthetic: true
 rules:
-  - { id: B-01, type: frontend_required_field, field: member_id, emit: { status_category: A6, status_code: "164" }, note: "Member ID is required." }
-  - { id: B-02, type: frontend_required_field, field: diagnoses, emit: { status_category: A6, status_code: "21" }, note: "At least one diagnosis is required." }
   - { id: B-03, type: frontend_required_field, field: rendering_provider, emit: { status_category: A6, status_code: "562" }, note: "Rendering provider is required." }
   - { id: B-04, type: frontend_member_id_format, pattern: "B[0-9]{8}", emit: { status_category: A7, status_code: "33" }, note: "Member IDs are the letter B and eight digits." }
   - { id: B-05, type: coverage_window, emit_before: { group: CO, carc: "26" }, emit_after: { group: CO, carc: "27" }, note: "Coverage must be active on the service date." }

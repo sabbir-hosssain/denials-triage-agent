@@ -2,7 +2,7 @@
 scenario_id: S-031
 split: dev
 synthetic: true
-narrative: A short established-patient visit; the billing provider's tax ID was left off the claim.
+narrative: A short established-patient visit; the claim went out without a rendering provider.
 payer_id: SH-PLAN-C
 claim:
   patient_id: PT-0016
@@ -23,9 +23,9 @@ claim:
     diagnosis_pointers:
     - 1
   omit_fields:
-  - billing_provider.tax_id_like
+  - rendering_provider
 rules_expected:
-- C-04
+- C-16
 label:
   root_cause: frontend_rejection
   route: correct_and_resubmit
@@ -35,5 +35,5 @@ label:
   - get_acknowledgment:status_category
   - get_acknowledgment:status_code
   - get_payer_rules:rules
-  label_rationale: The 277CA returned the claim for a missing provider identifier (A6, field 562) and Plan C's rule C-04 requires
-    the billing tax ID. Nothing was processed. Add the tax ID and resubmit.
+  label_rationale: The 277CA returned the claim for a missing provider identifier (A6, code 562) and Plan C's rule C-16 requires
+    a rendering provider. Nothing was processed. Add the rendering provider and resubmit.

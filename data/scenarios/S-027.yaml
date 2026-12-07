@@ -32,6 +32,6 @@ label:
   evidence_expected:
   - get_remit_claim:status
   - get_remit_claim:patient_responsibility
-  - get_remit_claim:claim_adjustments[0].group
+  - get_remit_claim:lines[0].adjustments[1].group
   label_rationale: Not a denial. Plan C paid at its fee schedule; the PR deductible and coinsurance are the patient's share,
     and the CO-45 write-down needs nothing. After posting, bill the patient the PR amount.

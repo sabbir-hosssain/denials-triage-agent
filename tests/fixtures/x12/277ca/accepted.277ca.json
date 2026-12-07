@@ -1,0 +1,10 @@
+{
+  "claim_id": "TH-0007",
+  "accepted": true,
+  "status_category": "A2",
+  "status_code": "20",
+  "message": "SH Plan A took the claim in for adjudication.",
+  "total_charge": "155.50",
+  "payer_claim_ref": "SHPLANA3F9C2A71B0D4",
+  "synthetic": true
+}

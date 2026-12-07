@@ -29,7 +29,7 @@ label:
   route: investigate
   is_ambiguous: false
   evidence_expected:
-  - get_remit_claim:claim_adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].carc
   - get_coverage:all
   - get_claim:lines[0].service_date
   label_rationale: CO-26 says the service date is before coverage started; the coverage record starts 2026-07-01. No other

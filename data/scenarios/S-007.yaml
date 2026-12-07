@@ -31,7 +31,7 @@ label:
   route: no_action
   is_ambiguous: false
   evidence_expected:
-  - get_remit_claim:claim_adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].carc
   - find_prior_claims:claims[0].claim_id
   - find_prior_claims:claims[0].status
   label_rationale: CO-18, inside Plan B's 3-day duplicate window. The earlier claim for the same patient, code and date was

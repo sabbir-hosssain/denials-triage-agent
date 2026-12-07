@@ -38,11 +38,15 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: |
           uv sync
-          if [ -d tests/fixtures/x12 ] || [ -d data/x12 ]; then
-            uv run pytest -q -m oracle
-          else
-            echo "oracle-conformance: placeholder until E1.6 adds fixtures"
+          set +e
+          uv run pytest -q -m oracle
+          rc=$?
+          set -e
+          if [ "$rc" -eq 5 ]; then
+            echo "oracle-conformance: no oracle-marked tests collected yet (placeholder until E1.6; gate-1b)"
+            exit 0
           fi
+          exit "$rc"
   oracle-pin:
     runs-on: ubuntu-latest
     steps:
