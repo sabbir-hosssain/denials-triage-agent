@@ -1,0 +1,35 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0007",
+  "dollars_at_stake": "110.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "110.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "find_prior_claims:claims[0].claim_id",
+      "find_prior_claims:claims[0].status"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "CO-18, inside Plan B's 3-day duplicate window. The earlier claim for the same patient, code and date was paid. No action.",
+    "root_cause": "duplicate_claim",
+    "route": "no_action"
+  },
+  "narrative": "The same short visit was billed twice to Plan B within three days.",
+  "payer_id": "SH-PLAN-B",
+  "rules_fired": [
+    "B-06"
+  ],
+  "scenario_id": "S-007",
+  "seed": 0,
+  "split": "test",
+  "synthetic": true
+}

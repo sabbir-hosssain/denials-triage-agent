@@ -1,0 +1,35 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0022",
+  "dollars_at_stake": "110.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "110.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_coverage:all",
+      "get_claim:lines[0].service_date"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "CO-27: the service date is after Plan A coverage ended (2026-05-31). The coverage record shows Plan B started 2026-06-01, so the claim belongs with Plan B.",
+    "root_cause": "coverage_inactive",
+    "route": "bill_other_payer"
+  },
+  "narrative": "A short visit was billed to Plan A for a patient who changed to Plan B on June 1.",
+  "payer_id": "SH-PLAN-A",
+  "rules_fired": [
+    "A-06"
+  ],
+  "scenario_id": "S-022",
+  "seed": 0,
+  "split": "test",
+  "synthetic": true
+}

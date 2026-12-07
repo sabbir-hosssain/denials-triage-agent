@@ -1,0 +1,36 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0036",
+  "dollars_at_stake": "110.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "110.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_remit_claim:lines[0].rarcs[0]",
+      "find_prior_claims:claims[0].claim_id",
+      "find_prior_claims:claims[0].status"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "CO-A1 with remark M86 is Plan C's duplicate denial (rule C-07), and an earlier claim for the same patient, code and date was already paid. No action: the first claim stands.",
+    "root_cause": "duplicate_claim",
+    "route": "no_action"
+  },
+  "narrative": "The same short visit was billed to Plan C twice within a week.",
+  "payer_id": "SH-PLAN-C",
+  "rules_fired": [
+    "C-07"
+  ],
+  "scenario_id": "S-036",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}

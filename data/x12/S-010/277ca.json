@@ -1,0 +1,10 @@
+{
+  "claim_id": "TH-0010",
+  "accepted": false,
+  "status_category": "A6",
+  "status_code": "158",
+  "message": "SH Plan A rejected the claim before processing (rule A-03): the required field patient.birth_date is missing.",
+  "total_charge": "110.00",
+  "payer_claim_ref": null,
+  "synthetic": true
+}

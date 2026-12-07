@@ -1,0 +1,35 @@
+{
+  "accepted_by_front_end": false,
+  "claim_id": "TH-0031",
+  "dollars_at_stake": "110.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": "C-16",
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "110.00",
+    "evidence_expected": [
+      "get_acknowledgment:accepted",
+      "get_acknowledgment:status_category",
+      "get_acknowledgment:status_code",
+      "get_payer_rules:rules"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "The 277CA returned the claim for a missing provider identifier (A6, code 562) and Plan C's rule C-16 requires a rendering provider. Nothing was processed. Add the rendering provider and resubmit.",
+    "root_cause": "frontend_rejection",
+    "route": "correct_and_resubmit"
+  },
+  "narrative": "A short established-patient visit; the claim went out without a rendering provider.",
+  "payer_id": "SH-PLAN-C",
+  "rules_fired": [
+    "C-16"
+  ],
+  "scenario_id": "S-031",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}

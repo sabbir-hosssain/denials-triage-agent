@@ -1,0 +1,36 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0028",
+  "dollars_at_stake": "245.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": "Missing information and bundling on the same claim. The mapping's resolution rule 4 says abstain and escalate.",
+    "dollars_at_stake": "245.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_remit_claim:lines[1].adjustments[0].carc",
+      "get_claim:diagnoses"
+    ],
+    "is_ambiguous": true,
+    "label_rationale": "The visit has CO-16 (second diagnosis missing) and the lab draw line has CO-97 (bundled). One needs information added, the other needs a coding decision. Mixed causes go to a person.",
+    "root_cause": "abstain",
+    "route": "escalate"
+  },
+  "narrative": "A long new-patient visit with a single diagnosis and a lab draw coordination service were billed to Plan A together.",
+  "payer_id": "SH-PLAN-A",
+  "rules_fired": [
+    "A-11",
+    "A-14"
+  ],
+  "scenario_id": "S-028",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}
