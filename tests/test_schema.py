@@ -70,11 +70,11 @@ def test_money_has_two_places() -> None:
 
 def test_remit_total_and_payment_method() -> None:
     payer, payee = _party("payer", id="SH-PLAN-A", name="SH Plan A"), _party()
-    remit = s.Remit(payer=payer, payee=payee, payment_amount=D("76.80"), payment_method="ACH", payment_date=DAY,
+    remit = s.Remit(payer=payer, payee=payee, payment_amount=D("76.80"), payment_method="CHK", payment_date=DAY,
                     trace_number="T1", claims=(_claim_adj(),))
     assert remit.payment_amount == D("76.80")
     with pytest.raises(ValidationError):
-        s.Remit(payer=payer, payee=payee, payment_amount=D("70.00"), payment_method="ACH", payment_date=DAY,
+        s.Remit(payer=payer, payee=payee, payment_amount=D("70.00"), payment_method="CHK", payment_date=DAY,
                 trace_number="T1", claims=(_claim_adj(),))
     with pytest.raises(ValidationError):
         s.Remit(payer=payer, payee=payee, payment_amount=D("76.80"), payment_method="NON", payment_date=DAY,
@@ -155,3 +155,23 @@ def test_human_decision_rules() -> None:
     with pytest.raises(ValidationError):
         s.HumanDecision(scenario_id="S-001", proposal_sha256=sha, decision="accept", reviewer_id="REV-01",
                         decided_at=datetime(2026, 12, 1))  # no offset
+
+
+def test_processed_claim_paying_zero_is_paid_only_without_denial_adjustments() -> None:
+    """Gate 1b: the whole allowed amount going to the deductible is processed, not denied (trap_patient_responsibility)."""
+    deductible_only = _line(paid=D("0.00"), adjustments=(s.Adjustment(group="CO", carc="45", amount=D("54.00")),
+                                                         s.Adjustment(group="PR", carc="1", amount=D("96.00"))))
+    claim = _claim_adj(paid=D("0.00"), patient_responsibility=D("96.00"), lines=(deductible_only,))
+    assert claim.status == "paid" and claim.paid == D("0.00")
+    with pytest.raises(ValidationError):
+        _claim_adj(status="partially_paid", paid=D("0.00"), patient_responsibility=D("96.00"), lines=(deductible_only,))
+    denial_line = _line(paid=D("0.00"), adjustments=(s.Adjustment(group="CO", carc="197", amount=D("150.00")),))
+    with pytest.raises(ValidationError):
+        _claim_adj(paid=D("0.00"), patient_responsibility=D("0.00"), lines=(denial_line,))  # a denial, not "paid"
+
+
+def test_no_ach_payments_in_build_3() -> None:
+    payer, payee = _party("payer", id="SH-PLAN-A", name="SH Plan A"), _party()
+    with pytest.raises(ValidationError):
+        s.Remit(payer=payer, payee=payee, payment_amount=D("76.80"), payment_method="ACH", payment_date=DAY,
+                trace_number="T1", claims=(_claim_adj(),))

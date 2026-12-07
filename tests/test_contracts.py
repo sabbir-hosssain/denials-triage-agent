@@ -22,7 +22,7 @@ def test_json_schemas_are_valid(doc: dict) -> None:
 
 def test_payer_schema_accepts_a_minimal_payer_and_rejects_unknown_rule_types() -> None:
     payer = {"payer_id": "SH-PLAN-A", "name": "SH Plan A", "plan_type": "commercial", "synthetic": True, "rules": [
-        {"id": "A-01", "type": "frontend_required_field", "field": "member_id",
+        {"id": "A-01", "type": "frontend_required_field", "field": "rendering_provider",
          "emit": {"status_category": "A6", "status_code": "164"}},
         {"id": "A-02", "type": "prior_auth_required", "codes": ["ZZ020"], "emit": {"group": "CO", "carc": "197"}},
         {"id": "A-03", "type": "fee_schedule", "allowed": {"ZZ003": "96.00"}, "emit": {"group": "CO", "carc": "45"}},
@@ -120,7 +120,25 @@ def test_x12_subset_names_only_supported_versions() -> None:
 
 
 def test_no_cpt_shaped_procedure_code_in_contracts() -> None:
-    """D10: no CPT. Five-digit numeric codes may appear only as non-procedure values (dates, IDs) in docs."""
+    """D10: no CPT. Five-digit numeric codes may appear only as non-procedure values (dates, IDs) in docs.
+    Gate 1b: CPT modifiers are out too; the two-digit numeric telehealth modifier must not reappear in tests or code."""
+    for path in [*ROOT.glob("tests/**/*.py"), *ROOT.glob("src/**/*.py")]:
+        assert not re.search(r"HC:[A-Z0-9]{5}:95\b|\(\"95\",\)", path.read_text()), path
     paths = [*ROOT.glob("data/codes/*.yaml"), *ROOT.glob("docs/*.md"), ROOT / "CLAUDE.md", ROOT / "README.md"]
     for path in paths:
         assert not re.search(r"HC:\d{5}\b|procedure_code[\"']?:\s*[\"']?\d{5}\b", path.read_text()), path
+
+
+def test_non_denial_adjustments_equal_the_trap_rows_of_the_mapping() -> None:
+    """Gate 1b: the zero-pay rule in schema.py and the trap rows in mapping.yaml must not drift apart."""
+    traps = {(r["group"], r["carc"]) for r in codes.mapping()["rows"] if r["root_cause"].startswith("trap_")}
+    assert traps == set(schema.NON_DENIAL_ADJUSTMENTS)
+
+
+def test_front_end_omissions_keep_the_837p_structurally_valid() -> None:
+    """Gate 1b (#50): only situational fields the oracle still parses without may be omitted."""
+    allowed = {"rendering_provider", "billing_provider.npi_like", "patient.birth_date"}
+    omit = LABEL_SCHEMA["properties"]["claim"]["properties"]["omit_fields"]["items"]["enum"]
+    rule = next(o for o in PAYER_SCHEMA["$defs"]["rule"]["oneOf"]
+                if o["properties"]["type"].get("const") == "frontend_required_field")
+    assert set(omit) == allowed == set(rule["properties"]["field"]["enum"])
