@@ -1,0 +1,37 @@
+{
+  "scenario_id": "S-901",
+  "omit_fields": [],
+  "payer": { "id": "SH-PLAN-A", "name": "SH Plan A", "role": "payer", "synthetic": true },
+  "claim": {
+    "claim_id": "TH-0901",
+    "billing_provider": {
+      "id": "BP-001", "name": "TeleHealthSH", "role": "billing_provider",
+      "npi_like": "1000000001", "tax_id_like": "900000001",
+      "address": { "line1": "100 Sample Row", "city": "Fairview", "state": "OH", "zip": "44000" },
+      "synthetic": true
+    },
+    "rendering_provider": {
+      "id": "RP-901", "name": "Dr. Sample Clinician", "role": "rendering_provider", "npi_like": "1000000002",
+      "synthetic": true
+    },
+    "patient": {
+      "id": "PT-9001", "name": "Avery Sampleton", "role": "patient", "birth_date": "1984-03-12", "sex": "F",
+      "address": { "line1": "12 Sample Row", "city": "Fairview", "state": "OH", "zip": "44001" },
+      "synthetic": true
+    },
+    "coverage": {
+      "payer_id": "SH-PLAN-A", "member_id": "A100009001", "plan_type": "commercial",
+      "effective_from": "2025-01-01", "is_primary": true, "synthetic": true
+    },
+    "diagnoses": ["I10"],
+    "lines": [
+      { "line_no": 1, "procedure_code": "ZZ020", "modifiers": [], "units": "1", "charge": "85.00",
+        "service_date": "2026-03-02", "diagnosis_pointers": [1] }
+    ],
+    "total_charge": "85.00",
+    "submitted_on": "2026-03-05",
+    "prior_auth_ref": "PA-2026-0001",
+    "frequency_code": "1",
+    "synthetic": true
+  }
+}
