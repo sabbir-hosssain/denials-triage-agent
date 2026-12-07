@@ -328,10 +328,10 @@ STRUCTURE = {
     "CAS after AMT": (zero_paid_case, _insert_after(["CAS", "OA", "23", "0.00"], "AMT"), "CAS"),
     "MOA after the claim date": (claim_denial_case, _insert_after(["MOA", "", "", "N479"], "DTM", "232"), "MOA"),
     "a second claim": (claim_denial_case,
-                       lambda body: body.extend([s[:] for s in body[_at(body, "CLP"):]]), "one claim"),  # fmt: skip
+                       lambda body: body.extend([s[:] for s in body[_at(body, "CLP"):]]), "one claim"),
     "a second LX": (claim_denial_case, lambda body: body.append(["LX", "2"]), "one claim"),
     "payee before payer": (zero_paid_case,
-                           lambda body: body.insert(_at(body, "N1", "PR"), body.pop(_at(body, "N1", "PE"))), "N1"),  # fmt: skip
+                           lambda body: body.insert(_at(body, "N1", "PR"), body.pop(_at(body, "N1", "PE"))), "N1"),
 }
 
 
@@ -368,13 +368,14 @@ VALUES = {
     "unknown CAS group": (claim_denial_case, _set(1, "CR", "CAS"), "CAS01"),
     "CAS amount is not money": (claim_denial_case, _set(3, "150.0", "CAS"), "CAS"),
     "CAS with a quantity": (claim_denial_case, lambda body: body[_at(body, "CAS")].append("1"), "quantity"),
+    "CAS with a quantity between pairs": (line_bundling_case, _set(4, "1", "CAS", "PR"), "quantity"),
     "CAS with a reason and no amount": (claim_denial_case, lambda body: body[_at(body, "CAS")].extend(["", "45"]),
-                                        "CAS"),  # fmt: skip
+                                        "CAS"),
     "seven pairs in one CAS": (claim_denial_case,
-                               _replace([["CAS", "CO", *["A1", "20.00", ""] * 6, "A1", "30.00"]], "CAS"), "6"),  # fmt: skip
+                               _replace([["CAS", "CO", *["A1", "20.00", ""] * 6, "A1", "30.00"]], "CAS"), "6"),
     "two CAS for one group": (claim_denial_case,
                               _replace([["CAS", "CO", "A1", "100.00"], ["CAS", "CO", "A1", "50.00"]], "CAS"),
-                              "one CAS per group"),  # fmt: skip
+                              "one CAS per group"),
     "MOA01 filled": (claim_denial_case, _set(1, "0.80", "MOA"), "MOA"),
     "MOA with an empty remark": (claim_denial_case, lambda body: body[_at(body, "MOA")].extend(["", "N479"]), "MOA"),
     "claim date qualifier": (claim_denial_case, _set(1, "233", "DTM", "232"), "DTM01"),
