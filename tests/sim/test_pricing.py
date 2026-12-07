@@ -18,7 +18,16 @@ import yaml
 from hypothesis import given
 from hypothesis import strategies as st
 
-from triage.schema import ZERO, Adjustment, Claim, ClaimAdjudication, Coverage, Party, ServiceLine
+from triage.schema import (
+    NON_DENIAL_ADJUSTMENTS,
+    ZERO,
+    Adjustment,
+    Claim,
+    ClaimAdjudication,
+    Coverage,
+    Party,
+    ServiceLine,
+)
 from triage.sim import engine, pricing, rules
 
 SERVICE_DATE = date(2026, 3, 2)
@@ -313,8 +322,44 @@ def test_a_fully_denied_claim_has_no_pricing(tmp_path: Path) -> None:
     assert result.pricing_rule_ids == ()
 
 
-def test_a_payable_claim_that_cost_share_leaves_at_zero_is_refused_not_called_denied(tmp_path: Path) -> None:
-    """The frozen schema has no status for a processed claim that pays 0.00 (decisions/22.md, for the architect)."""
-    plan = payer(tmp_path, fee_schedule({VISIT: "30.00"}), cost_share(deductible="40.00"))
-    with pytest.raises(pricing.PricingError, match="CLM-0001.*0.00"):
-        engine.adjudicate(claim(line(1, VISIT, "50.00")), plan)
+# --- a claim that pays 0.00 (Gate 1b, decisions/gate-1b.md; #68) ------------------------------------------------
+
+def test_a_claim_whose_whole_allowed_amount_goes_to_the_deductible_is_paid_at_zero(tmp_path: Path) -> None:
+    """Processed, not denied: the contractual write-down and the deductible use up the charge; the payer pays 0.00."""
+    fee, share = fee_schedule({VISIT: "30.00"}), cost_share(deductible="40.00")
+    submitted = claim(line(1, VISIT, "50.00"))
+    result = engine.adjudicate(submitted, payer(tmp_path, fee, share))
+    out = result.adjudication
+    assert ClaimAdjudication.model_validate(out.model_dump()) == out  # the schema validator is the authority
+    assert (out.status, out.paid) == ("paid", ZERO)
+    assert out.lines[0].adjustments == (
+        adj(fee["emit"], Decimal("50.00") - Decimal("30.00")),  # CO-45: charge less the scheduled amount
+        adj(DEDUCTIBLE_EMIT, "30.00"),  # PR-1: all of the allowed amount
+    )
+    assert {(a.group, a.carc) for a in out.all_adjustments()} <= NON_DENIAL_ADJUSTMENTS
+    assert out.charge - out.paid == sum((a.amount for a in out.all_adjustments()), ZERO)  # invariant 6
+    assert out.patient_responsibility == out.lines[0].allowed == Decimal("30.00")
+    assert (result.rule_ids, result.pricing_rule_ids) == ((), ("A-40", "A-41"))  # no denial rule fired
+
+
+def test_a_claim_that_pays_zero_because_it_was_denied_is_denied_never_paid(tmp_path: Path) -> None:
+    """The same pricing rules as above, but the 0.00 comes from a denial: the status says so."""
+    plan = payer(tmp_path, NON_COVERED, fee_schedule({VISIT: "30.00"}), cost_share(deductible="40.00"))
+    result = engine.adjudicate(claim(line(1, VISIT, "50.00")), plan)
+    out = result.adjudication
+    assert ClaimAdjudication.model_validate(out.model_dump()) == out
+    assert (out.status, out.paid) == ("denied", ZERO)
+    assert out.lines[0].adjustments == (adj(NON_COVERED["emit"], "50.00"),)
+    assert result.rule_ids == ("A-34",)
+
+
+def test_a_claim_with_a_denied_line_that_pays_zero_is_never_called_paid(tmp_path: Path) -> None:
+    """One line denied, the other used up by the deductible. Gate 1b allows `paid` at 0.00 only when no adjustment
+    is a denial, so whatever the engine does with this claim (decisions/68.md), it does not call it paid."""
+    plan = payer(tmp_path, NON_COVERED, fee_schedule({VISIT: "100.00", DRAW: "30.00"}), cost_share(deductible="40.00"))
+    try:
+        out = engine.adjudicate(claim(line(1, VISIT, "120.00"), line(2, DRAW, "50.00")), plan).adjudication
+    except pricing.PricingError:
+        return
+    assert out.status != "paid"
+    assert ClaimAdjudication.model_validate(out.model_dump()) == out
