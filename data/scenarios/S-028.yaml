@@ -1,0 +1,44 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-028
+split: dev
+synthetic: true
+narrative: A long new-patient visit with a single diagnosis and a lab draw coordination service were billed to Plan A together.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0004
+  member_id: A100000004
+  rendering_provider_id: RP-001
+  submitted_on: '2026-10-31'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  lines:
+  - procedure_code: ZZ002
+    modifiers: []
+    units: '1'
+    charge: '220.00'
+    service_date: '2026-10-27'
+    diagnosis_pointers:
+    - 1
+  - procedure_code: ZZ030
+    modifiers: []
+    units: '1'
+    charge: '25.00'
+    service_date: '2026-10-27'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-11
+- A-14
+label:
+  root_cause: abstain
+  route: escalate
+  is_ambiguous: true
+  ambiguity_note: Missing information and bundling on the same claim. The mapping's resolution rule 4 says abstain and escalate.
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[1].adjustments[0].carc
+  - get_claim:diagnoses
+  label_rationale: The visit has CO-16 (second diagnosis missing) and the lab draw line has CO-97 (bundled). One needs information
+    added, the other needs a coding decision. Mixed causes go to a person.

@@ -1,0 +1,38 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-007
+split: test
+synthetic: true
+narrative: The same short visit was billed twice to Plan B within three days.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0011
+  member_id: B20000003
+  rendering_provider_id: RP-002
+  submitted_on: '2026-08-28'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-08-25'
+    diagnosis_pointers:
+    - 1
+  prior_claims:
+  - S-005
+rules_expected:
+- B-06
+label:
+  root_cause: duplicate_claim
+  route: no_action
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:claim_adjustments[0].carc
+  - find_prior_claims:claims[0].claim_id
+  - find_prior_claims:claims[0].status
+  label_rationale: CO-18, inside Plan B's 3-day duplicate window. The earlier claim for the same patient, code and date was
+    paid. No action.

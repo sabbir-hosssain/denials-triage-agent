@@ -150,13 +150,19 @@ def test_each_payer_covers_the_rule_types_scenarios_need(key: str) -> None:
     types = {r["type"] for r in PAYERS[key]["rules"]}
     needed = {"frontend_required_field", "frontend_member_id_format", "coverage_window", "timely_filing_days",
               "duplicate_window_days", "cob_secondary", "prior_auth_required", "requires_info", "non_covered_codes",
-              "bundling_pairs", "fee_schedule", "cost_share"}
+              "bundling_pairs", "fee_schedule"}
     assert needed <= types
+
+
+def test_plan_b_has_no_cost_share_rule_so_its_paid_claims_carry_only_the_contractual_write_down() -> None:
+    # Orchestrator decision on #25 (decisions/25.md): the contractual trap needs a paid claim with no PR share.
+    assert all(r["type"] != "cost_share" for r in PAYERS["B"]["rules"])
+    assert all(any(r["type"] == "cost_share" for r in PAYERS[k]["rules"]) for k in ("A", "C"))
 
 
 def test_cost_share_and_fee_schedule_traps_are_reachable() -> None:
     carcs = {(e["group"], e["carc"]) for _, r in ALL_RULES for e in _emits(r) if "carc" in e}
-    assert {("PR", "1"), ("PR", "2"), ("PR", "3"), ("CO", "45")} <= carcs
+    assert {("PR", "1"), ("PR", "2"), ("PR", "3"), ("CO", "45")} <= carcs  # PR 1/2/3 come from Plans A and C
 
 
 def test_a_pr_group_non_covered_rule_exists_for_the_bill_patient_route() -> None:

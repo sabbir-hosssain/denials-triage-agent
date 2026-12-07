@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-022
+split: test
+synthetic: true
+narrative: A short visit was billed to Plan A for a patient who changed to Plan B on June 1.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0027
+  member_id: A100000027
+  rendering_provider_id: RP-001
+  submitted_on: '2026-07-18'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-07-14'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-06
+label:
+  root_cause: coverage_inactive
+  route: bill_other_payer
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:claim_adjustments[0].carc
+  - get_coverage:all
+  - get_claim:lines[0].service_date
+  label_rationale: 'CO-27: the service date is after Plan A coverage ended (2026-05-31). The coverage record shows Plan B
+    started 2026-06-01, so the claim belongs with Plan B.'

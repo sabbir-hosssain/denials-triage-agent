@@ -1,0 +1,37 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-021
+split: dev
+synthetic: true
+narrative: A short established-patient visit billed to Plan A about six and a half months after the service.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0002
+  member_id: A100000002
+  rendering_provider_id: RP-001
+  submitted_on: '2026-07-30'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-01-12'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-08
+label:
+  root_cause: timely_filing
+  route: appeal
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:claim_adjustments[0].carc
+  - get_claim:submitted_on
+  - get_claim:lines[0].service_date
+  - get_payer_rules:rules
+  label_rationale: 'CO-29: Plan A allows 180 days from the service date and the claim went out 199 days after it, 19 days
+    late. That is close enough that proof of an earlier timely submission is worth looking for, so the route is appeal.'

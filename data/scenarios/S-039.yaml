@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-039
+split: dev
+synthetic: true
+narrative: A 45-minute behavioural health session billed to Plan B without an authorization number.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0012
+  member_id: B20000004
+  rendering_provider_id: RP-002
+  submitted_on: '2026-07-12'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F32.A
+  - F41.1
+  lines:
+  - procedure_code: ZZ010
+    modifiers: []
+    units: '1'
+    charge: '190.00'
+    service_date: '2026-07-08'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- B-09
+label:
+  root_cause: prior_auth_missing
+  route: appeal
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_claim:prior_auth_ref
+  - get_payer_rules:rules
+  label_rationale: CO-197 on the session line, rule B-09 requires prior authorization for behavioural health sessions, and
+    the claim has no authorization reference. Ask for a retroactive authorization.

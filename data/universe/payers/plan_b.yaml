@@ -22,4 +22,3 @@ rules:
     note: "Plan B fee schedule: allowed amount per unit."
     allowed: { ZZ001: "90.00", ZZ002: "132.00", ZZ003: "66.00", ZZ004: "102.00", ZZ010: "114.00", ZZ011: "24.00", ZZ020: "51.00", ZZ021: "72.00", ZZ030: "15.00", G2211: "18.00", G0444: "27.00", G0442: "24.00", G0443: "27.00", G0447: "36.00", G0136: "21.00", Q3014: "18.00", T1014: "7.20" }
     emit: { group: CO, carc: "45" }
-  - { id: B-15, type: cost_share, copay: "3.00", emit_copay: { group: PR, carc: "3" }, note: "Small copay per claim." }

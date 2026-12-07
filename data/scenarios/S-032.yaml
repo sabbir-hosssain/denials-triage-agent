@@ -1,0 +1,39 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-032
+split: dev
+synthetic: true
+narrative: A new-patient telehealth visit billed with a member ID that has one digit too few.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0010
+  member_id: B2000002
+  rendering_provider_id: RP-002
+  submitted_on: '2026-04-18'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ001
+    modifiers: []
+    units: '1'
+    charge: '150.00'
+    service_date: '2026-04-14'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- B-04
+label:
+  root_cause: frontend_rejection
+  route: correct_and_resubmit
+  is_ambiguous: false
+  evidence_expected:
+  - get_acknowledgment:accepted
+  - get_acknowledgment:status_category
+  - get_acknowledgment:status_code
+  - get_payer_rules:rules
+  - get_claim:coverage.member_id
+  - get_coverage:all
+  label_rationale: The 277CA rejected the claim for an invalid subscriber ID (A7). The member ID on the claim does not match
+    the 8-digit shape in Plan B's rule or the coverage record. Correct the ID and resubmit; this is a rejection, not a denial.

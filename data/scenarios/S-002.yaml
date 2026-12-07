@@ -1,0 +1,45 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-002
+split: dev
+synthetic: true
+narrative: Remote monitoring setup and the monthly review were billed on one day to Plan C, with an authorization reference
+  on the claim.
+payer_id: SH-PLAN-C
+claim:
+  patient_id: PT-0020
+  member_id: C306AB0006
+  rendering_provider_id: RP-003
+  submitted_on: '2026-08-22'
+  prior_auth_ref: AUTH-C-2026-0020
+  frequency_code: '1'
+  diagnoses:
+  - I10
+  - E11.9
+  lines:
+  - procedure_code: ZZ021
+    modifiers: []
+    units: '1'
+    charge: '120.00'
+    service_date: '2026-08-18'
+    diagnosis_pointers:
+    - 1
+  - procedure_code: ZZ020
+    modifiers: []
+    units: '1'
+    charge: '85.00'
+    service_date: '2026-08-18'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- C-13
+label:
+  root_cause: coding_bundling
+  route: appeal
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[1].adjustments[0].carc
+  - get_remit_claim:lines[1].rarcs[0]
+  - get_claim:prior_auth_ref
+  label_rationale: 'The setup line carries CO-234 with remark N20: Plan C does not pay it with the monthly review on the same
+    day (rule C-13). The authorization reference is present, so this is not a missing-authorization case. Both services were
+    separate and documented, so appeal with records.'
