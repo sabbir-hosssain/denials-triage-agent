@@ -1,0 +1,25 @@
+# SH Plan A: fictional commercial payer. Every rule below is invented; none reflects a real payer's policy.
+# Rule order matters: front-end edits first, then adjudication in list order (docs/SPEC.md §5).
+payer_id: SH-PLAN-A
+name: SH Plan A
+plan_type: commercial
+synthetic: true
+rules:
+  - { id: A-03, type: frontend_required_field, field: patient.birth_date, emit: { status_category: A6, status_code: "158" }, note: "Patient date of birth is required." }
+  - { id: A-04, type: frontend_required_field, field: rendering_provider, emit: { status_category: A6, status_code: "562" }, note: "Rendering provider is required." }
+  - { id: A-05, type: frontend_member_id_format, pattern: "A[0-9]{9}", emit: { status_category: A7, status_code: "164" }, note: "Member IDs are the letter A and nine digits." }
+  - { id: A-06, type: coverage_window, emit_before: { group: CO, carc: "26" }, emit_after: { group: CO, carc: "27" }, note: "Coverage must be active on the service date." }
+  - { id: A-07, type: duplicate_window_days, days: 7, emit: { group: CO, carc: "18" }, note: "Same patient, procedure and service date within 7 days of an earlier claim is a duplicate." }
+  - { id: A-08, type: timely_filing_days, days: 180, emit: { group: CO, carc: "29" }, note: "Claims are due within 180 days of the service date." }
+  - { id: A-09, type: cob_secondary, emit: { group: CO, carc: "22" }, note: "Denies a claim sent to Plan A when Plan A is the patient's secondary coverage." }
+  - { id: A-10, type: prior_auth_required, codes: [ZZ020], emit: { group: CO, carc: "197" }, note: "Remote monitoring setup needs prior authorization." }
+  - { id: A-11, type: requires_info, codes: [ZZ002, ZZ004], requires: second_diagnosis, emit: { group: CO, carc: "16", rarcs: [M76] }, note: "Long visits need a second diagnosis." }
+  - { id: A-12, type: non_covered_codes, codes: [G0136], emit: { group: CO, carc: "96", rarcs: [N130] }, note: "Social determinants risk assessment is not covered." }
+  - { id: A-13, type: non_covered_codes, codes: [G0447], emit: { group: CO, carc: "119", rarcs: [N130] }, note: "Obesity counselling has a yearly benefit maximum, modelled as always reached." }
+  - { id: A-14, type: bundling_pairs, pairs: [ { primary: ZZ001, included: ZZ030 }, { primary: ZZ002, included: ZZ030 }, { primary: ZZ003, included: ZZ030 }, { primary: ZZ004, included: ZZ030 } ], emit: { group: CO, carc: "97", rarcs: [M15] }, note: "Lab draw coordination is part of any visit on the same day." }
+  - id: A-15
+    type: fee_schedule
+    note: "Plan A fee schedule: allowed amount per unit."
+    allowed: { ZZ001: "120.00", ZZ002: "176.00", ZZ003: "88.00", ZZ004: "136.00", ZZ010: "152.00", ZZ011: "32.00", ZZ020: "68.00", ZZ021: "96.00", ZZ030: "20.00", G2211: "24.00", G0444: "36.00", G0442: "32.00", G0443: "36.00", G0447: "48.00", G0136: "28.00", Q3014: "24.00", T1014: "9.60" }
+    emit: { group: CO, carc: "45" }
+  - { id: A-16, type: cost_share, copay: "20.00", coinsurance_rate: "0.10", emit_copay: { group: PR, carc: "3" }, emit_coinsurance: { group: PR, carc: "2" }, note: "Copay per claim, then 10% coinsurance on the rest of the allowed amount." }

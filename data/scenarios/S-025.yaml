@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-025
+split: dev
+synthetic: true
+narrative: A short visit on a date before the patient's Plan A coverage began.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0026
+  member_id: A100000026
+  rendering_provider_id: RP-001
+  submitted_on: '2026-05-16'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-05-12'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-06
+label:
+  root_cause: coverage_inactive
+  route: investigate
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_coverage:all
+  - get_claim:lines[0].service_date
+  label_rationale: CO-26 says the service date is before coverage started; the coverage record starts 2026-07-01. No other
+    coverage is on file, so the next step is to confirm the coverage dates with the patient.

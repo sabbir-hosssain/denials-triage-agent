@@ -1,0 +1,35 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0011",
+  "dollars_at_stake": "60.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "60.00",
+    "evidence_expected": [
+      "get_remit_claim:status",
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_remit_claim:lines[0].adjustments[0].group"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "Not a denial. The claim paid at the Plan B contract rate and CO-45 is the agreed write-down. The remit carries no PR patient share, so there is nothing to bill or fix.",
+    "root_cause": "trap_contractual_adjustment",
+    "route": "no_action"
+  },
+  "narrative": "A new-patient telehealth visit, billed once and paid by Plan B.",
+  "payer_id": "SH-PLAN-B",
+  "rules_fired": [
+    "B-14"
+  ],
+  "scenario_id": "S-011",
+  "seed": 0,
+  "split": "test",
+  "synthetic": true
+}

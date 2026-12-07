@@ -1,0 +1,37 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-001
+split: test
+synthetic: true
+narrative: A short established-patient visit from October 2025 was billed to Plan C in November 2026.
+payer_id: SH-PLAN-C
+claim:
+  patient_id: PT-0015
+  member_id: C301AB0001
+  rendering_provider_id: RP-003
+  submitted_on: '2026-11-20'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2025-10-06'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- C-08
+label:
+  root_cause: timely_filing
+  route: write_off
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_claim:submitted_on
+  - get_claim:lines[0].service_date
+  - get_payer_rules:rules
+  label_rationale: 'CO-29: Plan C allows 365 days and the claim was filed 410 days after the service, 45 days late, with no
+    sign of an earlier submission. Write off.'

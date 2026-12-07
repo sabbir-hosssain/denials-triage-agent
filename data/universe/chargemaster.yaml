@@ -1,0 +1,21 @@
+# TeleHealthSH's billed charge per unit, by procedure code. Invented. Codes come from data/codes/ only (no CPT).
+# Payer fee schedules (the allowed amounts) live in the fee_schedule rule of each payer file under payers/.
+synthetic: true
+charges:
+  ZZ001: "150.00"
+  ZZ002: "220.00"
+  ZZ003: "110.00"
+  ZZ004: "170.00"
+  ZZ010: "190.00"
+  ZZ011: "40.00"
+  ZZ020: "85.00"
+  ZZ021: "120.00"
+  ZZ030: "25.00"
+  G2211: "30.00"
+  G0444: "45.00"
+  G0442: "40.00"
+  G0443: "45.00"
+  G0447: "60.00"
+  G0136: "35.00"
+  Q3014: "30.00"
+  T1014: "12.00"

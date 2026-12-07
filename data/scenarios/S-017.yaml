@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-017
+split: dev
+synthetic: true
+narrative: A brief alcohol counselling service was billed to Plan C.
+payer_id: SH-PLAN-C
+claim:
+  patient_id: PT-0018
+  member_id: C304AB0004
+  rendering_provider_id: RP-003
+  submitted_on: '2026-06-27'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F17.210
+  - Z71.41
+  lines:
+  - procedure_code: G0443
+    modifiers: []
+    units: '1'
+    charge: '45.00'
+    service_date: '2026-06-23'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- C-12
+label:
+  root_cause: non_covered_service
+  route: write_off
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].group
+  - get_remit_claim:lines[0].rarcs[0]
+  label_rationale: 'CO-204 with remark N30: the service is not covered by the patient''s current plan (Plan C rule C-12).
+    The group is CO, so the provider absorbs it. There is no sign the patient agreed in advance to pay, so write off.'

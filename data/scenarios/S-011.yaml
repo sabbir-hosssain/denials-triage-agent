@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-011
+split: test
+synthetic: true
+narrative: A new-patient telehealth visit, billed once and paid by Plan B.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0012
+  member_id: B20000004
+  rendering_provider_id: RP-002
+  submitted_on: '2026-10-04'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ001
+    modifiers: []
+    units: '1'
+    charge: '150.00'
+    service_date: '2026-09-30'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- B-14
+label:
+  root_cause: trap_contractual_adjustment
+  route: no_action
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:status
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].group
+  label_rationale: Not a denial. The claim paid at the Plan B contract rate and CO-45 is the agreed write-down. The remit
+    carries no PR patient share, so there is nothing to bill or fix.

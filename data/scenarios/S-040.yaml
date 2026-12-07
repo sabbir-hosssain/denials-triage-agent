@@ -1,0 +1,38 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-040
+split: dev
+synthetic: true
+narrative: The same short visit was billed twice for one patient and date.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0005
+  member_id: A100000005
+  rendering_provider_id: RP-001
+  submitted_on: '2026-08-10'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-08-03'
+    diagnosis_pointers:
+    - 1
+  prior_claims:
+  - S-026
+rules_expected:
+- A-07
+label:
+  root_cause: duplicate_claim
+  route: no_action
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - find_prior_claims:claims[0].claim_id
+  - find_prior_claims:claims[0].status
+  label_rationale: CO-18 says the service was already submitted. An earlier claim for the same patient, code and date was
+    paid six days before this one, inside Plan A's 7-day window. The original was paid, so there is nothing to recover.

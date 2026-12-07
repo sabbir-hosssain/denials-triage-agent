@@ -1,0 +1,35 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0003",
+  "dollars_at_stake": "60.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "60.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_remit_claim:lines[0].adjustments[0].group",
+      "get_remit_claim:lines[0].rarcs[0]"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "PR-96 with remark N130: the charge is not covered and Plan B assigned it to the patient (group PR), which is how an agreed-in-advance non-covered service appears. Bill the patient.",
+    "root_cause": "non_covered_service",
+    "route": "bill_patient"
+  },
+  "narrative": "An obesity counselling session was billed to Plan B.",
+  "payer_id": "SH-PLAN-B",
+  "rules_fired": [
+    "B-12"
+  ],
+  "scenario_id": "S-003",
+  "seed": 0,
+  "split": "test",
+  "synthetic": true
+}

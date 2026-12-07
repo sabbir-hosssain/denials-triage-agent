@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-012
+split: test
+synthetic: true
+narrative: A monthly remote monitoring review was billed to Plan C with no authorization reference.
+payer_id: SH-PLAN-C
+claim:
+  patient_id: PT-0019
+  member_id: C305AB0005
+  rendering_provider_id: RP-003
+  submitted_on: '2026-09-13'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - I10
+  - E11.9
+  lines:
+  - procedure_code: ZZ021
+    modifiers: []
+    units: '1'
+    charge: '120.00'
+    service_date: '2026-09-09'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- C-11
+label:
+  root_cause: prior_auth_missing
+  route: appeal
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].rarcs[0]
+  - get_claim:prior_auth_ref
+  label_rationale: 'CO-A1 with remark N54 means the authorization information is missing; the claim has no authorization reference
+    and Plan C rule C-11 requires one for the monthly review. Treated as a missing authorization: seek a retroactive one.'

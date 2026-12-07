@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-003
+split: test
+synthetic: true
+narrative: An obesity counselling session was billed to Plan B.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0013
+  member_id: B20000005
+  rendering_provider_id: RP-002
+  submitted_on: '2026-10-17'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - E66.9
+  - Z71.41
+  lines:
+  - procedure_code: G0447
+    modifiers: []
+    units: '1'
+    charge: '60.00'
+    service_date: '2026-10-13'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- B-12
+label:
+  root_cause: non_covered_service
+  route: bill_patient
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].group
+  - get_remit_claim:lines[0].rarcs[0]
+  label_rationale: 'PR-96 with remark N130: the charge is not covered and Plan B assigned it to the patient (group PR), which
+    is how an agreed-in-advance non-covered service appears. Bill the patient.'

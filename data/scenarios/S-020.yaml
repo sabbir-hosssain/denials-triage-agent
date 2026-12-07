@@ -1,0 +1,40 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-020
+split: dev
+synthetic: true
+narrative: A short established-patient telehealth visit; the claim went out with a member ID that has the wrong prefix letter.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0001
+  member_id: X100000001
+  rendering_provider_id: RP-001
+  submitted_on: '2026-03-14'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-03-10'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-05
+label:
+  root_cause: frontend_rejection
+  route: correct_and_resubmit
+  is_ambiguous: false
+  evidence_expected:
+  - get_acknowledgment:accepted
+  - get_acknowledgment:status_category
+  - get_acknowledgment:status_code
+  - get_payer_rules:rules
+  - get_claim:coverage.member_id
+  - get_coverage:all
+  label_rationale: 'The 277CA rejected the claim for an invalid subscriber ID (A7, code 164: member number). The ID on the claim
+    starts with X, but Plan A''s rule A-05 wants the letter A and nine digits, and the coverage record holds a valid ID. No
+    835 exists, so nothing was adjudicated. Correct the ID and resubmit.'

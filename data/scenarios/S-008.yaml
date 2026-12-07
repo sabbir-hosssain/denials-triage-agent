@@ -1,0 +1,37 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-008
+split: dev
+synthetic: true
+narrative: A short established-patient visit billed to Plan B more than seven months after the service.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0013
+  member_id: B20000005
+  rendering_provider_id: RP-002
+  submitted_on: '2026-09-14'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-02-03'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- B-07
+label:
+  root_cause: timely_filing
+  route: write_off
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_claim:submitted_on
+  - get_claim:lines[0].service_date
+  - get_payer_rules:rules
+  label_rationale: 'CO-29: Plan B allows 120 days and the claim was filed 223 days after the service, 103 days late. With
+    no sign of an earlier submission and so far past the limit, the amount is written off.'

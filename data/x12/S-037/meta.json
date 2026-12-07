@@ -1,0 +1,36 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0037",
+  "dollars_at_stake": "65.60",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "65.60",
+    "evidence_expected": [
+      "get_remit_claim:status",
+      "get_remit_claim:patient_responsibility",
+      "get_remit_claim:lines[0].adjustments[1].group"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "Not a denial. Plan A paid at its fee schedule; the PR copay and coinsurance are the patient's share. After posting, bill the patient.",
+    "root_cause": "trap_patient_responsibility",
+    "route": "bill_patient"
+  },
+  "narrative": "A long established-patient visit, billed once and paid by Plan A.",
+  "payer_id": "SH-PLAN-A",
+  "rules_fired": [
+    "A-15",
+    "A-16"
+  ],
+  "scenario_id": "S-037",
+  "seed": 0,
+  "split": "test",
+  "synthetic": true
+}

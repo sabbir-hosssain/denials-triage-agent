@@ -1,0 +1,9 @@
+# Payer identities for the 835 (docs/X12_SUBSET.md §4: N3/N4 and TRN04). Everything here is invented.
+# The rule files under payers/ are validated against the frozen payer-rules schema, which has no place for an
+# address or a tax ID, so they live here. Fields match triage.schema.Party (role: payer). tax_id_like values
+# start with 9 and are fictional. `name` must equal the `name` in the payer's rule file.
+synthetic: true
+payers:
+  - { id: SH-PLAN-A, name: "SH Plan A", role: payer, tax_id_like: "900000011", address: { line1: "1 Payer Plaza", city: Fairview, state: OH, zip: "44000" }, synthetic: true }
+  - { id: SH-PLAN-B, name: "SH Plan B", role: payer, tax_id_like: "900000012", address: { line1: "2 Payer Plaza", city: Marlow, state: TX, zip: "75000" }, synthetic: true }
+  - { id: SH-PLAN-C, name: "SH Plan C", role: payer, tax_id_like: "900000013", address: { line1: "3 Payer Plaza", city: Easton, state: CA, zip: "90000" }, synthetic: true }

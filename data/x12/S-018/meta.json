@@ -1,0 +1,37 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0018",
+  "dollars_at_stake": "108.80",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": "One paid line and one CO-119 line. The denial is a benefit maximum rather than an exclusion, so the correct route is unclear; escalate.",
+    "dollars_at_stake": "108.80",
+    "evidence_expected": [
+      "get_remit_claim:lines[1].adjustments[0].carc",
+      "get_remit_claim:lines[1].rarcs[0]",
+      "get_remit_claim:status"
+    ],
+    "is_ambiguous": true,
+    "label_rationale": "The visit line was paid at the contract rate. The counselling line carries CO-119, a benefit maximum reached. Whether to write it off or bill the patient depends on facts the remit does not show, so it goes to a person.",
+    "root_cause": "non_covered_service",
+    "route": "escalate"
+  },
+  "narrative": "A short visit and a separate obesity counselling session were billed together to Plan A.",
+  "payer_id": "SH-PLAN-A",
+  "rules_fired": [
+    "A-13",
+    "A-15",
+    "A-16"
+  ],
+  "scenario_id": "S-018",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}

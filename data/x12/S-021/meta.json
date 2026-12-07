@@ -1,0 +1,36 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0021",
+  "dollars_at_stake": "110.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "110.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_claim:submitted_on",
+      "get_claim:lines[0].service_date",
+      "get_payer_rules:rules"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "CO-29: Plan A allows 180 days from the service date and the claim went out 199 days after it, 19 days late. That is close enough that proof of an earlier timely submission is worth looking for, so the route is appeal.",
+    "root_cause": "timely_filing",
+    "route": "appeal"
+  },
+  "narrative": "A short established-patient visit billed to Plan A about six and a half months after the service.",
+  "payer_id": "SH-PLAN-A",
+  "rules_fired": [
+    "A-08"
+  ],
+  "scenario_id": "S-021",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}
