@@ -1,0 +1,10 @@
+{
+  "claim_id": "TH-0031",
+  "accepted": false,
+  "status_category": "A6",
+  "status_code": "562",
+  "message": "SH Plan C rejected the claim before processing (rule C-16): the required field rendering_provider is missing.",
+  "total_charge": "110.00",
+  "payer_claim_ref": null,
+  "synthetic": true
+}

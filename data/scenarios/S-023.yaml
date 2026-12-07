@@ -30,7 +30,7 @@ label:
   is_ambiguous: false
   evidence_expected:
   - get_remit_claim:status
-  - get_remit_claim:claim_adjustments[0].carc
-  - get_remit_claim:claim_adjustments[0].group
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].group
   label_rationale: Not a denial. The claim paid at the Plan B contract rate; CO-45 is the agreed write-down, and the remit
     carries no PR patient share. No action.

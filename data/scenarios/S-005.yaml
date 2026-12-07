@@ -30,7 +30,7 @@ label:
   is_ambiguous: false
   evidence_expected:
   - get_remit_claim:status
-  - get_remit_claim:claim_adjustments[0].carc
-  - get_remit_claim:claim_adjustments[0].group
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].group
   label_rationale: Not a denial. Plan B paid at its contract rate; CO-45 is the contractual write-down, and there is no PR
     patient share. Nothing is left to bill or fix. No action.

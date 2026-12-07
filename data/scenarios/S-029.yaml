@@ -29,7 +29,7 @@ label:
   route: bill_other_payer
   is_ambiguous: false
   evidence_expected:
-  - get_remit_claim:claim_adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].carc
   - get_coverage:all
   label_rationale: CO-22 says another payer may be responsible first. The coverage records show Plan C is primary and Plan
     A secondary. Bill Plan C first.

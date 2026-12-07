@@ -29,7 +29,7 @@ label:
   route: bill_other_payer
   is_ambiguous: false
   evidence_expected:
-  - get_remit_claim:claim_adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].carc
   - get_coverage:all
   - get_claim:lines[0].service_date
   label_rationale: 'CO-27: the service date is after Plan A coverage ended (2026-05-31). The coverage record shows Plan B

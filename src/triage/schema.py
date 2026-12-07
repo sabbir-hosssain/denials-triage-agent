@@ -192,6 +192,14 @@ class LineAdjudication(Record):
         return self
 
 
+# (group, CARC) pairs that are not denials: patient cost share and contractual write-downs. A claim with status "paid"
+# may pay 0.00 only when every adjustment is one of these (for example, the whole allowed amount goes to the deductible).
+# Must equal the trap rows of data/codes/mapping.yaml (tests/test_contracts.py). Gate 1b, decisions/gate-1b.md.
+NON_DENIAL_ADJUSTMENTS: frozenset[tuple[str, str]] = frozenset(
+    {("PR", "1"), ("PR", "2"), ("PR", "3"), ("CO", "45"), ("CO", "253")}
+)
+
+
 class ClaimAdjudication(Record):
     claim_id: str
     payer_claim_ref: str
@@ -221,8 +229,14 @@ class ClaimAdjudication(Record):
             raise ValueError("patient_responsibility must equal the sum of PR adjustments")
         if self.status == "denied" and self.paid != ZERO:
             raise ValueError("a denied claim pays nothing")
-        if self.status in ("paid", "partially_paid") and self.paid <= ZERO:
-            raise ValueError("a paid or partially paid claim pays more than zero")
+        if self.status == "partially_paid" and self.paid <= ZERO:
+            raise ValueError("a partially paid claim pays more than zero")
+        if self.status == "paid" and self.paid < ZERO:
+            raise ValueError("a paid claim never pays less than zero")
+        if self.status == "paid" and self.paid == ZERO and any(
+            (a.group, a.carc) not in NON_DENIAL_ADJUSTMENTS for a in adj
+        ):
+            raise ValueError("a processed claim that pays 0.00 may carry only cost-share and contractual adjustments")
         return self
 
 
@@ -230,7 +244,7 @@ class Remit(Record):
     payer: Party
     payee: Party
     payment_amount: Money
-    payment_method: Literal["ACH", "CHK", "NON"]
+    payment_method: Literal["CHK", "NON"]  # no ACH in Build 3: no bank identifiers in a public corpus (gate-1b)
     payment_date: date
     trace_number: str
     claims: tuple[ClaimAdjudication, ...]

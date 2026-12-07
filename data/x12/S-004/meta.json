@@ -1,0 +1,35 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0004",
+  "dollars_at_stake": "60.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": "CO-119 means the yearly benefit maximum was reached. The class (non_covered_service) is the nearest fit but write_off, bill_patient and a benefit check are all defensible; the right answer is to hand it to a person.",
+    "dollars_at_stake": "60.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_remit_claim:lines[0].rarcs[0]",
+      "get_payer_rules:rules"
+    ],
+    "is_ambiguous": true,
+    "label_rationale": "CO-119 is a benefit maximum, not an exclusion, so the usual non-covered handling may not fit. A careful specialist would check the benefit period and whether the patient can be billed before choosing between write-off and patient billing. The mapping file marks this row as a judgement call.",
+    "root_cause": "non_covered_service",
+    "route": "escalate"
+  },
+  "narrative": "A single obesity counselling session was billed to Plan A.",
+  "payer_id": "SH-PLAN-A",
+  "rules_fired": [
+    "A-13"
+  ],
+  "scenario_id": "S-004",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}

@@ -29,7 +29,7 @@ label:
   route: write_off
   is_ambiguous: false
   evidence_expected:
-  - get_remit_claim:claim_adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].carc
   - get_claim:submitted_on
   - get_claim:lines[0].service_date
   - get_payer_rules:rules
