@@ -51,7 +51,7 @@ Earlier claims for a patient near a service date (duplicate checks).
 
 ### 8. `compute_dollars_at_stake`
 - Input: `{"scenario_id": string}`
-- Output: `{"scenario_id": ..., "dollars_at_stake": "<money>", "basis": "835: charge - paid" | "277CA rejected: total_charge"}` (SPEC §3).
+- Output: `{"scenario_id": ..., "dollars_at_stake": "<money>", "basis": "835: sum of denial adjustments" | "835: charge - paid (no denial adjustment)" | "277CA rejected: total_charge"}` (SPEC §3, revised at Gate 2).
 
 ## Output to the scorer
 The agent's final answer is a `TriageProposal` (schema.py), produced through a structured final response (E4.3). It is not a tool: it has no side effects.
