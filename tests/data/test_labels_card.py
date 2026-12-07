@@ -1,6 +1,7 @@
 """Labels card (E3.5): the card's coverage table must match the scenario specs, and the required honesty sections
 must be present. Tests pin outcomes (counts derived from the specs), not prose wording beyond key claims."""
 
+import json
 import re
 from collections import Counter
 from pathlib import Path
@@ -123,3 +124,36 @@ def test_card_names_the_trap_convention() -> None:
     types = {p.stem: {r["type"] for r in yaml.safe_load(p.read_text())["rules"]} for p in payers.glob("*.yaml")}
     assert "cost_share" not in types["plan_b"]
     assert "cost_share" in types["plan_a"] and "cost_share" in types["plan_c"]
+
+
+def _corpus_835() -> tuple[set[tuple[str, str]], set[str]]:
+    """(group, carc) from every CAS and every LQ*HE remark code in the committed data/x12/*/835.edi files."""
+    pairs: set[tuple[str, str]] = set()
+    rarcs: set[str] = set()
+    files = sorted((ROOT / "data" / "x12").glob("S-*/835.edi"))
+    assert files, "no committed 835 files under data/x12"
+    for f in files:
+        for seg in f.read_text().split("~"):
+            parts = seg.split("*")
+            if parts[0] == "CAS":
+                pairs.update((parts[1], c) for c in parts[2::3])
+            elif parts[0] == "LQ" and parts[1] == "HE":
+                rarcs.add(parts[2])
+    return pairs, rarcs
+
+
+def test_generated_corpus_has_no_row_the_card_lists_as_not_covered() -> None:
+    """Limit 4 comes from the payer rules; this checks it against what the generator actually wrote."""
+    pairs, rarcs = _corpus_835()
+    for r in _unemittable():
+        if "rarc" in r:
+            assert r["rarc"] not in rarcs, f"{_label(r)} appears in the generated 835s"
+        else:
+            assert (r["group"], str(r["carc"])) not in pairs, f"{_label(r)} appears in the generated 835s"
+
+
+def test_card_rules_per_scenario_matches_generated_corpus() -> None:
+    metas = sorted((ROOT / "data" / "x12").glob("S-*/meta.json"))
+    counts = [len(json.loads(p.read_text())["rules_fired"]) for p in metas]
+    assert len(counts) == len(SPECS)
+    assert f"fires between {min(counts)} and {max(counts)} payer rules" in CARD
