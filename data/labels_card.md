@@ -38,7 +38,7 @@ The `abstain` row is the three multi-class claims. The two CO-119 scenarios are 
 
 - Test split: every one of the 11 classes at least once, each trap at least twice, plus one ambiguous scenario labelled `abstain`.
 - Dev split: every class at least once, plus four ambiguous scenarios.
-- Five scenarios are ambiguous (12.5%). Two are CO-119 benefit-maximum denials, the one mapping candidate row the invented payer rules can generate. Three are claims with two unrelated denial classes, where the mapping says to abstain and escalate. Each has an `ambiguity_note`.
+- 5 scenarios are ambiguous (12.5%). Two are CO-119 benefit-maximum denials, the only row marked `ambiguity: candidate` in `data/codes/mapping.yaml` that a payer rule emits (CO-31, CO-198, CO-146, CO-50 and PR-119 are candidates too but are never emitted; a data test checks this). Three are claims with two unrelated denial classes, where the mapping says to abstain and escalate. Each has an `ambiguity_note`.
 - Duplicate scenarios point at an earlier clean paid scenario (`prior_claims`), so the duplicate claim is checkable.
 
 ## Known limits
@@ -51,6 +51,6 @@ The `abstain` row is the three multi-class claims. The two CO-119 scenarios are 
    - Coverage ended with no other coverage: `investigate`. With other active coverage: `bill_other_payer`.
    - Prior authorization missing: `appeal` (retroactive authorization) in every case. No scenario is labelled `write_off` for this class.
    - Non-covered service: `bill_patient` only for the PR-group denial (the patient agreed in advance, INFERENCE), otherwise `write_off`.
-4. **Not covered.** CO-253 (sequestration), CO-31, CO-198, CO-146 and CO-50 cannot be generated from the current rule types, so no scenario has them. Reversals, payer-level adjustments and multi-claim remits are out of scope.
+4. **Not covered.** 17 rows of `data/codes/mapping.yaml` are never emitted by any payer rule in `data/universe/payers/`, so no scenario has them: CO-253 (sequestration), CO-31, CO-198, CO-146, CO-50, CO-109, CO-11, CO-167, CO-252, CO-39, CO-4, CO-5, CO-B13, PR-119, PR-204, and the two CO-A1 rows with remark codes M127 and N479. The list is derived by a data test that compares each mapping row (group, CARC and remark code where the row has one) with every `emit` block in the payer rules. The payer rules emit only the 277CA rejection categories A6 and A7, so CO-4, CO-5 and CO-11 (835 adjustment codes in the mapping) are not reachable through the 277CA either. Reversals, payer-level adjustments and multi-claim remits are out of scope.
 5. **Evidence references are a plan.** `evidence_expected` entries are `tool:field` paths written from the tool contract (docs/TOOLS.md) before the simulator exists. The generator story may need to adjust a path; a correct cite of the same fact should count.
 6. **Labels are frozen once `data/scenarios/LOCKED` exists.** Until then they may change, only with a note in decisions.

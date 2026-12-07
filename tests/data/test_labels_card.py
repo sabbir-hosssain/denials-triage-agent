@@ -43,6 +43,83 @@ def test_card_states_required_sections() -> None:
     assert "## how the labels were written" in low
 
 
-def test_card_ambiguous_count_matches() -> None:
-    n = sum(1 for s in SPECS if s["label"]["is_ambiguous"])
-    assert f"{n} scenarios are ambiguous" in CARD.replace("Five", "5")
+def test_card_ambiguous_numbers_match_specs() -> None:
+    amb = Counter(s["split"] for s in SPECS if s["label"]["is_ambiguous"])
+    n = sum(amb.values())
+    pct = f"{100 * n / len(SPECS):.1f}"
+    assert f"- {n} scenarios are ambiguous ({pct}%)" in CARD
+    assert f"Ambiguous scenarios: {amb['dev']} in dev, {amb['test']} in test." in CARD
+    assert f"{len(SPECS)} scenarios" in CARD
+
+
+def _emitted() -> tuple[set[tuple[str, str]], set[tuple[str, str, str]]]:
+    """Every (group, carc) and (group, carc, rarc) found in an `emit*` block of any payer rule."""
+    pairs: set[tuple[str, str]] = set()
+    triples: set[tuple[str, str, str]] = set()
+
+    def walk(o: object) -> None:
+        if isinstance(o, dict):
+            if "group" in o and "carc" in o and "primary" not in o:
+                pairs.add((o["group"], str(o["carc"])))
+                triples.update((o["group"], str(o["carc"]), r) for r in o.get("rarcs", []))
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    for f in sorted((ROOT / "data" / "universe" / "payers").glob("*.yaml")):
+        walk(yaml.safe_load(f.read_text()))
+    return pairs, triples
+
+
+def _mapping_rows() -> list[dict]:
+    return yaml.safe_load((ROOT / "data" / "codes" / "mapping.yaml").read_text())["rows"]
+
+
+def _label(r: dict) -> str:
+    base = f"{r['group']}-{r['carc']}"
+    return f"{base} ({r['rarc']})" if "rarc" in r else base
+
+
+def _unemittable() -> list[dict]:
+    pairs, triples = _emitted()
+    return [
+        r for r in _mapping_rows()
+        if ((r["group"], str(r["carc"]), r["rarc"]) not in triples if "rarc" in r else (r["group"], str(r["carc"])) not in pairs)
+    ]
+
+
+def test_card_lists_every_unemittable_mapping_row() -> None:
+    gone = _unemittable()
+    m = re.search(r"\*\*Not covered\.\*\*(.*?)\n5\. ", CARD, re.DOTALL)
+    assert m, "Known limit 4 not found"
+    text = m.group(1)
+    assert f"{len(gone)} rows" in text
+    for r in gone:
+        token = f"{r['group']}-{r['carc']}" if "rarc" not in r else r["rarc"]
+        assert token in text, f"{_label(r)} missing from the not-covered limit"
+    # nothing listed that is actually emitted
+    pairs, _ = _emitted()
+    by_rarc = {(r["group"], str(r["carc"])) for r in gone if "rarc" in r}  # emitted with other remark codes
+    for g, c in pairs - by_rarc:
+        listed = re.search(rf"(?<![A-Z0-9]){g}-{re.escape(c)}(?![A-Z0-9])", text)
+        assert not listed, f"{g}-{c} is emitted by a payer rule but the card lists it as not covered"
+
+
+def test_card_candidate_claim_matches_mapping() -> None:
+    gone = {_label(r) for r in _unemittable()}
+    emitted_candidates = [_label(r) for r in _mapping_rows() if r.get("ambiguity") == "candidate" and _label(r) not in gone]
+    assert emitted_candidates == ["CO-119"]
+    assert "only row marked `ambiguity: candidate`" in CARD
+
+
+def test_card_names_the_trap_convention() -> None:
+    limits = CARD[CARD.index("## Known limits"):]
+    assert "Plan B has no cost-share rule" in limits
+    assert "decisions/25.md" in limits
+    assert "trap_contractual_adjustment" in limits and "trap_patient_responsibility" in limits
+    payers = ROOT / "data" / "universe" / "payers"
+    types = {p.stem: {r["type"] for r in yaml.safe_load(p.read_text())["rules"]} for p in payers.glob("*.yaml")}
+    assert "cost_share" not in types["plan_b"]
+    assert "cost_share" in types["plan_a"] and "cost_share" in types["plan_c"]
