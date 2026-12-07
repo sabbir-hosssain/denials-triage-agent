@@ -6,8 +6,8 @@ charge with that rule's group and CARC, plus the rule's RARCs. A denied line is 
 denied line has exactly one reason. Rules that judge the whole claim (cob_secondary) deny every line still
 open.
 
-Lines no rule denies are payable. Pricing them (fee_schedule, cost_share) is E2.4; until then `_payable`
-pays them at the billed charge and the two pricing rule types are skipped.
+Lines no rule denies are payable and are priced together by sim/pricing.py (fee_schedule, then cost_share).
+A claim with payable lines that pricing leaves at 0.00 paid is refused: the schema has no status for it.
 
 Pure function of (claim, payer rules, history, seed): no clock, no randomness, no I/O. `history` is the
 claims this payer already has on file, which only the duplicate rule reads. Amounts are copied from the
@@ -22,6 +22,7 @@ from typing import Any
 
 from triage.schema import ZERO, Adjustment, Claim, ClaimAdjudication, LineAdjudication, ServiceLine
 from triage.sim.frontend import apply_frontend
+from triage.sim.pricing import PricedLine, PricingError, price
 from triage.sim.rules import PayerRules, Rule
 
 Emit = Mapping[str, Any]  # an `emit_adj` object of config/payer_rules.schema.json: group, carc, optional rarcs
@@ -31,6 +32,7 @@ Emit = Mapping[str, Any]  # an `emit_adj` object of config/payer_rules.schema.js
 class AdjudicationResult:
     adjudication: ClaimAdjudication
     rule_ids: tuple[str, ...]  # the denial rules that fired, in payer file order; empty when nothing was denied
+    pricing_rule_ids: tuple[str, ...] = ()  # the fee_schedule and cost_share rules that adjusted a payable line
 
 
 def adjudicate(claim: Claim, payer: PayerRules, history: Sequence[Claim] = (), seed: int = 0) -> AdjudicationResult:
@@ -39,8 +41,13 @@ def adjudicate(claim: Claim, payer: PayerRules, history: Sequence[Claim] = (), s
     if not ack.accepted or ack.payer_claim_ref is None:
         raise ValueError(f"claim {claim.claim_id} was rejected at the front end and is never adjudicated: {ack.message}")
     denials, rule_ids = _denials(claim, payer, history)
-    lines = tuple(_denied(ln, denials[ln.line_no]) if ln.line_no in denials else _payable(ln) for ln in claim.lines)
+    pricing = price([ln for ln in claim.lines if ln.line_no not in denials], payer)
+    lines = tuple(_denied(ln, denials[ln.line_no]) if ln.line_no in denials
+                  else _payable(ln, pricing.lines[ln.line_no]) for ln in claim.lines)
     paid = sum((ln.paid for ln in lines), ZERO)
+    if paid == ZERO and len(denials) < len(lines):
+        raise PricingError(f"claim {claim.claim_id}: its payable lines pay 0.00 after cost share, and the schema "
+                           f"has no status for a processed claim that pays nothing (decisions/22.md)")
     adjudication = ClaimAdjudication(
         claim_id=claim.claim_id,
         payer_claim_ref=ack.payer_claim_ref,
@@ -53,7 +60,7 @@ def adjudicate(claim: Claim, payer: PayerRules, history: Sequence[Claim] = (), s
         patient_responsibility=sum((a.amount for ln in lines for a in ln.adjustments if a.group == "PR"), ZERO),
         lines=lines,
     )
-    return AdjudicationResult(adjudication, rule_ids)
+    return AdjudicationResult(adjudication, rule_ids, pricing.rule_ids)
 
 
 def _denials(claim: Claim, payer: PayerRules, history: Sequence[Claim]) -> tuple[dict[int, Emit], tuple[str, ...]]:
@@ -84,9 +91,8 @@ def _denied(line: ServiceLine, emit: Emit) -> LineAdjudication:
                  rarcs=tuple(emit.get("rarcs", ())))
 
 
-def _payable(line: ServiceLine) -> LineAdjudication:
-    """Placeholder until E2.4 prices the line: allowed and paid are the billed charge, with no adjustment."""
-    return _line(line, allowed=line.charge, paid=line.charge)
+def _payable(line: ServiceLine, priced: PricedLine) -> LineAdjudication:
+    return _line(line, allowed=priced.allowed, paid=priced.paid, adjustments=priced.adjustments, rarcs=priced.rarcs)
 
 
 def _line(line: ServiceLine, **amounts: Any) -> LineAdjudication:
