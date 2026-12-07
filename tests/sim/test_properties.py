@@ -6,9 +6,9 @@ valid payer file; nothing here reads data/universe/ (lane:data). The emit codes 
 data/codes/, because the properties are about amounts and repeatability, not about which code is emitted.
 
 Nothing here pins an amount, a status or a rule: the tests state what must hold for any input, so they keep
-passing when a payer file, a fee or a rounding rule changes. A claim the engine refuses to price (decisions/22.md:
-payable lines that pay 0.00 have no status in the schema) produces no adjudication and is left out of the remit;
-the tests do not pin that refusal either.
+passing when a payer file, a fee or a rounding rule changes. A claim the engine refuses to price (decisions/68.md:
+a denied line next to payable lines that pay 0.00 has no status the schema accepts) produces no adjudication and
+is left out of the remit; the tests do not pin that refusal either.
 
 The simulator has no remit builder yet (the generator, E3.3, assembles remits), so the remit-level check builds
 the canonical Remit here from the engine's adjudications (decisions/23.md).
@@ -181,7 +181,7 @@ def adjudicated(batch: tuple[Claim, ...], payer: rules.PayerRules, seed: int) ->
         try:
             done.append((claim, engine.adjudicate(claim, payer, batch[:position], seed).adjudication))
         except pricing.PricingError:
-            pass  # decisions/22.md: no status for a processed claim that pays 0.00; no adjudication exists
+            pass  # decisions/68.md: a denied line plus payable lines that pay 0.00; no adjudication exists
     return done
 
 
@@ -312,6 +312,19 @@ def test_the_balance_checks_see_paid_partially_paid_and_denied_claims(payer_dir:
 
 def test_a_remit_of_denied_claims_only_pays_nothing_and_balances(payer_dir: Path) -> None:
     remit = assert_batch_balances(FIXED_BATCH[2:], load(payer_dir, FIXED_PAYER), seed=0)
+    assert (remit.payment_amount, remit.payment_method) == (ZERO, "NON")
+
+
+def test_the_balance_checks_see_a_processed_claim_that_pays_nothing(payer_dir: Path) -> None:
+    """Gate 1b (#68): the deductible is larger than the scheduled amount, so the claim is paid at 0.00, and the
+    line, claim and remit checks all run on it."""
+    payer_file = FIXED_PAYER | {"rules": [
+        {"id": "A-01", "type": "fee_schedule", "allowed": {"ZZ003": "30.00"}, "emit": emit("CO", "45")},
+        {"id": "A-02", "type": "cost_share", "deductible": "40.00", "emit_deductible": emit("PR", "1")},
+    ]}
+    batch = (fixed_claim("CLM-0001", ("ZZ003", "50.00")),)
+    remit = assert_batch_balances(batch, load(payer_dir, payer_file), seed=0)
+    assert [(claim.status, claim.paid) for claim in remit.claims] == [("paid", ZERO)]
     assert (remit.payment_amount, remit.payment_method) == (ZERO, "NON")
 
 

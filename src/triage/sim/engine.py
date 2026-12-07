@@ -7,7 +7,9 @@ denied line has exactly one reason. Rules that judge the whole claim (cob_second
 open.
 
 Lines no rule denies are payable and are priced together by sim/pricing.py (fee_schedule, then cost_share).
-A claim with payable lines that pricing leaves at 0.00 paid is refused: the schema has no status for it.
+A claim with no denied line that pricing leaves at 0.00 paid is processed, not denied: its status is `paid`
+(Gate 1b), and the ClaimAdjudication validator accepts that only when every adjustment is cost share or
+contractual. A claim with a denied line whose other lines pay 0.00 is still refused (decisions/68.md).
 
 Pure function of (claim, payer rules, history, seed): no clock, no randomness, no I/O. `history` is the
 claims this payer already has on file, which only the duplicate rule reads. Amounts are copied from the
@@ -45,9 +47,10 @@ def adjudicate(claim: Claim, payer: PayerRules, history: Sequence[Claim] = (), s
     lines = tuple(_denied(ln, denials[ln.line_no]) if ln.line_no in denials
                   else _payable(ln, pricing.lines[ln.line_no]) for ln in claim.lines)
     paid = sum((ln.paid for ln in lines), ZERO)
-    if paid == ZERO and len(denials) < len(lines):
-        raise PricingError(f"claim {claim.claim_id}: its payable lines pay 0.00 after cost share, and the schema "
-                           f"has no status for a processed claim that pays nothing (decisions/22.md)")
+    if paid == ZERO and 0 < len(denials) < len(lines):
+        raise PricingError(f"claim {claim.claim_id}: some lines are denied and the payable lines pay 0.00 after cost "
+                           f"share; the schema accepts neither paid nor partially_paid for it, and no ruling says "
+                           f"it is denied (decisions/68.md)")
     adjudication = ClaimAdjudication(
         claim_id=claim.claim_id,
         payer_claim_ref=ack.payer_claim_ref,
