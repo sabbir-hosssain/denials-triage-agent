@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-035
+split: dev
+synthetic: true
+narrative: A short visit for a patient with Plan A as primary coverage was billed to Plan C, her secondary.
+payer_id: SH-PLAN-C
+claim:
+  patient_id: PT-0028
+  member_id: C328AB0028
+  rendering_provider_id: RP-003
+  submitted_on: '2026-10-03'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-09-29'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- C-09
+label:
+  root_cause: other_payer_primary
+  route: bill_other_payer
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[0].adjustments[0].group
+  - get_coverage:all
+  label_rationale: OA-22 on the claim says another payer is primary. The coverage records show Plan A is primary and Plan
+    C secondary. Bill Plan A first.

@@ -1,0 +1,23 @@
+# SH Plan C: fictional Medicare Advantage-style payer. Every rule below is invented; none reflects a real payer's policy.
+payer_id: SH-PLAN-C
+name: SH Plan C
+plan_type: ma_like
+synthetic: true
+rules:
+  - { id: C-03, type: frontend_required_field, field: patient.birth_date, emit: { status_category: A6, status_code: "158" }, note: "Patient date of birth is required." }
+  - { id: C-16, type: frontend_required_field, field: rendering_provider, emit: { status_category: A6, status_code: "562" }, note: "Rendering provider is required." }
+  - { id: C-05, type: frontend_member_id_format, pattern: "C[0-9]{3}[A-Z]{2}[0-9]{4}", emit: { status_category: A7, status_code: "164" }, note: "Member IDs are C, three digits, two letters, four digits." }
+  - { id: C-06, type: coverage_window, emit_before: { group: CO, carc: "26" }, emit_after: { group: CO, carc: "27" }, note: "Coverage must be active on the service date." }
+  - { id: C-07, type: duplicate_window_days, days: 7, emit: { group: CO, carc: "A1", rarcs: [M86] }, note: "Same service already paid within 7 days is denied with a remark code." }
+  - { id: C-08, type: timely_filing_days, days: 365, emit: { group: CO, carc: "29" }, note: "Claims are due within 365 days of the service date." }
+  - { id: C-09, type: cob_secondary, emit: { group: OA, carc: "22" }, note: "Denies a claim sent to Plan C when another coverage is primary." }
+  - { id: C-10, type: prior_auth_required, codes: [ZZ020], emit: { group: CO, carc: "197" }, note: "Remote monitoring setup needs prior authorization." }
+  - { id: C-11, type: requires_info, codes: [ZZ021], requires: prior_auth_ref, emit: { group: CO, carc: "A1", rarcs: [N54] }, note: "Monthly remote monitoring review must carry the authorization reference." }
+  - { id: C-12, type: non_covered_codes, codes: [G0443], emit: { group: CO, carc: "204", rarcs: [N30] }, note: "Brief alcohol counselling is not covered by this plan." }
+  - { id: C-13, type: bundling_pairs, pairs: [ { primary: ZZ021, included: ZZ020 } ], emit: { group: CO, carc: "234", rarcs: [N20] }, note: "Setup is not paid on the same day as the monthly review." }
+  - id: C-14
+    type: fee_schedule
+    note: "Plan C fee schedule: allowed amount per unit."
+    allowed: { ZZ001: "112.50", ZZ002: "165.00", ZZ003: "82.50", ZZ004: "127.50", ZZ010: "142.50", ZZ011: "30.00", ZZ020: "63.75", ZZ021: "90.00", ZZ030: "18.75", G2211: "22.50", G0444: "33.75", G0442: "30.00", G0443: "33.75", G0447: "45.00", G0136: "26.25", Q3014: "22.50", T1014: "9.00" }
+    emit: { group: CO, carc: "45" }
+  - { id: C-15, type: cost_share, deductible: "40.00", coinsurance_rate: "0.20", emit_deductible: { group: PR, carc: "1" }, emit_coinsurance: { group: PR, carc: "2" }, note: "Deductible per claim, then 20% coinsurance on the rest of the allowed amount." }

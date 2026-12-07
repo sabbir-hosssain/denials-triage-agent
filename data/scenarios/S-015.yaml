@@ -1,0 +1,36 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-015
+split: dev
+synthetic: true
+narrative: A short established-patient visit for a patient whose Plan B coverage ended in February.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0022
+  member_id: B20000022
+  rendering_provider_id: RP-002
+  submitted_on: '2026-04-25'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F41.1
+  - Z00.00
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-04-21'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- B-05
+label:
+  root_cause: coverage_inactive
+  route: investigate
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_coverage:all
+  - get_claim:lines[0].service_date
+  label_rationale: CO-27 says the service date is after coverage ended, and the coverage record shows Plan B ended 2026-02-28
+    with no other coverage. A specialist would first check with the patient whether new coverage exists before billing anyone.

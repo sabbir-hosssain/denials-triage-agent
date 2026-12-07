@@ -1,0 +1,44 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-013
+split: dev
+synthetic: true
+narrative: A behavioural health session and its interactive complexity add-on were billed to Plan B; the add-on line has no
+  modifier.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0014
+  member_id: B20000006
+  rendering_provider_id: RP-002
+  submitted_on: '2026-09-19'
+  prior_auth_ref: AUTH-B-2026-0014
+  frequency_code: '1'
+  diagnoses:
+  - F32.A
+  - F41.1
+  lines:
+  - procedure_code: ZZ010
+    modifiers: []
+    units: '1'
+    charge: '190.00'
+    service_date: '2026-09-15'
+    diagnosis_pointers:
+    - 1
+  - procedure_code: ZZ011
+    modifiers: []
+    units: '1'
+    charge: '40.00'
+    service_date: '2026-09-15'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- B-10
+label:
+  root_cause: missing_information
+  route: correct_and_resubmit
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[1].adjustments[0].carc
+  - get_remit_claim:lines[1].rarcs[0]
+  - get_claim:lines[1].modifiers
+  label_rationale: 'CO-16 with remark M51 on the add-on line: information is missing, and Plan B rule B-10 says that code
+    needs a modifier. The session line has its authorization reference. Add the modifier and resubmit.'

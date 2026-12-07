@@ -1,0 +1,22 @@
+# SH Plan B: fictional Medicaid managed care payer. Every rule below is invented; none reflects a real payer's policy.
+payer_id: SH-PLAN-B
+name: SH Plan B
+plan_type: medicaid_mco
+synthetic: true
+rules:
+  - { id: B-03, type: frontend_required_field, field: rendering_provider, emit: { status_category: A6, status_code: "562" }, note: "Rendering provider is required." }
+  - { id: B-04, type: frontend_member_id_format, pattern: "B[0-9]{8}", emit: { status_category: A7, status_code: "33" }, note: "Member IDs are the letter B and eight digits." }
+  - { id: B-05, type: coverage_window, emit_before: { group: CO, carc: "26" }, emit_after: { group: CO, carc: "27" }, note: "Coverage must be active on the service date." }
+  - { id: B-06, type: duplicate_window_days, days: 3, emit: { group: CO, carc: "18" }, note: "Same patient, procedure and service date within 3 days of an earlier claim is a duplicate." }
+  - { id: B-07, type: timely_filing_days, days: 120, emit: { group: CO, carc: "29" }, note: "Claims are due within 120 days of the service date." }
+  - { id: B-08, type: cob_secondary, emit: { group: CO, carc: "A1", rarcs: [MA04] }, note: "Medicaid pays last: denies when another coverage is primary." }
+  - { id: B-09, type: prior_auth_required, codes: [ZZ010], emit: { group: CO, carc: "197" }, note: "Behavioural health sessions need prior authorization." }
+  - { id: B-10, type: requires_info, codes: [ZZ011], requires: modifier, emit: { group: CO, carc: "16", rarcs: [M51] }, note: "The interactive complexity add-on needs a modifier." }
+  - { id: B-11, type: non_covered_codes, codes: [G0136], emit: { group: CO, carc: "204" }, note: "Not covered by the member's current plan." }
+  - { id: B-12, type: non_covered_codes, codes: [G0447], emit: { group: PR, carc: "96", rarcs: [N130] }, note: "Obesity counselling is not covered; the member may agree in advance to pay (group PR)." }
+  - { id: B-13, type: bundling_pairs, pairs: [ { primary: ZZ004, included: ZZ003 }, { primary: ZZ002, included: ZZ001 } ], emit: { group: CO, carc: "236", rarcs: [N20] }, note: "A short and a long visit on the same day are not paid together." }
+  - id: B-14
+    type: fee_schedule
+    note: "Plan B fee schedule: allowed amount per unit."
+    allowed: { ZZ001: "90.00", ZZ002: "132.00", ZZ003: "66.00", ZZ004: "102.00", ZZ010: "114.00", ZZ011: "24.00", ZZ020: "51.00", ZZ021: "72.00", ZZ030: "15.00", G2211: "18.00", G0444: "27.00", G0442: "24.00", G0443: "27.00", G0447: "36.00", G0136: "21.00", Q3014: "18.00", T1014: "7.20" }
+    emit: { group: CO, carc: "45" }

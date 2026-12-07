@@ -1,0 +1,45 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-018
+split: dev
+synthetic: true
+narrative: A short visit and a separate obesity counselling session were billed together to Plan A.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0008
+  member_id: A100000008
+  rendering_provider_id: RP-001
+  submitted_on: '2026-10-10'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - E66.9
+  - Z71.41
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-10-06'
+    diagnosis_pointers:
+    - 1
+  - procedure_code: G0447
+    modifiers: []
+    units: '1'
+    charge: '60.00'
+    service_date: '2026-10-06'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-13
+label:
+  root_cause: non_covered_service
+  route: escalate
+  is_ambiguous: true
+  ambiguity_note: One paid line and one CO-119 line. The denial is a benefit maximum rather than an exclusion, so the correct
+    route is unclear; escalate.
+  evidence_expected:
+  - get_remit_claim:lines[1].adjustments[0].carc
+  - get_remit_claim:lines[1].rarcs[0]
+  - get_remit_claim:status
+  label_rationale: The visit line was paid at the contract rate. The counselling line carries CO-119, a benefit maximum reached.
+    Whether to write it off or bill the patient depends on facts the remit does not show, so it goes to a person.

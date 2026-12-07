@@ -1,0 +1,35 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0017",
+  "dollars_at_stake": "45.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "45.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_remit_claim:lines[0].adjustments[0].group",
+      "get_remit_claim:lines[0].rarcs[0]"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "CO-204 with remark N30: the service is not covered by the patient's current plan (Plan C rule C-12). The group is CO, so the provider absorbs it. There is no sign the patient agreed in advance to pay, so write off.",
+    "root_cause": "non_covered_service",
+    "route": "write_off"
+  },
+  "narrative": "A brief alcohol counselling service was billed to Plan C.",
+  "payer_id": "SH-PLAN-C",
+  "rules_fired": [
+    "C-12"
+  ],
+  "scenario_id": "S-017",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}

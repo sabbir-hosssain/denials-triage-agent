@@ -1,0 +1,35 @@
+{
+  "accepted_by_front_end": true,
+  "claim_id": "TH-0035",
+  "dollars_at_stake": "110.00",
+  "files": [
+    "277ca.edi",
+    "277ca.json",
+    "835.edi",
+    "837p.edi",
+    "meta.json"
+  ],
+  "front_end_rule": null,
+  "label": {
+    "ambiguity_note": null,
+    "dollars_at_stake": "110.00",
+    "evidence_expected": [
+      "get_remit_claim:lines[0].adjustments[0].carc",
+      "get_remit_claim:lines[0].adjustments[0].group",
+      "get_coverage:all"
+    ],
+    "is_ambiguous": false,
+    "label_rationale": "OA-22 on the claim says another payer is primary. The coverage records show Plan A is primary and Plan C secondary. Bill Plan A first.",
+    "root_cause": "other_payer_primary",
+    "route": "bill_other_payer"
+  },
+  "narrative": "A short visit for a patient with Plan A as primary coverage was billed to Plan C, her secondary.",
+  "payer_id": "SH-PLAN-C",
+  "rules_fired": [
+    "C-09"
+  ],
+  "scenario_id": "S-035",
+  "seed": 0,
+  "split": "dev",
+  "synthetic": true
+}

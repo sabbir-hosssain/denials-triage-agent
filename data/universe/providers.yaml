@@ -1,0 +1,17 @@
+# Synthetic providers (docs/SPEC.md §3, §5). Everything here is invented.
+# npi_like values are 10 digits that FAIL the NPI check digit (schema._npi_like enforces it), so they can never be real NPIs.
+# tax_id_like values start with 9 and are fictional. Fields match triage.schema.Party.
+synthetic: true
+billing_provider:
+  id: BP-001
+  name: TeleHealthSH
+  role: billing_provider
+  npi_like: "1000000001"
+  tax_id_like: "900000001"
+  address: { line1: "100 Sample Row", city: Fairview, state: OH, zip: "44000" }
+  synthetic: true
+rendering_providers:
+  - { id: RP-001, name: "Dr. Marisol Quenby", role: rendering_provider, npi_like: "1000000002", synthetic: true }
+  - { id: RP-002, name: "Dr. Teodor Aldwin-Pryce", role: rendering_provider, npi_like: "1000000003", synthetic: true }
+  - { id: RP-003, name: "Dr. Ilse Varnham", role: rendering_provider, npi_like: "1000000005", synthetic: true }
+  - { id: RP-004, name: "Dr. Joaquin Plessey", role: rendering_provider, npi_like: "1000000006", synthetic: true }

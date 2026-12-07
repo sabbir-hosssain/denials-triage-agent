@@ -1,0 +1,43 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-014
+split: dev
+synthetic: true
+narrative: A short visit and a lab draw coordination service were billed on the same day to Plan A.
+payer_id: SH-PLAN-A
+claim:
+  patient_id: PT-0004
+  member_id: A100000004
+  rendering_provider_id: RP-001
+  submitted_on: '2026-03-28'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - E11.9
+  - Z13.31
+  lines:
+  - procedure_code: ZZ003
+    modifiers: []
+    units: '1'
+    charge: '110.00'
+    service_date: '2026-03-24'
+    diagnosis_pointers:
+    - 1
+  - procedure_code: ZZ030
+    modifiers: []
+    units: '1'
+    charge: '25.00'
+    service_date: '2026-03-24'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- A-14
+label:
+  root_cause: coding_bundling
+  route: correct_and_resubmit
+  is_ambiguous: false
+  evidence_expected:
+  - get_remit_claim:lines[1].adjustments[0].carc
+  - get_remit_claim:lines[1].rarcs[0]
+  - get_payer_rules:rules
+  label_rationale: The visit line was paid. The lab draw coordination line carries CO-97 with remark M15 (paid as part of
+    another service), and Plan A's rule A-14 bundles it into any visit that day. Fix the coding (drop the line) and resubmit.

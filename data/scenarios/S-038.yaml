@@ -1,0 +1,47 @@
+# synthetic: true. Invented scenario; labels are the author's judgement (data/labels_card.md).
+scenario_id: S-038
+split: test
+synthetic: true
+narrative: A behavioural health session without an authorization and a social-needs risk assessment were billed to Plan B
+  together.
+payer_id: SH-PLAN-B
+claim:
+  patient_id: PT-0009
+  member_id: B20000001
+  rendering_provider_id: RP-002
+  submitted_on: '2026-11-14'
+  prior_auth_ref: null
+  frequency_code: '1'
+  diagnoses:
+  - F32.A
+  - Z13.31
+  lines:
+  - procedure_code: ZZ010
+    modifiers: []
+    units: '1'
+    charge: '190.00'
+    service_date: '2026-11-10'
+    diagnosis_pointers:
+    - 1
+  - procedure_code: G0136
+    modifiers: []
+    units: '1'
+    charge: '35.00'
+    service_date: '2026-11-10'
+    diagnosis_pointers:
+    - 1
+rules_expected:
+- B-09
+- B-11
+label:
+  root_cause: abstain
+  route: escalate
+  is_ambiguous: true
+  ambiguity_note: 'Different denial classes on different lines (prior_auth_missing and non_covered_service). Resolution rule
+    4: abstain and escalate.'
+  evidence_expected:
+  - get_remit_claim:lines[0].adjustments[0].carc
+  - get_remit_claim:lines[1].adjustments[0].carc
+  - get_claim:prior_auth_ref
+  label_rationale: The session has CO-197 (no authorization) and the assessment has CO-204 (not covered by the plan). The
+    two need different handling, so no single root cause fits. Hand it to a person.
