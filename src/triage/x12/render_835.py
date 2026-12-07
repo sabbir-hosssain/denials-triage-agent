@@ -18,10 +18,11 @@ from triage.x12 import envelope as env
 RECEIVER_ID = "TELEHEALTHSH"
 SENDER_IDS: dict[str, str] = {"SH-PLAN-A": "SHPLANA", "SH-PLAN-B": "SHPLANB", "SH-PLAN-C": "SHPLANC"}  # Party.id → §1
 
-# CLP02 (INFERENCE, §4). `reversed` (22) is out of scope for this story.
+# CLP02 (INFERENCE, §4). `paid` includes a processed claim that pays 0.00 (gate-1b). `reversed` (22) is out of scope.
 STATUS_CODES: dict[str, str] = {"paid": "1", "partially_paid": "1", "denied": "4"}
-# CLP06. §4 says "<filing ind.>" and gives no values of its own; these are the §2 SBR09 values (INFERENCE, §6).
-FILING_INDICATORS: dict[str, str] = {"commercial": "CI", "medicaid_mco": "MC", "ma_like": "16"}
+# CLP06 = the SBR09 code for the plan (§2, §4; gate-1b: `12` for SH Plan A, a PPO product; `CI` isn't valid here).
+FILING_INDICATORS: dict[str, str] = {"commercial": "12", "medicaid_mco": "MC", "ma_like": "16"}
+PAYMENT_METHODS = ("CHK", "NON")  # BPR04. No ACH in Build 3 (gate-1b): it would need bank identifiers in BPR05–BPR15
 FACILITY_TYPE = "02"  # CLP08: telehealth place of service (INFERENCE, §2)
 PAYER_CONTACT_NUMBER = "5555550100"  # fictional: 555-01xx is reserved for fiction
 MAX_CAS_PAIRS = 6  # reason/amount pairs in one CAS
@@ -217,6 +218,8 @@ def _check_inputs(remit: Remit, claim: Claim) -> None:
     _require(remit.payee.npi_like is not None, "the payee needs npi_like for N1*PE")
     _require(remit.payee.tax_id_like is not None, "the payee needs tax_id_like for REF*TJ")
     _require(adjudication.status in STATUS_CODES, f"status {adjudication.status!r} is out of scope (no reversed claims)")
+    _require(remit.payment_method in PAYMENT_METHODS,
+             f"payment method {remit.payment_method!r} is not one of {PAYMENT_METHODS} (no ACH in Build 3)")  # fmt: skip
     _require((remit.payment_amount == ZERO) == (remit.payment_method == "NON"),
              "payment_method is NON exactly when nothing is paid")  # fmt: skip
     same_claim = (adjudication.claim_id, adjudication.patient_id, adjudication.member_id) == (

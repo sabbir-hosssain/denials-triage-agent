@@ -68,12 +68,12 @@ def _adj(group: str, carc: str, amount: str) -> Adjustment:
 
 
 def paid_case() -> tuple[Remit, Claim, dict]:
-    """Paid, SH Plan A (commercial), ACH: CO-45 on both lines, PR copay and coinsurance."""
+    """Paid, SH Plan A (commercial), check: CO-45 on both lines, PR copay and coinsurance."""
     service = date(2026, 3, 2)
     claim = _claim("TH-0001", _patient("PT-001", "Odalys Brenwick"), PLAN_A, "A100000001", "commercial",
-                   [("ZZ003", ("95",), "150.00"), ("G2211", (), "40.00")], service)  # fmt: skip
+                   [("ZZ003", ("GT",), "150.00"), ("G2211", (), "40.00")], service)  # fmt: skip
     lines = (
-        LineAdjudication(line_no=1, procedure_code="ZZ003", modifiers=("95",), units=D("1"), service_date=service,
+        LineAdjudication(line_no=1, procedure_code="ZZ003", modifiers=("GT",), units=D("1"), service_date=service,
                          charge=D("150.00"), allowed=D("88.00"), paid=D("61.20"),
                          adjustments=(_adj("CO", "45", "62.00"), _adj("PR", "3", "20.00"), _adj("PR", "2", "6.80"))),
         LineAdjudication(line_no=2, procedure_code="G2211", units=D("1"), service_date=service,
@@ -85,16 +85,34 @@ def paid_case() -> tuple[Remit, Claim, dict]:
         plan_type="commercial", status="paid", charge=D("190.00"), paid=D("82.80"),
         patient_responsibility=D("29.20"), lines=lines,
     )  # fmt: skip
-    remit = Remit(payer=PLAN_A, payee=PAYEE, payment_amount=D("82.80"), payment_method="ACH",
-                  payment_date=date(2026, 3, 10), trace_number="EFT0000001", claims=(adjudication,))  # fmt: skip
+    remit = Remit(payer=PLAN_A, payee=PAYEE, payment_amount=D("82.80"), payment_method="CHK",
+                  payment_date=date(2026, 3, 10), trace_number="CHK0000001", claims=(adjudication,))  # fmt: skip
     return remit, claim, {"scenario_number": 1, "created": datetime(2026, 3, 10, 9, 0)}
+
+
+def zero_paid_case() -> tuple[Remit, Claim, dict]:
+    """Processed, nothing paid, not a denial (gate-1b): the whole allowed amount goes to the deductible."""
+    service = date(2026, 6, 3)
+    claim = _claim("TH-0004", _patient("PT-003", "Maren Holloway"), PLAN_A, "A100000003", "commercial",
+                   [("ZZ003", ("GT",), "150.00")], service)  # fmt: skip
+    line = LineAdjudication(line_no=1, procedure_code="ZZ003", modifiers=("GT",), units=D("1"), service_date=service,
+                            charge=D("150.00"), allowed=D("88.00"), paid=D("0.00"),
+                            adjustments=(_adj("CO", "45", "62.00"), _adj("PR", "1", "88.00")))  # fmt: skip
+    adjudication = ClaimAdjudication(
+        claim_id="TH-0004", payer_claim_ref="PA-0004", patient_id="PT-003", member_id="A100000003",
+        plan_type="commercial", status="paid", charge=D("150.00"), paid=D("0.00"),
+        patient_responsibility=D("88.00"), lines=(line,),
+    )  # fmt: skip
+    remit = Remit(payer=PLAN_A, payee=PAYEE, payment_amount=D("0.00"), payment_method="NON",
+                  payment_date=date(2026, 6, 16), trace_number="NON0000004", claims=(adjudication,))  # fmt: skip
+    return remit, claim, {"scenario_number": 4, "created": datetime(2026, 6, 16, 8, 45)}
 
 
 def claim_denial_case() -> tuple[Remit, Claim, dict]:
     """Claim-level denial, SH Plan B (Medicaid MCO), nothing paid: one claim CAS, a claim RARC, no lines."""
     service = date(2026, 4, 1)
     claim = _claim("TH-0002", _patient("PT-009", "Linnea Ashgrove"), PLAN_B, "B20000001", "medicaid_mco",
-                   [("ZZ003", ("95",), "150.00")], service)  # fmt: skip
+                   [("ZZ003", ("GT",), "150.00")], service)  # fmt: skip
     adjudication = ClaimAdjudication(
         claim_id="TH-0002", payer_claim_ref="PB-0002", patient_id="PT-009", member_id="B20000001",
         plan_type="medicaid_mco", status="denied", charge=D("150.00"), paid=D("0.00"),
@@ -109,9 +127,9 @@ def line_bundling_case() -> tuple[Remit, Claim, dict]:
     """Line-level bundling denial, SH Plan A, check: line 1 paid, line 2 denied CO-97 with a line RARC."""
     service = date(2026, 5, 6)
     claim = _claim("TH-0003", _patient("PT-002", "Tavish Lorrimer"), PLAN_A, "A100000002", "commercial",
-                   [("ZZ001", ("95",), "200.00"), ("ZZ030", (), "35.00")], service)  # fmt: skip
+                   [("ZZ001", ("GT",), "200.00"), ("ZZ030", (), "35.00")], service)  # fmt: skip
     lines = (
-        LineAdjudication(line_no=1, procedure_code="ZZ001", modifiers=("95",), units=D("1"), service_date=service,
+        LineAdjudication(line_no=1, procedure_code="ZZ001", modifiers=("GT",), units=D("1"), service_date=service,
                          charge=D("200.00"), allowed=D("120.00"), paid=D("90.00"),
                          adjustments=(_adj("CO", "45", "80.00"), _adj("PR", "3", "20.00"), _adj("PR", "2", "10.00"))),
         LineAdjudication(line_no=2, procedure_code="ZZ030", units=D("1"), service_date=service,
@@ -132,6 +150,7 @@ CASES = {
     "paid_co45_pr": paid_case,
     "claim_denial": claim_denial_case,
     "line_bundling_denial": line_bundling_case,
+    "paid_zero_deductible": zero_paid_case,
 }
 
 
@@ -192,10 +211,11 @@ def test_file_is_a_valid_envelope_for_an_835_from_the_payer(name: str) -> None:
 
 
 def test_bpr_for_a_payment_carries_amount_method_and_date() -> None:
-    assert _one(_render(paid_case), "BPR")[1:5] == ["I", "82.80", "C", "ACH"]
+    assert _one(_render(paid_case), "BPR")[1:5] == ["I", "82.80", "C", "CHK"]
     bpr = _one(_render(line_bundling_case), "BPR")
     assert bpr[1:5] == ["I", "90.00", "C", "CHK"]
     assert len(bpr) == 17 and bpr[16] == "20260519"  # BPR16 is the payment date
+    assert bpr[5:16] == [""] * 11  # no bank identifiers (gate-1b)
 
 
 def test_zero_payment_bpr_uses_non() -> None:
@@ -204,9 +224,24 @@ def test_zero_payment_bpr_uses_non() -> None:
     assert bpr[16] == "20260414"
 
 
+def test_a_processed_claim_that_pays_nothing_is_status_1_with_a_non_bpr() -> None:
+    """gate-1b: status `paid` with 0.00 paid is CLP02 `1`, not a denial; the remit still uses NON."""
+    text = _render(zero_paid_case)
+    assert _one(text, "BPR")[1:5] == ["H", "0.00", "C", "NON"]
+    assert _one(text, "CLP") == ["CLP", "TH-0004", "1", "150.00", "0.00", "88.00", "12", "PA-0004", "02", "1"]
+    assert _all(text, "CAS") == [["CAS", "CO", "45", "62.00"], ["CAS", "PR", "1", "88.00"]]
+
+
+def test_ach_is_not_a_payment_method_the_renderer_writes() -> None:
+    """gate-1b: no ACH remits. The schema refuses it; a remit built around the schema is refused here too."""
+    remit, claim, kw = paid_case()
+    with pytest.raises(r835.Render835Error, match="ACH"):
+        r835.render_835(_edit(remit, payment_method="ACH"), claim, **kw)
+
+
 def test_trn_and_production_date() -> None:
     text = _render(paid_case)
-    assert _one(text, "TRN") == ["TRN", "1", "EFT0000001", "1900000011"]
+    assert _one(text, "TRN") == ["TRN", "1", "CHK0000001", "1900000011"]
     assert _all(text, "DTM")[0] == ["DTM", "405", "20260310"]
 
 
@@ -237,9 +272,9 @@ def test_payer_contact_number_is_fictional() -> None:
 @pytest.mark.parametrize(
     "case,expected",
     [
-        (paid_case, ["CLP", "TH-0001", "1", "190.00", "82.80", "29.20", "CI", "PA-0001", "02", "1"]),
+        (paid_case, ["CLP", "TH-0001", "1", "190.00", "82.80", "29.20", "12", "PA-0001", "02", "1"]),
         (claim_denial_case, ["CLP", "TH-0002", "4", "150.00", "0.00", "0.00", "MC", "PB-0002", "02", "1"]),
-        (line_bundling_case, ["CLP", "TH-0003", "1", "235.00", "90.00", "30.00", "CI", "PA-0003", "02", "1"]),
+        (line_bundling_case, ["CLP", "TH-0003", "1", "235.00", "90.00", "30.00", "12", "PA-0003", "02", "1"]),
     ],
 )
 def test_clp(case, expected: list[str]) -> None:
@@ -250,6 +285,13 @@ def test_clp_frequency_code_comes_from_the_claim() -> None:
     remit, claim, kw = paid_case()
     replacement = _edit(claim, frequency_code="7")
     assert _one(r835.render_835(remit, replacement, **kw), "CLP")[9] == "7"
+
+
+def test_clp06_is_never_ci() -> None:
+    """gate-1b: `CI` is not a CLP06 value; the commercial plan uses the PPO code in both files."""
+    assert "CI" not in r835.FILING_INDICATORS.values()
+    for case in (paid_case, line_bundling_case, zero_paid_case):
+        assert _one(_render(case), "CLP")[6] == "12"
 
 
 def test_ma_like_plans_use_filing_indicator_16() -> None:
@@ -307,7 +349,7 @@ def test_service_line_segments_in_order() -> None:
     body = _body(_render(line_bundling_case))
     first = next(i for i, s in enumerate(body) if s[0] == "SVC")
     assert body[first:] == [
-        ["SVC", "HC:ZZ001:95", "200.00", "90.00", "", "1"],
+        ["SVC", "HC:ZZ001:GT", "200.00", "90.00", "", "1"],
         ["DTM", "472", "20260506"],
         ["CAS", "CO", "45", "80.00"],
         ["CAS", "PR", "3", "20.00", "", "2", "10.00"],
@@ -332,13 +374,13 @@ def test_one_lq_per_line_rarc() -> None:
 def test_svc_keeps_every_modifier_and_fractional_units() -> None:
     remit, claim, kw = paid_case()
     adjudication = remit.claims[0]
-    line1 = _edit(adjudication.lines[0], modifiers=("95", "GT"), units=D("1.5"))
+    line1 = _edit(adjudication.lines[0], modifiers=("GT", "U1"), units=D("1.5"))
     adjudication = _edit(adjudication, lines=(line1, adjudication.lines[1]))
     text = r835.render_835(_edit(remit, claims=(adjudication,)), claim, **kw)
-    assert _all(text, "SVC")[0] == ["SVC", "HC:ZZ003:95:GT", "150.00", "61.20", "", "1.5"]
+    assert _all(text, "SVC")[0] == ["SVC", "HC:ZZ003:GT:U1", "150.00", "61.20", "", "1.5"]
 
 
-@pytest.mark.parametrize("case", [paid_case, claim_denial_case, line_bundling_case])
+@pytest.mark.parametrize("case", [paid_case, claim_denial_case, line_bundling_case, zero_paid_case])
 def test_one_cas_per_group_at_each_level(case) -> None:
     groups: list[str] = []
     for segment in _body(_render(case)):
