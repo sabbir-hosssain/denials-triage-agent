@@ -13,7 +13,7 @@ SPECS = [yaml.safe_load(p.read_text()) for p in sorted((ROOT / "data" / "scenari
 
 
 def _table() -> dict[str, tuple[int, int, int]]:
-    m = re.search(r"<!-- coverage:start -->(.*?)<!-- coverage:end -->", CARD, re.S)
+    m = re.search(r"<!-- coverage:start -->(.*?)<!-- coverage:end -->", CARD, re.DOTALL)
     assert m, "coverage table markers missing"
     rows = {}
     for line in m.group(1).splitlines():
