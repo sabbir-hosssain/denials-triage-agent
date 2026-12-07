@@ -474,11 +474,11 @@ def test_a_changed_837p_value_is_a_disagreement(value: str) -> None:
 @pytest.mark.parametrize("value", sorted(REFUSED_835))
 def test_the_oracle_refuses_an_835_whose_claim_does_not_balance(value: str) -> None:
     """So "parses without error" already says CLP03 − CLP04 = Σ CAS for every fixture, by the oracle's own sum."""
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match="Unable to balance charge amount"):
         _oracle(_edited("835", "835", *REFUSED_835[value]))
 
 
 @pytest.mark.parametrize("value", sorted(REFUSED_837P))
 def test_the_oracle_refuses_an_837p_whose_lines_do_not_add_up_to_the_claim_total(value: str) -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match="Claim Amount .* != Service Line Total"):
         _oracle(_edited("837p", "edi", *REFUSED_837P[value]))
