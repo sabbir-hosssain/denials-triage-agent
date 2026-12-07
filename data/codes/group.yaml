@@ -1,0 +1,8 @@
+# Claim adjustment group codes. Values: X12 ECL 974 (https://x12.org/codes/claim-adjustment-group-codes).
+# Descriptions are this project's own words.
+synthetic_descriptions: true
+codes:
+  CO: The provider absorbs this amount under its contract or the payer's rules; it can't be billed to the patient.
+  PR: The patient owes this amount (for example deductible, coinsurance or copay, or a non-covered service the patient agreed to pay for).
+  OA: An adjustment that fits neither CO nor PR.
+  PI: A reduction the payer makes on its own initiative, outside the contract; the patient isn't billed for it.

@@ -1,0 +1,70 @@
+# Root-cause mapping (D8; SPEC §7). E0.4 proposal, approved at Gate 1, then frozen.
+# Used by: the baseline router (E5.1), data-validation tests (E3.4), and the Gate 2 spot-check.
+# Never used by the agent: the agent reasons from tool output; this file is not a tool.
+#
+# Every row is INFERENCE: general revenue-cycle knowledge by a non-biller with AI help, not a payer rule
+# and not a certified coder's judgement. Code values checked against x12.org on 30 Nov 2026 (carc.yaml, rarc.yaml).
+#
+# Resolution order (the baseline applies it; scenarios are designed against it):
+#   1. A 277CA with a rejection category (claim_status.yaml rejection: true)  -> frontend_rejection
+#   2. A (group, carc, rarc) row below                                         -> that class
+#   3. A (group, carc) row below                                               -> that class
+#   4. Several different denial classes on one claim, or nothing matches      -> abstain (route escalate)
+#   Cost-share (PR 1/2/3) and fee-schedule (CO 45/253) rows only decide the class when no denial row matches.
+#
+# ambiguity: "candidate" marks rows where a careful biller could reasonably pick another class or need more facts.
+# The data-author uses them for the ~10–15% ambiguous scenarios (SPEC §6).
+synthetic: true
+frontend:
+  rejection_categories: [A3, A6, A7, A8]
+  root_cause: frontend_rejection
+rows:
+  # --- not a denial (traps)
+  - { group: PR, carc: "1",   root_cause: trap_patient_responsibility }
+  - { group: PR, carc: "2",   root_cause: trap_patient_responsibility }
+  - { group: PR, carc: "3",   root_cause: trap_patient_responsibility }
+  - { group: CO, carc: "45",  root_cause: trap_contractual_adjustment }
+  - { group: CO, carc: "253", root_cause: trap_contractual_adjustment, note: "SH Plan C only (Medicare Advantage-style); INFERENCE that a fictional MA-like plan would pass this on" }
+  # --- coverage
+  - { group: CO, carc: "26",  root_cause: coverage_inactive }
+  - { group: CO, carc: "27",  root_cause: coverage_inactive }
+  - { group: CO, carc: "31",  root_cause: coverage_inactive, ambiguity: candidate, note: "could equally be a member-ID typo (missing_information)" }
+  # --- prior authorization
+  - { group: CO, carc: "197", root_cause: prior_auth_missing }
+  - { group: CO, carc: "39",  root_cause: prior_auth_missing }
+  - { group: CO, carc: "198", root_cause: prior_auth_missing, ambiguity: candidate, note: "auth exists but was exceeded; may be a units error instead" }
+  - { group: CO, carc: "A1",  rarc: N54, root_cause: prior_auth_missing }
+  # --- timely filing
+  - { group: CO, carc: "29",  root_cause: timely_filing }
+  # --- duplicates
+  - { group: CO, carc: "18",  root_cause: duplicate_claim }
+  - { group: CO, carc: "B13", root_cause: duplicate_claim }
+  - { group: CO, carc: "A1",  rarc: M86, root_cause: duplicate_claim }
+  # --- non-covered
+  - { group: CO, carc: "96",  root_cause: non_covered_service }
+  - { group: PR, carc: "96",  root_cause: non_covered_service, note: "PR group: patient agreed in advance to pay (route bill_patient)" }
+  - { group: CO, carc: "204", root_cause: non_covered_service }
+  - { group: PR, carc: "204", root_cause: non_covered_service }
+  - { group: CO, carc: "167", root_cause: non_covered_service }
+  - { group: CO, carc: "119", root_cause: non_covered_service, ambiguity: candidate, note: "benefit maximum; not a coverage exclusion" }
+  - { group: PR, carc: "119", root_cause: non_covered_service, ambiguity: candidate }
+  - { group: CO, carc: "50",  root_cause: non_covered_service, ambiguity: candidate, note: "medical necessity has no class of its own in Build 3; appeal with records may be right" }
+  # --- coding and bundling
+  - { group: CO, carc: "97",  root_cause: coding_bundling }
+  - { group: CO, carc: "234", root_cause: coding_bundling }
+  - { group: CO, carc: "236", root_cause: coding_bundling }
+  - { group: CO, carc: "4",   root_cause: coding_bundling }
+  - { group: CO, carc: "5",   root_cause: coding_bundling }
+  - { group: CO, carc: "11",  root_cause: coding_bundling }
+  - { group: CO, carc: "146", root_cause: coding_bundling, ambiguity: candidate, note: "an invalid diagnosis is also a missing-information fix" }
+  # --- missing information (CARC 16 / 252 / A1, explained by a RARC)
+  - { group: CO, carc: "16",  root_cause: missing_information }
+  - { group: CO, carc: "252", root_cause: missing_information }
+  - { group: CO, carc: "A1",  rarc: M127, root_cause: missing_information }
+  # --- other payer primary
+  - { group: CO, carc: "22",  root_cause: other_payer_primary }
+  - { group: OA, carc: "22",  root_cause: other_payer_primary }
+  - { group: CO, carc: "109", root_cause: other_payer_primary }
+  - { group: CO, carc: "A1",  rarc: N479, root_cause: other_payer_primary }
+  - { group: CO, carc: "A1",  rarc: MA04, root_cause: other_payer_primary }
+# Any (group, carc) not listed — including CO-A1 with no listed RARC — has no mapping: the baseline abstains.

@@ -1,0 +1,39 @@
+[project]
+name = "denials-triage-agent"
+version = "0.1.0"
+description = "A synthetic professional-claims sandbox (837P, 277CA, 835) and a tool-using AI agent that triages denials: it proposes, a billing specialist decides. Synthetic data; not for production or real claims."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=0.40",
+    "jsonschema>=4.22",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.100",
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "x12sdk==3.2.0",
+]
+
+[project.scripts]
+triage = "triage.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/triage"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["oracle: compares our X12 output with the pinned x12sdk oracle (dev-only)"]

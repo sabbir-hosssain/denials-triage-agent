@@ -1,0 +1,24 @@
+# RARC subset (18 codes). Values and active status checked against https://x12.org/codes/remittance-advice-remark-codes
+# on 30 Nov 2026 (list maintained by CMS, distributed by X12). Gists are this project's own words.
+synthetic_descriptions: true
+source: https://x12.org/codes/remittance-advice-remark-codes
+checked_on: "2026-11-30"
+codes:
+  MA130: { gist: Claim can't be processed as sent; fix it and submit a new claim }
+  M76:   { gist: Diagnosis missing or invalid }
+  M51:   { gist: Procedure code missing or invalid }
+  M20:   { gist: HCPCS code missing or invalid }
+  N290:  { gist: Rendering provider ID missing or invalid }
+  N264:  { gist: Ordering provider name missing or invalid }
+  N382:  { gist: Patient identifier missing or invalid }
+  M127:  { gist: Medical record for this service is missing }
+  M15:   { gist: Billed separately but treated as part of the same procedure }
+  N20:   { gist: Not payable with another service on the same day }
+  N362:  { gist: Units exceed the allowed maximum }
+  N130:  { gist: Check the plan's benefit documents for limits }
+  N30:   { gist: Patient isn't eligible for this service }
+  N54:   { gist: Claim doesn't match the services that were authorized }
+  MA04:  { gist: Secondary payment needs the primary payer's payment details }
+  N479:  { gist: Other payer's explanation of benefits is missing }
+  N4:    { gist: Prior payer's explanation of benefits missing or invalid }
+  M86:   { gist: Same or similar service already paid within the time window }

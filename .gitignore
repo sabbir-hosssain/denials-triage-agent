@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# denials-triage-agent
+.redaction-denylist
+.env
+*.sqlite
+.venv/
+__pycache__/
+
+# Claude Code local state
+.claude/worktrees/
+.claude/settings.local.json

@@ -1,0 +1,19 @@
+# Hard gates (docs/SPEC.md §11). Frozen at Gate 1. Must pass on main. Never edit to make a run pass.
+hard:
+  grounding_pass_rate_min: 1.0          # 1. every proposal passes the grounding checker
+  action_tools_max: 0                   # 2. architecture test: no write/action/network tool importable from the agent
+  trap_false_positive_max: 0            # 3. test-split trap scenarios the agent marks is_denial = true
+  beats_baseline:                       # 4. agent > strengthened baseline on the test split, strictly
+    root_cause_top1: true
+    dollar_weighted_route_accuracy: true
+  replay_deterministic: true            # 5. replayed CI runs produce identical scores
+  oracle_pass_rate_min: 1.0             # 6. x12sdk parses every generated 837P and 835 and key values match
+  balancing_failures_max: 0             # 6. SPEC §3 invariants hold on every generated remit
+soft:                                   # reported, never gating
+  abstention_recall_min: 0.5            # on ambiguous scenarios
+corpus:                                 # D12 as signed off at Phase 0 (decisions/M0.md)
+  scenarios: 40
+  dev: 26
+  test: 14
+  min_test_per_class: 1
+  min_test_per_trap: 2

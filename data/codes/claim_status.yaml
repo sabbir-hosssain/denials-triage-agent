@@ -1,0 +1,23 @@
+# 277CA claim status codes. Values and active status checked against https://x12.org/codes/claim-status-category-codes
+# and https://x12.org/codes/claim-status-codes on 30 Nov 2026. Gists are this project's own words.
+# Which category/code pairs a real payer sends for which edit is INFERENCE; the Gate 2 spot-check covers it.
+synthetic_descriptions: true
+source: https://x12.org/codes
+checked_on: "2026-11-30"
+categories:
+  A1: { gist: Received but not yet accepted, accepted: false, rejection: false }
+  A2: { gist: Accepted into the payer's adjudication system, accepted: true, rejection: false }
+  A3: { gist: Returned unprocessed; never entered the system, accepted: false, rejection: true }
+  A6: { gist: Rejected for missing information, accepted: false, rejection: true }
+  A7: { gist: Rejected for invalid information, accepted: false, rejection: true }
+  A8: { gist: Rejected for a relational error between fields, accepted: false, rejection: true }
+codes:
+  "19":  { gist: Claim received }
+  "20":  { gist: Accepted for processing }
+  "21":  { gist: Required information missing or invalid (another code names the field) }
+  "33":  { gist: Subscriber ID not found for this subscriber }
+  "97":  { gist: Patient eligibility can't be found }
+  "116": { gist: Claim sent to the wrong payer }
+  "158": { gist: Date of birth (identifies the field in error) }
+  "164": { gist: Contract or member number (identifies the field in error) }
+  "562": { gist: Provider identifier (identifies the field in error) }

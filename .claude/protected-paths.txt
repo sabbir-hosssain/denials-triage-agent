@@ -1,0 +1,22 @@
+CLAUDE.md
+docs/SPEC.md
+docs/HARNESS_DESIGN.md
+docs/TOOLS.md
+docs/X12_SUBSET.md
+docs/RCM_PRIMER.md
+docs/adr/*
+src/triage/schema.py
+config/payer_rules.schema.json
+data/labels.schema.json
+data/codes/*
+scoring/gates.yaml
+.claude/settings.json
+.claude/hooks/*
+.claude/agents/*
+.claude/protected-paths.txt
+.github/workflows/*
+scripts/redaction_check.py
+scripts/protected_paths_check.py
+scripts/oracle_pin_check.py
+# data/scenarios/*, data/universe/*, data/generator/* are added automatically when data/scenarios/LOCKED exists
+# The x12sdk pin in pyproject.toml is enforced by scripts/oracle_pin_check.py (CI job oracle-pin), not by this list
