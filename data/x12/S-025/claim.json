@@ -1,0 +1,77 @@
+{
+  "claim_id": "TH-0025",
+  "billing_provider": {
+    "id": "BP-001",
+    "name": "TeleHealthSH",
+    "role": "billing_provider",
+    "npi_like": "1000000001",
+    "tax_id_like": "900000001",
+    "address": {
+      "line1": "100 Sample Row",
+      "city": "Fairview",
+      "state": "OH",
+      "zip": "44000"
+    },
+    "birth_date": null,
+    "sex": null,
+    "synthetic": true
+  },
+  "rendering_provider": {
+    "id": "RP-001",
+    "name": "Dr. Marisol Quenby",
+    "role": "rendering_provider",
+    "npi_like": "1000000002",
+    "tax_id_like": null,
+    "address": null,
+    "birth_date": null,
+    "sex": null,
+    "synthetic": true
+  },
+  "patient": {
+    "id": "PT-0026",
+    "name": "Merrin Castellane",
+    "role": "patient",
+    "npi_like": null,
+    "tax_id_like": null,
+    "address": {
+      "line1": "72 Sample Row",
+      "city": "Fairview",
+      "state": "OH",
+      "zip": "44001"
+    },
+    "birth_date": "1989-09-18",
+    "sex": "F",
+    "synthetic": true
+  },
+  "coverage": {
+    "payer_id": "SH-PLAN-A",
+    "member_id": "A100000026",
+    "plan_type": "commercial",
+    "effective_from": "2026-07-01",
+    "effective_to": null,
+    "is_primary": true,
+    "synthetic": true
+  },
+  "diagnoses": [
+    "F41.1",
+    "Z00.00"
+  ],
+  "lines": [
+    {
+      "line_no": 1,
+      "procedure_code": "ZZ003",
+      "modifiers": [],
+      "units": "1",
+      "charge": "110.00",
+      "service_date": "2026-05-12",
+      "diagnosis_pointers": [
+        1
+      ]
+    }
+  ],
+  "total_charge": "110.00",
+  "submitted_on": "2026-05-16",
+  "prior_auth_ref": null,
+  "frequency_code": "1",
+  "synthetic": true
+}

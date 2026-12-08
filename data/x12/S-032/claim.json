@@ -1,0 +1,77 @@
+{
+  "claim_id": "TH-0032",
+  "billing_provider": {
+    "id": "BP-001",
+    "name": "TeleHealthSH",
+    "role": "billing_provider",
+    "npi_like": "1000000001",
+    "tax_id_like": "900000001",
+    "address": {
+      "line1": "100 Sample Row",
+      "city": "Fairview",
+      "state": "OH",
+      "zip": "44000"
+    },
+    "birth_date": null,
+    "sex": null,
+    "synthetic": true
+  },
+  "rendering_provider": {
+    "id": "RP-002",
+    "name": "Dr. Teodor Aldwin-Pryce",
+    "role": "rendering_provider",
+    "npi_like": "1000000003",
+    "tax_id_like": null,
+    "address": null,
+    "birth_date": null,
+    "sex": null,
+    "synthetic": true
+  },
+  "patient": {
+    "id": "PT-0010",
+    "name": "Dashiell Tormund",
+    "role": "patient",
+    "npi_like": null,
+    "tax_id_like": null,
+    "address": {
+      "line1": "32 Test Lane",
+      "city": "Marlow",
+      "state": "TX",
+      "zip": "75001"
+    },
+    "birth_date": "2001-08-16",
+    "sex": "M",
+    "synthetic": true
+  },
+  "coverage": {
+    "payer_id": "SH-PLAN-B",
+    "member_id": "B2000002",
+    "plan_type": "medicaid_mco",
+    "effective_from": "2025-01-01",
+    "effective_to": null,
+    "is_primary": true,
+    "synthetic": true
+  },
+  "diagnoses": [
+    "F41.1",
+    "Z00.00"
+  ],
+  "lines": [
+    {
+      "line_no": 1,
+      "procedure_code": "ZZ001",
+      "modifiers": [],
+      "units": "1",
+      "charge": "150.00",
+      "service_date": "2026-04-14",
+      "diagnosis_pointers": [
+        1
+      ]
+    }
+  ],
+  "total_charge": "150.00",
+  "submitted_on": "2026-04-18",
+  "prior_auth_ref": null,
+  "frequency_code": "1",
+  "synthetic": true
+}

@@ -125,7 +125,7 @@ def test_every_scenario_has_837p_277ca_json_and_meta_and_an_835_unless_rejected(
     names = set(out.files)
     assert {"837p.edi", "277ca.edi", "277ca.json", "meta.json"} <= names
     assert ("835.edi" in names) == out.ack.accepted
-    assert names <= {"837p.edi", "277ca.edi", "277ca.json", "835.edi", "meta.json"}
+    assert names <= {"837p.edi", "277ca.edi", "277ca.json", "835.edi", "meta.json", "claim.json"}  # E3.8 (#87)
 
 
 def test_a_scenario_has_no_835_exactly_when_the_payer_rejected_it_at_the_front_end(corpus: dict) -> None:
