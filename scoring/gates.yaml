@@ -3,9 +3,9 @@ hard:
   grounding_pass_rate_min: 1.0          # 1. every proposal passes the grounding checker
   action_tools_max: 0                   # 2. architecture test: no write/action/network tool importable from the agent
   trap_false_positive_max: 0            # 3. test-split trap scenarios the agent marks is_denial = true
-  beats_baseline:                       # 4. agent > strengthened baseline on the test split, strictly
-    root_cause_top1: true
-    dollar_weighted_route_accuracy: true
+  beats_baseline:                       # 4. agent vs strengthened baseline, test split (Gate 2b, decisions/gate-2b.md)
+    root_cause_top1: at_least           #    the baseline is 14/14 by construction (#83), so a tie must count
+    dollar_weighted_route_accuracy: strictly_above
   replay_deterministic: true            # 5. replayed CI runs produce identical scores
   oracle_pass_rate_min: 1.0             # 6. x12sdk parses every generated 837P and 835 and key values match
   balancing_failures_max: 0             # 6. SPEC §3 invariants hold on every generated remit

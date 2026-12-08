@@ -64,7 +64,8 @@ def test_label_schema_enums_match_the_taxonomy() -> None:
 def test_gates_are_the_spec_hard_gates_and_signed_off_split() -> None:
     gates = yaml.safe_load((ROOT / "scoring/gates.yaml").read_text())
     assert gates["hard"] == {"grounding_pass_rate_min": 1.0, "action_tools_max": 0, "trap_false_positive_max": 0,
-                             "beats_baseline": {"root_cause_top1": True, "dollar_weighted_route_accuracy": True},
+                             "beats_baseline": {"root_cause_top1": "at_least",
+                                                "dollar_weighted_route_accuracy": "strictly_above"},
                              "replay_deterministic": True, "oracle_pass_rate_min": 1.0, "balancing_failures_max": 0}
     corpus = gates["corpus"]
     assert (corpus["scenarios"], corpus["dev"], corpus["test"]) == (40, 26, 14)
