@@ -55,7 +55,159 @@
 </section>
 <section id="proposal">
 <h2>3. Proposal with cited evidence</h2>
-<p class="notice">No agent run exists yet. The triage agent has not been run on this corpus, so there is no proposal and no evidence to show here. Nothing in this panel is agent output. The scenario, the payer's answer, the label and the baseline on this page do not depend on it.</p>
+<dl>
+<dt>Proposal by</dt><dd>the model's own proposal</dd>
+<dt>Is a denial</dt><dd>no</dd>
+<dt>Root cause</dt><dd><code>trap_patient_responsibility</code></dd>
+<dt>Route</dt><dd><code>bill_patient</code></dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Dollars at stake</dt><dd><span class="money">76.00</span> (copied from a tool result)</dd>
+<dt>Rationale</dt><dd>The claim was accepted and paid. The only adjustments are a contractual write-down to the fee schedule and patient cost share, a deductible and coinsurance. No denial adjustment exists. The payer paid its part correctly, so there is nothing to appeal or correct. After posting the payment, bill the patient the cost share shown on the remittance.</dd>
+<dt>Checks</dt><dd><span class="right">grounding check: passed</span> <span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+<h3>Statements and their evidence</h3>
+<table>
+<thead><tr><th>Statement</th><th>Cited tool call</th></tr></thead>
+<tbody>
+<tr><td>The remittance shows status paid, charge 110.00, paid 34.00 and patient responsibility 48.50, with no claim-level adjustments.</td><td><a href="#tc-002">tc-002</a></td></tr>
+<tr><td>The line has adjustment group CO, reason code 45, amount 27.50, a contractual write-down.</td><td><a href="#tc-002">tc-002</a></td></tr>
+<tr><td>The line has group PR reason code 1 amount 40.00 and group PR reason code 2 amount 8.50, which are patient cost share.</td><td><a href="#tc-002">tc-002</a></td></tr>
+<tr><td>Reason code 45: billed more than the fee schedule or contract allows.</td><td><a href="#tc-004">tc-004</a></td></tr>
+<tr><td>Reason code 1: patient&#x27;s deductible share.</td><td><a href="#tc-005">tc-005</a></td></tr>
+<tr><td>Reason code 2: patient&#x27;s coinsurance share.</td><td><a href="#tc-006">tc-006</a></td></tr>
+<tr><td>The dollars at stake figure is 76.00, based on charge minus paid with no denial adjustment.</td><td><a href="#tc-003">tc-003</a></td></tr>
+</tbody>
+</table>
+<h3>Tool calls of this run</h3>
+<div class="call" id="tc-001">
+<h4><code>tc-001</code> <code>get_acknowledgment</code> <span class="gist">(not cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-027&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;accepted&quot;: true,
+  &quot;claim_id&quot;: &quot;TH-0027&quot;,
+  &quot;message&quot;: &quot;SH Plan C passed the claim through its front-end edits and took it in for adjudication.&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANC565E1E7F41B6&quot;,
+  &quot;status_category&quot;: &quot;A2&quot;,
+  &quot;status_code&quot;: &quot;20&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-002">
+<h4><code>tc-002</code> <code>get_remit_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-027&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;charge&quot;: &quot;110.00&quot;,
+  &quot;claim_adjustments&quot;: [],
+  &quot;claim_id&quot;: &quot;TH-0027&quot;,
+  &quot;claim_rarcs&quot;: [],
+  &quot;lines&quot;: [
+    {
+      &quot;adjustments&quot;: [
+        {
+          &quot;amount&quot;: &quot;27.50&quot;,
+          &quot;carc&quot;: &quot;45&quot;,
+          &quot;group&quot;: &quot;CO&quot;
+        },
+        {
+          &quot;amount&quot;: &quot;40.00&quot;,
+          &quot;carc&quot;: &quot;1&quot;,
+          &quot;group&quot;: &quot;PR&quot;
+        },
+        {
+          &quot;amount&quot;: &quot;8.50&quot;,
+          &quot;carc&quot;: &quot;2&quot;,
+          &quot;group&quot;: &quot;PR&quot;
+        }
+      ],
+      &quot;allowed&quot;: &quot;82.50&quot;,
+      &quot;charge&quot;: &quot;110.00&quot;,
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;paid&quot;: &quot;34.00&quot;,
+      &quot;procedure_code&quot;: &quot;ZZ003&quot;,
+      &quot;rarcs&quot;: [],
+      &quot;service_date&quot;: &quot;2026-07-14&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;member_id&quot;: &quot;C303AB0003&quot;,
+  &quot;paid&quot;: &quot;34.00&quot;,
+  &quot;patient_id&quot;: &quot;PT-0017&quot;,
+  &quot;patient_responsibility&quot;: &quot;48.50&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANC565E1E7F41B6&quot;,
+  &quot;plan_type&quot;: &quot;ma_like&quot;,
+  &quot;status&quot;: &quot;paid&quot;,
+  &quot;synthetic&quot;: true
+}</pre>
+</div>
+<div class="call" id="tc-003">
+<h4><code>tc-003</code> <code>compute_dollars_at_stake</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-027&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;basis&quot;: &quot;835: charge - paid (no denial adjustment)&quot;,
+  &quot;dollars_at_stake&quot;: &quot;76.00&quot;,
+  &quot;scenario_id&quot;: &quot;S-027&quot;
+}</pre>
+</div>
+<div class="call" id="tc-004">
+<h4><code>tc-004</code> <code>lookup_code</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;45&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;code&quot;: &quot;45&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;,
+  &quot;gist&quot;: &quot;Billed more than the fee schedule or contract allows&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes/claim-adjustment-reason-codes&quot;
+}</pre>
+</div>
+<div class="call" id="tc-005">
+<h4><code>tc-005</code> <code>lookup_code</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;1&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;code&quot;: &quot;1&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;,
+  &quot;gist&quot;: &quot;Patient&#x27;s deductible share&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes/claim-adjustment-reason-codes&quot;
+}</pre>
+</div>
+<div class="call" id="tc-006">
+<h4><code>tc-006</code> <code>lookup_code</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;2&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;code&quot;: &quot;2&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;,
+  &quot;gist&quot;: &quot;Patient&#x27;s coinsurance share&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes/claim-adjustment-reason-codes&quot;
+}</pre>
+</div>
 </section>
 <section id="label">
 <h2>4. Label</h2>

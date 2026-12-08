@@ -55,7 +55,409 @@
 </section>
 <section id="proposal">
 <h2>3. Proposal with cited evidence</h2>
-<p class="notice">No agent run exists yet. The triage agent has not been run on this corpus, so there is no proposal and no evidence to show here. Nothing in this panel is agent output. The scenario, the payer's answer, the label and the baseline on this page do not depend on it.</p>
+<dl>
+<dt>Proposal by</dt><dd>the model's own proposal</dd>
+<dt>Is a denial</dt><dd>yes</dd>
+<dt>Root cause</dt><dd><code>coverage_inactive</code></dd>
+<dt>Route</dt><dd><code>investigate</code></dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Dollars at stake</dt><dd><span class="money">110.00</span> (copied from a tool result)</dd>
+<dt>Rationale</dt><dd>The payer denied the line because the service came after coverage ended. The coverage records agree: the only record ended before the service date, and nothing else is active. No other payer is on file to bill. Billing the patient is not supported because the records do not show the patient was uninsured. The next step is to ask the patient whether other or renewed coverage exists.</dd>
+<dt>Checks</dt><dd><span class="right">grounding check: passed</span> <span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+<h3>Statements and their evidence</h3>
+<table>
+<thead><tr><th>Statement</th><th>Cited tool call</th></tr></thead>
+<tbody>
+<tr><td>The remittance shows the claim denied with group CO, reason code 27, amount 110.00 on the line for ZZ003, service date 2026-04-21.</td><td><a href="#tc-002">tc-002</a></td></tr>
+<tr><td>Reason code 27 means the service date is after coverage ended.</td><td><a href="#tc-004">tc-004</a></td></tr>
+<tr><td>No coverage is active on 2026-04-21. The only record, with SH-PLAN-B, ran from 2025-06-01 to 2026-02-28, and no other payer&#x27;s coverage is listed.</td><td><a href="#tc-005">tc-005</a></td></tr>
+<tr><td>Payer rule B-05 requires coverage to be active on the service date and emits CO 27 for service after the coverage window.</td><td><a href="#tc-007">tc-007</a></td></tr>
+<tr><td>The submitted claim billed SH-PLAN-B member B20000022 with coverage ending 2026-02-28 for a service on 2026-04-21.</td><td><a href="#tc-006">tc-006</a></td></tr>
+<tr><td>The amount at stake is 110.00.</td><td><a href="#tc-003">tc-003</a></td></tr>
+</tbody>
+</table>
+<h3>Tool calls of this run</h3>
+<div class="call" id="tc-001">
+<h4><code>tc-001</code> <code>get_acknowledgment</code> <span class="gist">(not cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-015&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;accepted&quot;: true,
+  &quot;claim_id&quot;: &quot;TH-0015&quot;,
+  &quot;message&quot;: &quot;SH Plan B passed the claim through its front-end edits and took it in for adjudication.&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANB770C75A7C6D7&quot;,
+  &quot;status_category&quot;: &quot;A2&quot;,
+  &quot;status_code&quot;: &quot;20&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-002">
+<h4><code>tc-002</code> <code>get_remit_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-015&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;charge&quot;: &quot;110.00&quot;,
+  &quot;claim_adjustments&quot;: [],
+  &quot;claim_id&quot;: &quot;TH-0015&quot;,
+  &quot;claim_rarcs&quot;: [],
+  &quot;lines&quot;: [
+    {
+      &quot;adjustments&quot;: [
+        {
+          &quot;amount&quot;: &quot;110.00&quot;,
+          &quot;carc&quot;: &quot;27&quot;,
+          &quot;group&quot;: &quot;CO&quot;
+        }
+      ],
+      &quot;allowed&quot;: &quot;0.00&quot;,
+      &quot;charge&quot;: &quot;110.00&quot;,
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;paid&quot;: &quot;0.00&quot;,
+      &quot;procedure_code&quot;: &quot;ZZ003&quot;,
+      &quot;rarcs&quot;: [],
+      &quot;service_date&quot;: &quot;2026-04-21&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;member_id&quot;: &quot;B20000022&quot;,
+  &quot;paid&quot;: &quot;0.00&quot;,
+  &quot;patient_id&quot;: &quot;PT-0022&quot;,
+  &quot;patient_responsibility&quot;: &quot;0.00&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANB770C75A7C6D7&quot;,
+  &quot;plan_type&quot;: &quot;medicaid_mco&quot;,
+  &quot;status&quot;: &quot;denied&quot;,
+  &quot;synthetic&quot;: true
+}</pre>
+</div>
+<div class="call" id="tc-003">
+<h4><code>tc-003</code> <code>compute_dollars_at_stake</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-015&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;basis&quot;: &quot;835: sum of denial adjustments&quot;,
+  &quot;dollars_at_stake&quot;: &quot;110.00&quot;,
+  &quot;scenario_id&quot;: &quot;S-015&quot;
+}</pre>
+</div>
+<div class="call" id="tc-004">
+<h4><code>tc-004</code> <code>lookup_code</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;27&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;code&quot;: &quot;27&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;,
+  &quot;gist&quot;: &quot;Service date is after coverage ended&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes/claim-adjustment-reason-codes&quot;
+}</pre>
+</div>
+<div class="call" id="tc-005">
+<h4><code>tc-005</code> <code>get_coverage</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;member_id&quot;: &quot;B20000022&quot;,
+  &quot;on_date&quot;: &quot;2026-04-21&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;active&quot;: [],
+  &quot;all&quot;: [
+    {
+      &quot;effective_from&quot;: &quot;2025-06-01&quot;,
+      &quot;effective_to&quot;: &quot;2026-02-28&quot;,
+      &quot;is_primary&quot;: true,
+      &quot;member_id&quot;: &quot;B20000022&quot;,
+      &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+      &quot;plan_type&quot;: &quot;medicaid_mco&quot;,
+      &quot;synthetic&quot;: true
+    }
+  ],
+  &quot;member_id&quot;: &quot;B20000022&quot;,
+  &quot;on_date&quot;: &quot;2026-04-21&quot;
+}</pre>
+</div>
+<div class="call" id="tc-006">
+<h4><code>tc-006</code> <code>get_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;claim_id&quot;: &quot;TH-0015&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;billing_provider&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Fairview&quot;,
+      &quot;line1&quot;: &quot;100 Sample Row&quot;,
+      &quot;state&quot;: &quot;OH&quot;,
+      &quot;zip&quot;: &quot;44000&quot;
+    },
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;BP-001&quot;,
+    &quot;npi_like&quot;: &quot;1000000001&quot;,
+    &quot;role&quot;: &quot;billing_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: &quot;900000001&quot;
+  },
+  &quot;claim_id&quot;: &quot;TH-0015&quot;,
+  &quot;coverage&quot;: {
+    &quot;effective_from&quot;: &quot;2025-06-01&quot;,
+    &quot;effective_to&quot;: &quot;2026-02-28&quot;,
+    &quot;is_primary&quot;: true,
+    &quot;member_id&quot;: &quot;B20000022&quot;,
+    &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+    &quot;plan_type&quot;: &quot;medicaid_mco&quot;,
+    &quot;synthetic&quot;: true
+  },
+  &quot;diagnoses&quot;: [
+    &quot;F41.1&quot;,
+    &quot;Z00.00&quot;
+  ],
+  &quot;frequency_code&quot;: &quot;1&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;charge&quot;: &quot;110.00&quot;,
+      &quot;diagnosis_pointers&quot;: [
+        1
+      ],
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;procedure_code&quot;: &quot;ZZ003&quot;,
+      &quot;service_date&quot;: &quot;2026-04-21&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;patient&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Marlow&quot;,
+      &quot;line1&quot;: &quot;64 Test Lane&quot;,
+      &quot;state&quot;: &quot;TX&quot;,
+      &quot;zip&quot;: &quot;75001&quot;
+    },
+    &quot;birth_date&quot;: &quot;1996-06-12&quot;,
+    &quot;id&quot;: &quot;PT-0022&quot;,
+    &quot;npi_like&quot;: null,
+    &quot;role&quot;: &quot;patient&quot;,
+    &quot;sex&quot;: &quot;M&quot;,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;prior_auth_ref&quot;: null,
+  &quot;rendering_provider&quot;: {
+    &quot;address&quot;: null,
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;RP-002&quot;,
+    &quot;npi_like&quot;: &quot;1000000003&quot;,
+    &quot;role&quot;: &quot;rendering_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;submitted_on&quot;: &quot;2026-04-25&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-007">
+<h4><code>tc-007</code> <code>get_payer_rules</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+  &quot;rule_type&quot;: null
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+  &quot;rules&quot;: [
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A6&quot;,
+        &quot;status_code&quot;: &quot;562&quot;
+      },
+      &quot;field&quot;: &quot;rendering_provider&quot;,
+      &quot;id&quot;: &quot;B-03&quot;,
+      &quot;note&quot;: &quot;Rendering provider is required.&quot;,
+      &quot;type&quot;: &quot;frontend_required_field&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A7&quot;,
+        &quot;status_code&quot;: &quot;33&quot;
+      },
+      &quot;id&quot;: &quot;B-04&quot;,
+      &quot;note&quot;: &quot;Member IDs are the letter B and eight digits.&quot;,
+      &quot;pattern&quot;: &quot;B[0-9]{8}&quot;,
+      &quot;type&quot;: &quot;frontend_member_id_format&quot;
+    },
+    {
+      &quot;emit_after&quot;: {
+        &quot;carc&quot;: &quot;27&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;emit_before&quot;: {
+        &quot;carc&quot;: &quot;26&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-05&quot;,
+      &quot;note&quot;: &quot;Coverage must be active on the service date.&quot;,
+      &quot;type&quot;: &quot;coverage_window&quot;
+    },
+    {
+      &quot;days&quot;: 3,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;18&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-06&quot;,
+      &quot;note&quot;: &quot;Same patient, procedure and service date within 3 days of an earlier claim is a duplicate.&quot;,
+      &quot;type&quot;: &quot;duplicate_window_days&quot;
+    },
+    {
+      &quot;days&quot;: 120,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;29&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-07&quot;,
+      &quot;note&quot;: &quot;Claims are due within 120 days of the service date.&quot;,
+      &quot;type&quot;: &quot;timely_filing_days&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;A1&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;MA04&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;B-08&quot;,
+      &quot;note&quot;: &quot;Medicaid pays last: denies when another coverage is primary.&quot;,
+      &quot;type&quot;: &quot;cob_secondary&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ010&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;197&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-09&quot;,
+      &quot;note&quot;: &quot;Behavioural health sessions need prior authorization.&quot;,
+      &quot;type&quot;: &quot;prior_auth_required&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ011&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;16&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;M51&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;B-10&quot;,
+      &quot;note&quot;: &quot;The interactive complexity add-on needs a modifier.&quot;,
+      &quot;requires&quot;: &quot;modifier&quot;,
+      &quot;type&quot;: &quot;requires_info&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;G0136&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;204&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-11&quot;,
+      &quot;note&quot;: &quot;Not covered by the member&#x27;s current plan.&quot;,
+      &quot;type&quot;: &quot;non_covered_codes&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;G0447&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;96&quot;,
+        &quot;group&quot;: &quot;PR&quot;,
+        &quot;rarcs&quot;: [
+          &quot;N130&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;B-12&quot;,
+      &quot;note&quot;: &quot;Obesity counselling is not covered; the member may agree in advance to pay (group PR).&quot;,
+      &quot;type&quot;: &quot;non_covered_codes&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;236&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;N20&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;B-13&quot;,
+      &quot;note&quot;: &quot;A short and a long visit on the same day are not paid together.&quot;,
+      &quot;pairs&quot;: [
+        {
+          &quot;included&quot;: &quot;ZZ003&quot;,
+          &quot;primary&quot;: &quot;ZZ004&quot;
+        },
+        {
+          &quot;included&quot;: &quot;ZZ001&quot;,
+          &quot;primary&quot;: &quot;ZZ002&quot;
+        }
+      ],
+      &quot;type&quot;: &quot;bundling_pairs&quot;
+    },
+    {
+      &quot;allowed&quot;: {
+        &quot;G0136&quot;: &quot;21.00&quot;,
+        &quot;G0442&quot;: &quot;24.00&quot;,
+        &quot;G0443&quot;: &quot;27.00&quot;,
+        &quot;G0444&quot;: &quot;27.00&quot;,
+        &quot;G0447&quot;: &quot;36.00&quot;,
+        &quot;G2211&quot;: &quot;18.00&quot;,
+        &quot;Q3014&quot;: &quot;18.00&quot;,
+        &quot;T1014&quot;: &quot;7.20&quot;,
+        &quot;ZZ001&quot;: &quot;90.00&quot;,
+        &quot;ZZ002&quot;: &quot;132.00&quot;,
+        &quot;ZZ003&quot;: &quot;66.00&quot;,
+        &quot;ZZ004&quot;: &quot;102.00&quot;,
+        &quot;ZZ010&quot;: &quot;114.00&quot;,
+        &quot;ZZ011&quot;: &quot;24.00&quot;,
+        &quot;ZZ020&quot;: &quot;51.00&quot;,
+        &quot;ZZ021&quot;: &quot;72.00&quot;,
+        &quot;ZZ030&quot;: &quot;15.00&quot;
+      },
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;45&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-14&quot;,
+      &quot;note&quot;: &quot;Plan B fee schedule: allowed amount per unit.&quot;,
+      &quot;type&quot;: &quot;fee_schedule&quot;
+    }
+  ]
+}</pre>
+</div>
 </section>
 <section id="label">
 <h2>4. Label</h2>

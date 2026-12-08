@@ -55,7 +55,238 @@
 </section>
 <section id="proposal">
 <h2>3. Proposal with cited evidence</h2>
-<p class="notice">No agent run exists yet. The triage agent has not been run on this corpus, so there is no proposal and no evidence to show here. Nothing in this panel is agent output. The scenario, the payer's answer, the label and the baseline on this page do not depend on it.</p>
+<dl>
+<dt>Proposal by</dt><dd>the model's own proposal</dd>
+<dt>Is a denial</dt><dd>yes</dd>
+<dt>Root cause</dt><dd><code>timely_filing</code></dd>
+<dt>Route</dt><dd><code>write_off</code></dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Dollars at stake</dt><dd><span class="money">110.00</span> (copied from a tool result)</dd>
+<dt>Rationale</dt><dd>The payer denied the only line under the contractual group for filing after the deadline. The payer&#x27;s rule gives a limit from the service date, and the submitted claim was sent well after that limit. No earlier claim for this patient exists in the search window, so there is no proof of a timely submission to base an appeal on. Route is write-off rather than appeal. The specialist could still confirm that no earlier submission exists outside the system.</dd>
+<dt>Checks</dt><dd><span class="right">grounding check: passed</span> <span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+<h3>Statements and their evidence</h3>
+<table>
+<thead><tr><th>Statement</th><th>Cited tool call</th></tr></thead>
+<tbody>
+<tr><td>The remittance shows the claim denied, with line one for ZZ003 adjusted under group CO, reason code 29, amount 110.00, and nothing paid.</td><td><a href="#tc-002">tc-002</a></td></tr>
+<tr><td>Reason code 29 means: submitted after the filing deadline.</td><td><a href="#tc-007">tc-007</a></td></tr>
+<tr><td>Payer rule B-07 says claims are due within 120 days of the service date, and it emits group CO, reason code 29.</td><td><a href="#tc-005">tc-005</a></td></tr>
+<tr><td>The submitted claim has service date 2026-02-03 and was submitted on 2026-09-14, which is after the payer&#x27;s filing limit.</td><td><a href="#tc-004">tc-004</a></td></tr>
+<tr><td>No earlier claims exist for this patient within the search window around the service date, so there is no earlier timely submission.</td><td><a href="#tc-006">tc-006</a></td></tr>
+<tr><td>The amount at stake is 110.00.</td><td><a href="#tc-003">tc-003</a></td></tr>
+</tbody>
+</table>
+<h3>Tool calls of this run</h3>
+<div class="call" id="tc-001">
+<h4><code>tc-001</code> <code>get_acknowledgment</code> <span class="gist">(not cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-008&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;accepted&quot;: true,
+  &quot;claim_id&quot;: &quot;TH-0008&quot;,
+  &quot;message&quot;: &quot;SH Plan B passed the claim through its front-end edits and took it in for adjudication.&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANB868678F9095F&quot;,
+  &quot;status_category&quot;: &quot;A2&quot;,
+  &quot;status_code&quot;: &quot;20&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-002">
+<h4><code>tc-002</code> <code>get_remit_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-008&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;charge&quot;: &quot;110.00&quot;,
+  &quot;claim_adjustments&quot;: [],
+  &quot;claim_id&quot;: &quot;TH-0008&quot;,
+  &quot;claim_rarcs&quot;: [],
+  &quot;lines&quot;: [
+    {
+      &quot;adjustments&quot;: [
+        {
+          &quot;amount&quot;: &quot;110.00&quot;,
+          &quot;carc&quot;: &quot;29&quot;,
+          &quot;group&quot;: &quot;CO&quot;
+        }
+      ],
+      &quot;allowed&quot;: &quot;0.00&quot;,
+      &quot;charge&quot;: &quot;110.00&quot;,
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;paid&quot;: &quot;0.00&quot;,
+      &quot;procedure_code&quot;: &quot;ZZ003&quot;,
+      &quot;rarcs&quot;: [],
+      &quot;service_date&quot;: &quot;2026-02-03&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;member_id&quot;: &quot;B20000005&quot;,
+  &quot;paid&quot;: &quot;0.00&quot;,
+  &quot;patient_id&quot;: &quot;PT-0013&quot;,
+  &quot;patient_responsibility&quot;: &quot;0.00&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANB868678F9095F&quot;,
+  &quot;plan_type&quot;: &quot;medicaid_mco&quot;,
+  &quot;status&quot;: &quot;denied&quot;,
+  &quot;synthetic&quot;: true
+}</pre>
+</div>
+<div class="call" id="tc-003">
+<h4><code>tc-003</code> <code>compute_dollars_at_stake</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-008&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;basis&quot;: &quot;835: sum of denial adjustments&quot;,
+  &quot;dollars_at_stake&quot;: &quot;110.00&quot;,
+  &quot;scenario_id&quot;: &quot;S-008&quot;
+}</pre>
+</div>
+<div class="call" id="tc-004">
+<h4><code>tc-004</code> <code>get_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;claim_id&quot;: &quot;TH-0008&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;billing_provider&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Fairview&quot;,
+      &quot;line1&quot;: &quot;100 Sample Row&quot;,
+      &quot;state&quot;: &quot;OH&quot;,
+      &quot;zip&quot;: &quot;44000&quot;
+    },
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;BP-001&quot;,
+    &quot;npi_like&quot;: &quot;1000000001&quot;,
+    &quot;role&quot;: &quot;billing_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: &quot;900000001&quot;
+  },
+  &quot;claim_id&quot;: &quot;TH-0008&quot;,
+  &quot;coverage&quot;: {
+    &quot;effective_from&quot;: &quot;2026-01-01&quot;,
+    &quot;effective_to&quot;: null,
+    &quot;is_primary&quot;: true,
+    &quot;member_id&quot;: &quot;B20000005&quot;,
+    &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+    &quot;plan_type&quot;: &quot;medicaid_mco&quot;,
+    &quot;synthetic&quot;: true
+  },
+  &quot;diagnoses&quot;: [
+    &quot;F41.1&quot;,
+    &quot;Z00.00&quot;
+  ],
+  &quot;frequency_code&quot;: &quot;1&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;charge&quot;: &quot;110.00&quot;,
+      &quot;diagnosis_pointers&quot;: [
+        1
+      ],
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;procedure_code&quot;: &quot;ZZ003&quot;,
+      &quot;service_date&quot;: &quot;2026-02-03&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;patient&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Hollis&quot;,
+      &quot;line1&quot;: &quot;38 Test Lane&quot;,
+      &quot;state&quot;: &quot;TX&quot;,
+      &quot;zip&quot;: &quot;75002&quot;
+    },
+    &quot;birth_date&quot;: &quot;1993-03-03&quot;,
+    &quot;id&quot;: &quot;PT-0013&quot;,
+    &quot;npi_like&quot;: null,
+    &quot;role&quot;: &quot;patient&quot;,
+    &quot;sex&quot;: &quot;F&quot;,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;prior_auth_ref&quot;: null,
+  &quot;rendering_provider&quot;: {
+    &quot;address&quot;: null,
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;RP-002&quot;,
+    &quot;npi_like&quot;: &quot;1000000003&quot;,
+    &quot;role&quot;: &quot;rendering_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;submitted_on&quot;: &quot;2026-09-14&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-005">
+<h4><code>tc-005</code> <code>get_payer_rules</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+  &quot;rule_type&quot;: &quot;timely_filing_days&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+  &quot;rules&quot;: [
+    {
+      &quot;days&quot;: 120,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;29&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-07&quot;,
+      &quot;note&quot;: &quot;Claims are due within 120 days of the service date.&quot;,
+      &quot;type&quot;: &quot;timely_filing_days&quot;
+    }
+  ]
+}</pre>
+</div>
+<div class="call" id="tc-006">
+<h4><code>tc-006</code> <code>find_prior_claims</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;patient_id&quot;: &quot;PT-0013&quot;,
+  &quot;scenario_id&quot;: &quot;S-008&quot;,
+  &quot;service_date&quot;: &quot;2026-02-03&quot;,
+  &quot;window_days&quot;: 365
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;claims&quot;: []
+}</pre>
+</div>
+<div class="call" id="tc-007">
+<h4><code>tc-007</code> <code>lookup_code</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;29&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;code&quot;: &quot;29&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;,
+  &quot;gist&quot;: &quot;Submitted after the filing deadline&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes/claim-adjustment-reason-codes&quot;
+}</pre>
+</div>
 </section>
 <section id="label">
 <h2>4. Label</h2>

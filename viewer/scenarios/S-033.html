@@ -55,7 +55,226 @@
 </section>
 <section id="proposal">
 <h2>3. Proposal with cited evidence</h2>
-<p class="notice">No agent run exists yet. The triage agent has not been run on this corpus, so there is no proposal and no evidence to show here. Nothing in this panel is agent output. The scenario, the payer's answer, the label and the baseline on this page do not depend on it.</p>
+<dl>
+<dt>Proposal by</dt><dd>the model's own proposal</dd>
+<dt>Is a denial</dt><dd>yes</dd>
+<dt>Root cause</dt><dd><code>prior_auth_missing</code></dd>
+<dt>Route</dt><dd><code>appeal</code></dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Dollars at stake</dt><dd><span class="money">85.00</span> (copied from a tool result)</dd>
+<dt>Rationale</dt><dd>The payer denied the only line under the contractual group for missing prior authorization. Its rule requires authorization for this procedure, and the submitted claim carried no authorization reference. Route is appeal, meaning a request for retroactive authorization, not a write-off, because nothing shows an appeal cannot succeed. The specialist should request retroactive authorization from the payer.</dd>
+<dt>Checks</dt><dd><span class="right">grounding check: passed</span> <span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+<h3>Statements and their evidence</h3>
+<table>
+<thead><tr><th>Statement</th><th>Cited tool call</th></tr></thead>
+<tbody>
+<tr><td>The claim was accepted for adjudication, so this is not a front-end rejection.</td><td><a href="#tc-001">tc-001</a></td></tr>
+<tr><td>The remittance shows the claim denied with paid 0.00; line 1, procedure ZZ020, carries group CO, CARC 197, amount 85.00.</td><td><a href="#tc-002">tc-002</a></td></tr>
+<tr><td>CARC 197 means required prior authorization is missing.</td><td><a href="#tc-005">tc-005</a></td></tr>
+<tr><td>Payer rule A-10 requires prior authorization for ZZ020 (remote monitoring setup) and emits group CO, CARC 197.</td><td><a href="#tc-006">tc-006</a></td></tr>
+<tr><td>The submitted claim for ZZ020 on service date 2026-06-16 has no prior authorization reference (null).</td><td><a href="#tc-004">tc-004</a></td></tr>
+<tr><td>Dollars at stake are 85.00, the sum of denial adjustments on the remittance.</td><td><a href="#tc-003">tc-003</a></td></tr>
+</tbody>
+</table>
+<h3>Tool calls of this run</h3>
+<div class="call" id="tc-001">
+<h4><code>tc-001</code> <code>get_acknowledgment</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-033&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;accepted&quot;: true,
+  &quot;claim_id&quot;: &quot;TH-0033&quot;,
+  &quot;message&quot;: &quot;SH Plan A passed the claim through its front-end edits and took it in for adjudication.&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANAC50479CB3E59&quot;,
+  &quot;status_category&quot;: &quot;A2&quot;,
+  &quot;status_code&quot;: &quot;20&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;85.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-002">
+<h4><code>tc-002</code> <code>get_remit_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-033&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;charge&quot;: &quot;85.00&quot;,
+  &quot;claim_adjustments&quot;: [],
+  &quot;claim_id&quot;: &quot;TH-0033&quot;,
+  &quot;claim_rarcs&quot;: [],
+  &quot;lines&quot;: [
+    {
+      &quot;adjustments&quot;: [
+        {
+          &quot;amount&quot;: &quot;85.00&quot;,
+          &quot;carc&quot;: &quot;197&quot;,
+          &quot;group&quot;: &quot;CO&quot;
+        }
+      ],
+      &quot;allowed&quot;: &quot;0.00&quot;,
+      &quot;charge&quot;: &quot;85.00&quot;,
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;paid&quot;: &quot;0.00&quot;,
+      &quot;procedure_code&quot;: &quot;ZZ020&quot;,
+      &quot;rarcs&quot;: [],
+      &quot;service_date&quot;: &quot;2026-06-16&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;member_id&quot;: &quot;A100000003&quot;,
+  &quot;paid&quot;: &quot;0.00&quot;,
+  &quot;patient_id&quot;: &quot;PT-0003&quot;,
+  &quot;patient_responsibility&quot;: &quot;0.00&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANAC50479CB3E59&quot;,
+  &quot;plan_type&quot;: &quot;commercial&quot;,
+  &quot;status&quot;: &quot;denied&quot;,
+  &quot;synthetic&quot;: true
+}</pre>
+</div>
+<div class="call" id="tc-003">
+<h4><code>tc-003</code> <code>compute_dollars_at_stake</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-033&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;basis&quot;: &quot;835: sum of denial adjustments&quot;,
+  &quot;dollars_at_stake&quot;: &quot;85.00&quot;,
+  &quot;scenario_id&quot;: &quot;S-033&quot;
+}</pre>
+</div>
+<div class="call" id="tc-004">
+<h4><code>tc-004</code> <code>get_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;claim_id&quot;: &quot;TH-0033&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;billing_provider&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Fairview&quot;,
+      &quot;line1&quot;: &quot;100 Sample Row&quot;,
+      &quot;state&quot;: &quot;OH&quot;,
+      &quot;zip&quot;: &quot;44000&quot;
+    },
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;BP-001&quot;,
+    &quot;npi_like&quot;: &quot;1000000001&quot;,
+    &quot;role&quot;: &quot;billing_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: &quot;900000001&quot;
+  },
+  &quot;claim_id&quot;: &quot;TH-0033&quot;,
+  &quot;coverage&quot;: {
+    &quot;effective_from&quot;: &quot;2024-06-01&quot;,
+    &quot;effective_to&quot;: null,
+    &quot;is_primary&quot;: true,
+    &quot;member_id&quot;: &quot;A100000003&quot;,
+    &quot;payer_id&quot;: &quot;SH-PLAN-A&quot;,
+    &quot;plan_type&quot;: &quot;commercial&quot;,
+    &quot;synthetic&quot;: true
+  },
+  &quot;diagnoses&quot;: [
+    &quot;I10&quot;,
+    &quot;E11.9&quot;
+  ],
+  &quot;frequency_code&quot;: &quot;1&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;charge&quot;: &quot;85.00&quot;,
+      &quot;diagnosis_pointers&quot;: [
+        1
+      ],
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;procedure_code&quot;: &quot;ZZ020&quot;,
+      &quot;service_date&quot;: &quot;2026-06-16&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;patient&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Riverton&quot;,
+      &quot;line1&quot;: &quot;16 Sample Row&quot;,
+      &quot;state&quot;: &quot;OH&quot;,
+      &quot;zip&quot;: &quot;44002&quot;
+    },
+    &quot;birth_date&quot;: &quot;1977-07-30&quot;,
+    &quot;id&quot;: &quot;PT-0003&quot;,
+    &quot;npi_like&quot;: null,
+    &quot;role&quot;: &quot;patient&quot;,
+    &quot;sex&quot;: &quot;F&quot;,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;prior_auth_ref&quot;: null,
+  &quot;rendering_provider&quot;: {
+    &quot;address&quot;: null,
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;RP-001&quot;,
+    &quot;npi_like&quot;: &quot;1000000002&quot;,
+    &quot;role&quot;: &quot;rendering_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;submitted_on&quot;: &quot;2026-06-20&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;85.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-005">
+<h4><code>tc-005</code> <code>lookup_code</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;197&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;code&quot;: &quot;197&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;,
+  &quot;gist&quot;: &quot;Required prior authorization is missing&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes/claim-adjustment-reason-codes&quot;
+}</pre>
+</div>
+<div class="call" id="tc-006">
+<h4><code>tc-006</code> <code>get_payer_rules</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-A&quot;,
+  &quot;rule_type&quot;: &quot;prior_auth_required&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-A&quot;,
+  &quot;rules&quot;: [
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ020&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;197&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;A-10&quot;,
+      &quot;note&quot;: &quot;Remote monitoring setup needs prior authorization.&quot;,
+      &quot;type&quot;: &quot;prior_auth_required&quot;
+    }
+  ]
+}</pre>
+</div>
 </section>
 <section id="label">
 <h2>4. Label</h2>

@@ -2,12 +2,16 @@
 
 What is pinned here is what the pages must show and must never show, not their wording or layout:
   scenario -> 835 view -> proposal with cited evidence -> label -> baseline, in that order, on every scenario page;
-  no agent run today, said plainly; no patient or provider name anywhere; no script and no network address;
-  every amount equal to the string code already computed (meta.json, the parsed 835, the scorer).
-Expected values are read from the corpus at test time, so no label, amount or score is typed in here.
+  the agent's replayed proposal with the tool calls it cites, its grounding verdict and whose proposal it is;
+  no patient or provider name anywhere; no script and no network address; no key material;
+  every amount equal to the string code already computed (meta.json, the parsed 835, the scorer);
+  every score with its split and size beside it, and the results report one relative link away.
+Expected values are read from the corpus, the scorer and the agent's replay at test time, so no label, amount,
+score, prompt or model is typed in here.
 
-No agent exists yet, so the proposal panel is tested with fixture runs built from the dev labels in memory and
-written only under pytest's temp folder (as the scorer's tests do, decisions/36.md). None is committed.
+Three builds are looked at: the agent's replayed runs (what is committed and published), no run at all, and
+fixture runs built from the dev labels in memory and written only under pytest's temp folder (as the scorer's
+tests do, decisions/36.md). No fixture is committed.
 """
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ import json
 import re
 import shlex
 import shutil
+import socket
 from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
@@ -25,8 +30,12 @@ from pathlib import Path
 import pytest
 import yaml
 
+from scoring import report as scoring_report
 from scoring import run as scoring_run
+from scoring.metrics import Ratio, Scores
 from triage import schema
+from triage.agent import grounding as agent_grounding
+from triage.agent import output as agent_output
 from triage.baseline import corpus
 from triage.schema import ProposalClaim, ToolCallRecord, TriageProposal
 from viewer import build as viewer_build
@@ -76,6 +85,10 @@ class _Page(HTMLParser):
 
     def section(self, name: str) -> str:
         return " ".join(" ".join(self.text.get(name, [])).split())
+
+    def prose(self, name: str) -> str:
+        """As `section`, but with no space added where an inline element starts or ends (`code`, then a comma)."""
+        return " ".join("".join(self.text.get(name, [])).split())
 
 
 def page(path: Path) -> _Page:
@@ -173,6 +186,7 @@ def fixture_run(scenario_id: str, **changes: object) -> AgentRun:
         ),
         "grounding_passed": True,
         "cost_usd": Decimal("0.0125"),
+        "source": None,
     }  # fmt: skip
     for key, value in changes.items():
         (run_fields if key in run_fields else fields)[key] = value
@@ -184,10 +198,38 @@ DEV_IDS = corpus.scenario_ids("dev")
 
 @pytest.fixture(scope="module")
 def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A fresh build with no agent run: what is committed and published today."""
+    """A fresh build with no agent run: the state before any recording existed."""
     out = tmp_path_factory.mktemp("viewer-empty")
     viewer_build.build(out)
     return out
+
+
+def _no_network(*args: object, **kwargs: object) -> None:
+    raise AssertionError("the viewer opened a network connection")
+
+
+@pytest.fixture(scope="module")
+def agent_runs() -> tuple[AgentRun, ...]:
+    """The agent's runs as the viewer loads them, with no key in the environment and no way to connect."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.delenv("ANTHROPIC_API_KEY", raising=False)
+        patch.setattr(socket.socket, "connect", _no_network)
+        patch.setattr(socket, "create_connection", _no_network)
+        return viewer_build.load_agent_runs()
+
+
+@pytest.fixture(scope="module")
+def agent_site(tmp_path_factory: pytest.TempPathFactory, agent_runs: tuple[AgentRun, ...]) -> Path:
+    """A fresh build with the agent's replayed runs: what is committed and published."""
+    out = tmp_path_factory.mktemp("viewer-agent")
+    viewer_build.build(out, runs=agent_runs)
+    return out
+
+
+@pytest.fixture(scope="module")
+def scorer_results() -> tuple[Scores, ...]:
+    """The scorer's own figures for the baseline and the agent, as `make score` prints them."""
+    return scoring_run.run(agent=scoring_run.load_agent_answers)
 
 
 @pytest.fixture(scope="module")
@@ -312,10 +354,9 @@ def test_with_no_agent_run_the_index_says_so_and_scores_no_agent(site: Path) -> 
     assert "agent" not in {cell.strip() for cell in index.text.get("scores", [])}  # no agent column or row
 
 
-def test_the_committed_viewer_is_a_fresh_build_with_no_agent_run(site: Path) -> None:
+def test_the_committed_viewer_is_a_fresh_build_of_the_agent_s_replayed_runs(agent_site: Path) -> None:
     """Pages publishes viewer/ as it is committed (no build step in the workflow), so it must equal a build."""
-    assert viewer_build.load_agent_runs() == ()  # nothing is recorded yet; the committed pages show no proposal
-    assert generated_files(COMMITTED) == generated_files(site)
+    assert generated_files(COMMITTED) == generated_files(agent_site)
     assert (COMMITTED / "index.html").is_file()  # the path the pages workflow publishes
 
 
@@ -332,7 +373,7 @@ def test_a_rebuild_removes_the_page_of_a_scenario_that_is_gone(tmp_path: Path) -
     assert not stale.exists()
 
 
-@pytest.mark.parametrize("which", ["site", "fixture_site"])
+@pytest.mark.parametrize("which", ["site", "fixture_site", "agent_site"])
 def test_the_pages_are_static_no_script_and_no_network_address(which: str, request: pytest.FixtureRequest) -> None:
     folder: Path = request.getfixturevalue(which)
     for name, text in generated_files(folder).items():
@@ -516,7 +557,7 @@ def test_no_patient_or_provider_name_is_in_the_committed_viewer() -> None:
     assert names_in_folder(COMMITTED) == {}
 
 
-@pytest.mark.parametrize("which", ["site", "fixture_site"])
+@pytest.mark.parametrize("which", ["site", "fixture_site", "agent_site"])
 def test_no_patient_or_provider_name_is_in_a_fresh_build(which: str, request: pytest.FixtureRequest) -> None:
     assert names_in_folder(request.getfixturevalue(which)) == {}
 
@@ -555,3 +596,276 @@ def test_the_build_refuses_a_run_that_carries_a_name_and_writes_nothing(tmp_path
         viewer_build.build(tmp_path, runs=[run], system="fixture")
     assert name not in str(raised.value)  # the error names the page, never the person
     assert site_files(tmp_path) == []
+
+
+# ---------------------------------------------------------------- the agent's replayed runs (what is published)
+
+RULE = re.compile(r"\|(-+\|)+")  # the line under a markdown table's header
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def figures(ratio: Ratio | None) -> str:
+    assert ratio is not None
+    return f"{ratio.numerator}/{ratio.denominator}"
+
+
+def run_for(runs: tuple[AgentRun, ...], scenario_id: str) -> AgentRun:
+    return next(run for run in runs if run.proposal.scenario_id == scenario_id)
+
+
+def test_the_viewer_loads_one_run_per_scenario_for_the_agent_s_default_prompt(agent_runs: tuple[AgentRun, ...]) -> None:
+    assert sorted(run.proposal.scenario_id for run in agent_runs) == sorted(ALL_IDS)
+
+
+def test_each_loaded_run_is_what_the_agent_lane_s_entry_points_replay(agent_runs: tuple[AgentRun, ...]) -> None:
+    """Proposal and verdict from `replay_grounded`, source and call count from `replay_run_facts`."""
+    prompt = scoring_run.agent_prompt_id()
+    for run in agent_runs:
+        sid = run.proposal.scenario_id
+        proposal, grounded = agent_grounding.replay_grounded(sid, prompt)
+        facts = agent_output.replay_run_facts(sid, prompt)
+        assert run.proposal == proposal
+        assert run.grounding_passed is grounded
+        assert run.source == facts["source"]
+        assert len(run.trajectory) == facts["tool_calls"] > 0
+        made = {call.tool_call_id for call in run.trajectory}
+        assert {claim.tool_call_id for claim in proposal.claims} <= made  # the cited evidence is all there to show
+
+
+def test_the_viewer_scores_the_agent_exactly_as_the_scorer_does(agent_runs: tuple[AgentRun, ...]) -> None:
+    mine = {answer.scenario_id: answer for answer in (run.answer() for run in agent_runs)}
+    theirs = [answer for split in corpus.SPLITS for answer in scoring_run.load_agent_answers(split)]
+    assert len(theirs) == len(mine)
+    for answer in theirs:
+        assert mine[answer.scenario_id] == answer
+
+
+@pytest.mark.parametrize("scenario_id", ALL_IDS)
+def test_an_agent_page_shows_the_proposal_and_the_result_of_every_call_of_its_run(
+    agent_site: Path, agent_runs: tuple[AgentRun, ...], scenario_id: str
+) -> None:
+    run = run_for(agent_runs, scenario_id)
+    parsed = scenario_page(agent_site, scenario_id)
+    text = parsed.section("proposal")
+    proposal = run.proposal
+    for value in (proposal.root_cause, proposal.route, proposal.confidence, str(proposal.dollars_at_stake),
+                  " ".join(proposal.rationale.split())):  # fmt: skip
+        assert value in text
+    tools = {call.tool_call_id: call.tool for call in run.trajectory}
+    for claim in proposal.claims:
+        assert " ".join(claim.statement.split()) in text
+        assert f"#{claim.tool_call_id}" in parsed.hrefs  # the statement links to its evidence
+        assert claim.tool_call_id in parsed.ids  # and the evidence is on the page
+        assert tools[claim.tool_call_id] in text
+    for call in run.trajectory:  # cited or not, with its result as the tool gave it
+        assert " ".join(json.dumps(call.output, indent=2, sort_keys=True, ensure_ascii=False).split()) in text
+    assert "No agent run exists yet" not in text and "not agent output" not in text
+
+
+@pytest.mark.parametrize("scenario_id", ALL_IDS)
+def test_an_agent_page_shows_the_grounding_verdict_and_whose_proposal_it_is(
+    agent_site: Path, agent_runs: tuple[AgentRun, ...], scenario_id: str
+) -> None:
+    run = run_for(agent_runs, scenario_id)
+    text = scenario_page(agent_site, scenario_id).section("proposal")
+    assert ("grounding check: passed" in text) == (run.grounding_passed is True)
+    assert ("grounding check: failed" in text) == (run.grounding_passed is False)
+    assert ("NOT A MODEL PROPOSAL" in text) == (run.source == "fallback")
+    assert ("the model's own proposal" in text) == (run.source == "model")
+
+
+@pytest.mark.parametrize("scenario_id", ALL_IDS)
+def test_an_agent_page_still_shows_the_label_and_the_baseline_beside_the_proposal(
+    agent_site: Path, site: Path, scenario_id: str
+) -> None:
+    """The four other panels do not depend on the agent: they read the same with and without its runs."""
+    with_agent, without = scenario_page(agent_site, scenario_id), scenario_page(site, scenario_id)
+    assert [i for i in with_agent.ids if i in SECTIONS] == list(SECTIONS)
+    for panel in ("scenario", "remit", "label", "baseline"):
+        assert with_agent.section(panel) == without.section(panel) != ""
+
+
+def test_a_fallback_is_marked_as_not_a_model_proposal_on_its_page_and_on_the_index(tmp_path: Path) -> None:
+    """No recorded run is a fallback today, so the mark is pinned on fixture runs: one of each source."""
+    fallback, model = DEV_IDS[0], DEV_IDS[1]
+    runs = [fixture_run(fallback, source="fallback"), fixture_run(model, source="model")]
+    viewer_build.build(tmp_path, runs=runs, system="fixture")
+    assert "NOT A MODEL PROPOSAL" in scenario_page(tmp_path, fallback).section("proposal")
+    assert "NOT A MODEL PROPOSAL" not in scenario_page(tmp_path, model).section("proposal")
+    rows = (tmp_path / "index.html").read_text().split("<tr>")
+    assert ["NOT A MODEL PROPOSAL" in row for row in rows if f"scenarios/{fallback}.html" in row] == [True]
+    assert ["NOT A MODEL PROPOSAL" in row for row in rows if f"scenarios/{model}.html" in row] == [False]
+    fallbacks = [row for row in rows if row.startswith("<td>Fallbacks")]
+    assert len(fallbacks) == 1 and f"1 of {len(DEV_IDS)}" in fallbacks[0]
+
+
+def test_a_run_whose_source_is_not_reported_says_so(fixture_site: Path) -> None:
+    text = scenario_page(fixture_site, DEV_IDS[0]).section("proposal")
+    assert "NOT A MODEL PROPOSAL" not in text and "the model's own proposal" not in text
+    assert "source not reported" in text
+
+
+def test_the_index_says_which_prompt_and_model_the_runs_are_and_that_they_are_replayed(agent_site: Path) -> None:
+    status = page(agent_site / "index.html").section("status")
+    assert scoring_run.agent_prompt_id() in status and scoring_run.agent_model() in status
+    assert "replay" in status.lower()
+    assert f"{len(ALL_IDS)} of {len(ALL_IDS)}" in status
+    assert "No agent run exists yet" not in status
+
+
+def test_the_index_score_table_has_the_scorer_s_agent_and_baseline_figures(
+    agent_site: Path, scorer_results: tuple[Scores, ...]
+) -> None:
+    text = page(agent_site / "index.html").section("scores")
+    assert {s.system for s in scorer_results} == {"baseline", "agent"}
+    for scores in scorer_results:
+        for ratio in (scores.root_cause_top1, scores.route_accuracy, scores.dollar_weighted_route_accuracy,
+                      scores.abstention_precision, scores.abstention_recall):  # fmt: skip
+            assert figures(ratio) in text
+        if scores.system == "agent":
+            assert figures(scores.grounding_pass_rate) in text
+            assert figures(scores.tool_calls_per_scenario) in text
+            assert f"{scores.fallbacks} of {scores.scenarios}" in text
+    assert "not a billed amount" in text  # the cost is an estimate and says so
+
+
+@pytest.mark.parametrize("which", ["site", "fixture_site", "agent_site"])
+def test_every_score_column_names_its_system_split_and_size(which: str, request: pytest.FixtureRequest) -> None:
+    """SPEC §12: results are reported with the corpus size and split stated next to them."""
+    index = (request.getfixturevalue(which) / "index.html").read_text()
+    scores = index[index.index('<section id="scores">') :].split("</section>")[0]
+    headers = re.findall(r"<th>(.*?)</th>", scores)
+    sizes = {split: len(corpus.scenario_ids(split)) for split in corpus.SPLITS}
+    assert len(headers) > 1
+    for header in headers[1:]:  # every column but the metric's name
+        assert any(f"{split}, n={size}" in header for split, size in sizes.items()), header
+    for split, size in sizes.items():
+        assert any(f"baseline: {split}, n={size}" in header for header in headers)
+
+
+def margin_ids(results: tuple[Scores, ...]) -> list[str]:
+    """Test scenarios whose route the agent has right and the baseline wrong, from the scorer's own rows."""
+    by = {(s.system, s.split): {r.scenario_id: r for r in s.per_scenario} for s in results}
+    agent, baseline = by["agent", "test"], by["baseline", "test"]
+    return sorted(sid for sid in agent if agent[sid].route_ok and not baseline[sid].route_ok)
+
+
+def test_where_the_agent_is_set_against_the_baseline_the_index_says_why_and_by_how_little(
+    agent_site: Path, scorer_results: tuple[Scores, ...]
+) -> None:
+    """Gate 2b condition: wherever gate 4 or "beats baseline" is shown, say why the baseline is perfect on root
+    cause, and how small the margin is. The wording is the report's; the scenarios are worked out here."""
+    text = page(agent_site / "index.html").prose("gate4")
+    assert "perfect on root cause" in text and "by construction" in text and "mapping.yaml" in text
+    ids = margin_ids(scorer_results)
+    assert ids  # otherwise there is no margin to state
+    assert f"is {len(ids)} route" in text
+    for sid in ids:
+        assert sid in text
+    assert f"test, n={len(corpus.scenario_ids('test'))}" in text
+    by = {(s.system, s.split): s for s in scorer_results}
+    gained = sum((r.dollars_at_stake for r in by["agent", "test"].per_scenario if r.scenario_id in ids), Decimal(0))
+    assert f"{gained}/{by['agent', 'test'].dollar_weighted_route_accuracy.denominator}" in text
+
+
+def test_the_gate_statement_on_the_index_is_the_report_s_own_wording(agent_site: Path) -> None:
+    report = json.loads((ROOT / "results" / "report.json").read_text())
+    statement = plain(scoring_report.gate4_statement(report))
+    assert statement in page(agent_site / "index.html").prose("gate4")
+    assert statement in plain("\n".join(report_lines()))
+
+
+def test_the_index_links_the_results_report_inside_the_published_folder(agent_site: Path) -> None:
+    """pages.yml publishes viewer/ only, so the report has to be a page of the site to be reachable from it."""
+    assert "report.html" in page(agent_site / "index.html").hrefs
+    assert (agent_site / "report.html").is_file()
+    assert "index.html" in page(agent_site / "report.html").hrefs  # and a way back
+
+
+def report_lines() -> list[str]:
+    return [line for line in (ROOT / "results" / "report.md").read_text().splitlines() if line.strip()]
+
+
+def plain(markdown: str) -> str:
+    """Report text as a reader sees it: no backticks, no bold marks, single spaces."""
+    return " ".join(markdown.replace("`", "").replace("**", "").split())
+
+
+def test_the_report_page_is_the_committed_results_report_and_nothing_else(agent_site: Path) -> None:
+    """Every heading, paragraph, list item and table cell of results/report.md, in order, and no figure added."""
+    text = page(agent_site / "report.html").prose("report")
+    at = 0
+    for line in report_lines():
+        if RULE.fullmatch(line):
+            continue
+        pieces = line.strip("|").split("|") if line.startswith("|") else [line.lstrip("#").removeprefix("- ")]
+        for piece in filter(None, map(plain, pieces)):
+            found = text.find(piece, at)
+            assert found >= 0, piece
+            at = found
+    rows = [line for line in report_lines() if line.startswith("|") and not RULE.fullmatch(line)]
+    assert (agent_site / "report.html").read_text().count("<tr>") == len(rows) > 0
+    assert set(NUMBER.findall(text)) <= set(NUMBER.findall(plain("\n".join(report_lines()))))
+
+
+def test_the_report_page_keeps_the_split_and_size_beside_its_figures(agent_site: Path) -> None:
+    """The report is checked line by line by tests/scoring/test_report.py; here: the tags survive the rendering."""
+    text = page(agent_site / "report.html").prose("report")
+    for split in corpus.SPLITS:
+        tag = f"{split}, n={len(corpus.scenario_ids(split))}"
+        assert text.count(tag) == plain("\n".join(report_lines())).count(tag) > 0
+
+
+@pytest.mark.parametrize("which", ["site", "fixture_site"])
+def test_without_the_agent_s_runs_no_page_sets_anything_beside_the_agent_s_report(
+    which: str, request: pytest.FixtureRequest
+) -> None:
+    """Fixture figures, or none, never sit beside the agent's results."""
+    folder: Path = request.getfixturevalue(which)
+    index = page(folder / "index.html")
+    assert "report.html" not in index.hrefs and "gate4" not in index.ids
+    assert not (folder / "report.html").exists()
+
+
+def test_the_build_refuses_a_report_that_is_not_about_the_runs_it_shows(
+    tmp_path: Path, agent_runs: tuple[AgentRun, ...], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A stale report beside fresh scores would be two sets of figures on one site."""
+    stale = json.loads((ROOT / "results" / "report.json").read_text())
+    stale["scores"][0]["scenarios"] += 1
+    other = tmp_path / "report.json"
+    other.write_text(json.dumps(stale))
+    monkeypatch.setattr(viewer_build, "REPORT_JSON", other)
+    with pytest.raises(viewer_build.StaleReport):
+        viewer_build.build(tmp_path / "out", runs=agent_runs)
+    assert site_files(tmp_path / "out") == []
+
+
+def test_the_build_refuses_a_report_that_carries_a_name_and_writes_nothing(
+    tmp_path: Path, agent_runs: tuple[AgentRun, ...], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    name = universe_names()[-1]
+    leaky = tmp_path / "report.md"
+    leaky.write_text((ROOT / "results" / "report.md").read_text() + f"\nThe patient is {name}.\n")
+    monkeypatch.setattr(viewer_build, "REPORT_MD", leaky)
+    with pytest.raises(viewer_build.NameLeak) as raised:
+        viewer_build.build(tmp_path / "out", runs=agent_runs)
+    assert "report.html" in str(raised.value) and name not in str(raised.value)
+    assert site_files(tmp_path / "out") == []
+
+
+def test_the_name_check_reads_what_the_agent_pages_show(agent_site: Path, agent_runs: tuple[AgentRun, ...]) -> None:
+    """The check can fail on the new content: a name in place of one shown statement is found."""
+    run = agent_runs[0]
+    raw = (agent_site / "scenarios" / f"{run.proposal.scenario_id}.html").read_text()
+    leaky = raw.replace(viewer_build.esc(run.proposal.claims[0].statement), universe_names()[-1])
+    assert leaky != raw and names_in(leaky) and not names_in(raw)
+
+
+@pytest.mark.parametrize("which", ["agent_site", "committed"])
+def test_no_key_material_is_in_the_pages(which: str, request: pytest.FixtureRequest) -> None:
+    folder = COMMITTED if which == "committed" else request.getfixturevalue(which)
+    marker = "sk-" + "ant"  # how a key starts; in two parts so that this file never matches a search for it
+    files = generated_files(folder)
+    assert len(files) > len(ALL_IDS)
+    assert not [name for name, text in files.items() if marker in text or "api_key" in text.lower()]

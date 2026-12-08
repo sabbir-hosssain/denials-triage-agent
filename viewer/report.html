@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results report: denials triage replay</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a href="index.html">All scenarios</a></nav>
+<p class="note">This page is results/report.md as committed, shown as a page of the viewer. No figure is worked out here.</p>
+<section id="report">
+<h1>Results: the triage agent against the rule-based baseline</h1>
+<p>Prompt <code>triage_v2</code>, model <code>claude-sonnet-5-5</code>. The corpus is 40 synthetic scenarios with fictional payers: a dev split (dev, n=26), on which the prompt was tuned, and a test split (test, n=14), which was held out and run once for this report. There is one recorded run per scenario; the test split was then run 3 more times live to see how much the answers move between runs. Nothing here is a claim about real-world remittances, payers or savings (see Limits). Every figure is written with its split and size.</p>
+<p><strong>No hard gate evaluated here failed.</strong> The baseline is perfect on root cause on this corpus by construction: the scenarios are generated from payer rules whose codes <code>data/codes/mapping.yaml</code> classifies, and the baseline reads the same mapping, so the root cause is readable from the codes. So gate 4 asks only for a root-cause score at least equal to the baseline&#x27;s, and for a dollar-weighted route accuracy strictly above it. On root cause the agent scores 14/14 and the baseline 14/14 (test, n=14). The agent&#x27;s whole margin over the baseline on the test split is 2 routes: the agent is right and the baseline wrong on S-001, S-022, 220.00/1480.60 of the dollars at stake (test, n=14); the baseline is right and the agent wrong on no scenario, 0/1480.60 of the dollars at stake (test, n=14). On every other test scenario the two give routes that score the same.</p>
+<h2>Hard gates</h2>
+<p>As <code>scoring.gates.evaluate</code> decides them from <code>scoring/gates.yaml</code>, on the recorded run. <code>OTHER CI JOB</code> means the gate is enforced by another required CI job and is not counted as a pass here. <code>inv5</code> is not a key of the gate file: it is the rule that a scenario with no recorded proposal is a failure.</p>
+<table>
+<thead><tr><th>Gate</th> <th>Key</th> <th>Result</th> <th>Measured on</th> <th>Detail</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td> <td><code>grounding_pass_rate_min</code></td> <td>PASS</td> <td>dev, n=26 and test, n=14; one recorded run per scenario</td> <td>40/40 proposals passed the grounding checker; needs at least 1.0 of them</td></tr>
+<tr><td>2</td> <td><code>action_tools_max</code></td> <td>OTHER CI JOB</td> <td>another CI job; not measured here</td> <td>enforced by CI job <code>test</code> (the architecture test under tests/agent/); not checked here</td></tr>
+<tr><td>3</td> <td><code>trap_false_positive_max</code></td> <td>PASS</td> <td>test, n=14</td> <td>0 of 4 test-split trap scenarios called a denial; at most 0 allowed</td></tr>
+<tr><td>4</td> <td><code>beats_baseline.root_cause_top1</code></td> <td>PASS</td> <td>test, n=14</td> <td>test split: agent 14/14, baseline 14/14; the agent must be at least equal to (the baseline is perfect on root cause by construction, so a tie there is the ceiling: see the top of the page)</td></tr>
+<tr><td>4</td> <td><code>beats_baseline.dollar_weighted_route_accuracy</code></td> <td>PASS</td> <td>test, n=14</td> <td>test split: agent 1480.60/1480.60, baseline 1260.60/1480.60; the agent must be strictly above (the baseline is perfect on root cause by construction, so a tie there is the ceiling: see the top of the page)</td></tr>
+<tr><td>5</td> <td><code>replay_deterministic</code></td> <td>PASS</td> <td>dev, n=26 and test, n=14; one recorded run per scenario</td> <td>two scorings of this tree gave identical scores</td></tr>
+<tr><td>6</td> <td><code>oracle_pass_rate_min</code></td> <td>OTHER CI JOB</td> <td>another CI job; not measured here</td> <td>enforced by CI job <code>oracle-conformance</code> (pytest -m oracle); not checked here</td></tr>
+<tr><td>6</td> <td><code>balancing_failures_max</code></td> <td>OTHER CI JOB</td> <td>another CI job; not measured here</td> <td>enforced by CI job <code>invariants</code> (tests/data/test_invariants.py); not checked here</td></tr>
+<tr><td>inv5</td> <td><code>agent_run_complete</code></td> <td>PASS</td> <td>dev, n=26 and test, n=14; one recorded run per scenario</td> <td>a proposal for every scenario of dev, test</td></tr>
+</tbody>
+</table>
+<p>Soft target (reported, never gating): abstention recall on ambiguous scenarios of at least 0.5 of them: met on test (1/1 = 1.0000; test, n=14); met on dev (4/4 = 1.0000; dev, n=26).</p>
+<h2>Agent and baseline, every SPEC §11 metric</h2>
+<h3>Test split (test, n=14; one recorded run per scenario)</h3>
+<table>
+<thead><tr><th>Metric</th> <th>Agent</th> <th>Baseline</th></tr>
+</thead>
+<tbody>
+<tr><td>Root-cause top-1 (test, n=14)</td> <td>14/14 = 1.0000</td> <td>14/14 = 1.0000</td></tr>
+<tr><td>Route accuracy (test, n=14)</td> <td>14/14 = 1.0000</td> <td>12/14 = 0.8571</td></tr>
+<tr><td>Dollar-weighted route accuracy (test, n=14)</td> <td>1480.60/1480.60 = 1.0000</td> <td>1260.60/1480.60 = 0.8514</td></tr>
+<tr><td>Trap scenarios called a denial (test, n=14)</td> <td>0 of 4 trap scenarios</td> <td>0 of 4 trap scenarios</td></tr>
+<tr><td>Abstentions (test, n=14)</td> <td>1</td> <td>1</td></tr>
+<tr><td>Abstention precision on ambiguous scenarios (test, n=14)</td> <td>1/1 = 1.0000</td> <td>1/1 = 1.0000</td></tr>
+<tr><td>Abstention recall on ambiguous scenarios (test, n=14)</td> <td>1/1 = 1.0000</td> <td>1/1 = 1.0000</td></tr>
+<tr><td>Grounding pass rate (test, n=14)</td> <td>14/14 = 1.0000</td> <td>n/a</td></tr>
+<tr><td>Fallbacks (test, n=14)</td> <td>0 of 14 runs</td> <td>n/a</td></tr>
+<tr><td>Tool calls per scenario (test, n=14)</td> <td>93/14 = 6.6429</td> <td>n/a</td></tr>
+<tr><td>Estimated cost per scenario (test, n=14)</td> <td>$0.0403 per scenario, $0.5637 for the split (estimate from list prices, not a billed amount)</td> <td>n/a</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No recorded proposal (test, n=14): none</li>
+<li>Agent wrong on root cause (test, n=14): none</li>
+<li>Agent wrong on route (test, n=14): none</li>
+<li>Agent proposals that failed the grounding checker (test, n=14): none</li>
+<li>Agent fallbacks (test, n=14): none</li>
+<li>Baseline wrong on root cause (test, n=14): none</li>
+<li>Baseline wrong on route (test, n=14): S-001 (said <code>appeal</code>, label <code>write_off</code>); S-022 (said <code>investigate</code>, label <code>bill_other_payer</code>)</li>
+</ul>
+<h3>Dev split (dev, n=26; one recorded run per scenario)</h3>
+<table>
+<thead><tr><th>Metric</th> <th>Agent</th> <th>Baseline</th></tr>
+</thead>
+<tbody>
+<tr><td>Root-cause top-1 (dev, n=26)</td> <td>26/26 = 1.0000</td> <td>26/26 = 1.0000</td></tr>
+<tr><td>Route accuracy (dev, n=26)</td> <td>26/26 = 1.0000</td> <td>24/26 = 0.9231</td></tr>
+<tr><td>Dollar-weighted route accuracy (dev, n=26)</td> <td>2661.80/2661.80 = 1.0000</td> <td>2466.80/2661.80 = 0.9267</td></tr>
+<tr><td>Trap scenarios called a denial (dev, n=26)</td> <td>0 of 4 trap scenarios</td> <td>0 of 4 trap scenarios</td></tr>
+<tr><td>Abstentions (dev, n=26)</td> <td>4</td> <td>4</td></tr>
+<tr><td>Abstention precision on ambiguous scenarios (dev, n=26)</td> <td>4/4 = 1.0000</td> <td>4/4 = 1.0000</td></tr>
+<tr><td>Abstention recall on ambiguous scenarios (dev, n=26)</td> <td>4/4 = 1.0000</td> <td>4/4 = 1.0000</td></tr>
+<tr><td>Grounding pass rate (dev, n=26)</td> <td>26/26 = 1.0000</td> <td>n/a</td></tr>
+<tr><td>Fallbacks (dev, n=26)</td> <td>0 of 26 runs</td> <td>n/a</td></tr>
+<tr><td>Tool calls per scenario (dev, n=26)</td> <td>174/26 = 6.6923</td> <td>n/a</td></tr>
+<tr><td>Estimated cost per scenario (dev, n=26)</td> <td>$0.0412 per scenario, $1.0717 for the split (estimate from list prices, not a billed amount)</td> <td>n/a</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No recorded proposal (dev, n=26): none</li>
+<li>Agent wrong on root cause (dev, n=26): none</li>
+<li>Agent wrong on route (dev, n=26): none</li>
+<li>Agent proposals that failed the grounding checker (dev, n=26): none</li>
+<li>Agent fallbacks (dev, n=26): none</li>
+<li>Baseline wrong on root cause (dev, n=26): none</li>
+<li>Baseline wrong on route (dev, n=26): S-002 (said <code>correct_and_resubmit</code>, label <code>appeal</code>); S-008 (said <code>appeal</code>, label <code>write_off</code>)</li>
+</ul>
+<h2>Per scenario (dev, n=26 and test, n=14)</h2>
+<h3>Every test scenario (test, n=14; the recorded run)</h3>
+<table>
+<thead><tr><th>Scenario</th> <th>Split</th> <th>Label: root cause → route</th> <th>Dollars at stake</th> <th>Agent: root cause → route</th> <th>Denial</th> <th>Abstain</th> <th>Grounded</th> <th>Source</th> <th>Tool calls</th> <th>Estimated cost</th> <th>Root cause right</th> <th>Route right</th> <th>Baseline: root cause → route</th> <th>Baseline root cause right</th> <th>Baseline route right</th></tr>
+</thead>
+<tbody>
+<tr><td>S-001</td> <td>test, n=14</td> <td>timely_filing → write_off</td> <td>110.00</td> <td>timely_filing → write_off</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0393</td> <td>yes</td> <td>yes</td> <td>timely_filing → appeal</td> <td>yes</td> <td>no</td></tr>
+<tr><td>S-003</td> <td>test, n=14</td> <td>non_covered_service → bill_patient</td> <td>60.00</td> <td>non_covered_service → bill_patient</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0404</td> <td>yes</td> <td>yes</td> <td>non_covered_service → bill_patient</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-005</td> <td>test, n=14</td> <td>trap_contractual_adjustment → no_action</td> <td>44.00</td> <td>trap_contractual_adjustment → no_action</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>5</td> <td>$0.0345</td> <td>yes</td> <td>yes</td> <td>trap_contractual_adjustment → no_action</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-007</td> <td>test, n=14</td> <td>duplicate_claim → no_action</td> <td>110.00</td> <td>duplicate_claim → no_action</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0422</td> <td>yes</td> <td>yes</td> <td>duplicate_claim → no_action</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-009</td> <td>test, n=14</td> <td>other_payer_primary → bill_other_payer</td> <td>110.00</td> <td>other_payer_primary → bill_other_payer</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>8</td> <td>$0.0440</td> <td>yes</td> <td>yes</td> <td>other_payer_primary → bill_other_payer</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-010</td> <td>test, n=14</td> <td>frontend_rejection → correct_and_resubmit</td> <td>110.00</td> <td>frontend_rejection → correct_and_resubmit</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0388</td> <td>yes</td> <td>yes</td> <td>frontend_rejection → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-011</td> <td>test, n=14</td> <td>trap_contractual_adjustment → no_action</td> <td>60.00</td> <td>trap_contractual_adjustment → no_action</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>4</td> <td>$0.0327</td> <td>yes</td> <td>yes</td> <td>trap_contractual_adjustment → no_action</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-012</td> <td>test, n=14</td> <td>prior_auth_missing → appeal</td> <td>120.00</td> <td>prior_auth_missing → appeal</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0407</td> <td>yes</td> <td>yes</td> <td>prior_auth_missing → appeal</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-019</td> <td>test, n=14</td> <td>trap_patient_responsibility → bill_patient</td> <td>76.00</td> <td>trap_patient_responsibility → bill_patient</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0368</td> <td>yes</td> <td>yes</td> <td>trap_patient_responsibility → bill_patient</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-022</td> <td>test, n=14</td> <td>coverage_inactive → bill_other_payer</td> <td>110.00</td> <td>coverage_inactive → bill_other_payer</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0427</td> <td>yes</td> <td>yes</td> <td>coverage_inactive → investigate</td> <td>yes</td> <td>no</td></tr>
+<tr><td>S-030</td> <td>test, n=14</td> <td>coding_bundling → correct_and_resubmit</td> <td>110.00</td> <td>coding_bundling → correct_and_resubmit</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>9</td> <td>$0.0498</td> <td>yes</td> <td>yes</td> <td>coding_bundling → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-034</td> <td>test, n=14</td> <td>missing_information → correct_and_resubmit</td> <td>170.00</td> <td>missing_information → correct_and_resubmit</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0423</td> <td>yes</td> <td>yes</td> <td>missing_information → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-037</td> <td>test, n=14</td> <td>trap_patient_responsibility → bill_patient</td> <td>65.60</td> <td>trap_patient_responsibility → bill_patient</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0364</td> <td>yes</td> <td>yes</td> <td>trap_patient_responsibility → bill_patient</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-038</td> <td>test, n=14</td> <td>abstain → escalate (ambiguous)</td> <td>225.00</td> <td>abstain → escalate</td> <td>yes</td> <td>yes</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0431</td> <td>yes</td> <td>yes</td> <td>abstain → escalate</td> <td>yes</td> <td>yes</td></tr>
+</tbody>
+</table>
+<h3>Every dev scenario (dev, n=26; the recorded run)</h3>
+<table>
+<thead><tr><th>Scenario</th> <th>Split</th> <th>Label: root cause → route</th> <th>Dollars at stake</th> <th>Agent: root cause → route</th> <th>Denial</th> <th>Abstain</th> <th>Grounded</th> <th>Source</th> <th>Tool calls</th> <th>Estimated cost</th> <th>Root cause right</th> <th>Route right</th> <th>Baseline: root cause → route</th> <th>Baseline root cause right</th> <th>Baseline route right</th></tr>
+</thead>
+<tbody>
+<tr><td>S-002</td> <td>dev, n=26</td> <td>coding_bundling → appeal</td> <td>85.00</td> <td>coding_bundling → appeal</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0467</td> <td>yes</td> <td>yes</td> <td>coding_bundling → correct_and_resubmit</td> <td>yes</td> <td>no</td></tr>
+<tr><td>S-004</td> <td>dev, n=26</td> <td>non_covered_service → escalate (ambiguous)</td> <td>60.00</td> <td>non_covered_service → escalate</td> <td>yes</td> <td>yes</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0418</td> <td>yes</td> <td>yes</td> <td>non_covered_service → escalate</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-006</td> <td>dev, n=26</td> <td>trap_contractual_adjustment → no_action</td> <td>44.00</td> <td>trap_contractual_adjustment → no_action</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>4</td> <td>$0.0328</td> <td>yes</td> <td>yes</td> <td>trap_contractual_adjustment → no_action</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-008</td> <td>dev, n=26</td> <td>timely_filing → write_off</td> <td>110.00</td> <td>timely_filing → write_off</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0393</td> <td>yes</td> <td>yes</td> <td>timely_filing → appeal</td> <td>yes</td> <td>no</td></tr>
+<tr><td>S-013</td> <td>dev, n=26</td> <td>missing_information → correct_and_resubmit</td> <td>40.00</td> <td>missing_information → correct_and_resubmit</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0418</td> <td>yes</td> <td>yes</td> <td>missing_information → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-014</td> <td>dev, n=26</td> <td>coding_bundling → correct_and_resubmit</td> <td>25.00</td> <td>coding_bundling → correct_and_resubmit</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0433</td> <td>yes</td> <td>yes</td> <td>coding_bundling → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-015</td> <td>dev, n=26</td> <td>coverage_inactive → investigate</td> <td>110.00</td> <td>coverage_inactive → investigate</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0414</td> <td>yes</td> <td>yes</td> <td>coverage_inactive → investigate</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-016</td> <td>dev, n=26</td> <td>abstain → escalate (ambiguous)</td> <td>120.00</td> <td>abstain → escalate</td> <td>yes</td> <td>yes</td> <td>yes</td> <td>model</td> <td>8</td> <td>$0.0452</td> <td>yes</td> <td>yes</td> <td>abstain → escalate</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-017</td> <td>dev, n=26</td> <td>non_covered_service → write_off</td> <td>45.00</td> <td>non_covered_service → write_off</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0419</td> <td>yes</td> <td>yes</td> <td>non_covered_service → write_off</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-018</td> <td>dev, n=26</td> <td>non_covered_service → escalate (ambiguous)</td> <td>60.00</td> <td>non_covered_service → escalate</td> <td>yes</td> <td>yes</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0404</td> <td>yes</td> <td>yes</td> <td>non_covered_service → escalate</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-020</td> <td>dev, n=26</td> <td>frontend_rejection → correct_and_resubmit</td> <td>110.00</td> <td>frontend_rejection → correct_and_resubmit</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0399</td> <td>yes</td> <td>yes</td> <td>frontend_rejection → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-021</td> <td>dev, n=26</td> <td>timely_filing → appeal</td> <td>110.00</td> <td>timely_filing → appeal</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0407</td> <td>yes</td> <td>yes</td> <td>timely_filing → appeal</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-023</td> <td>dev, n=26</td> <td>trap_contractual_adjustment → no_action</td> <td>68.00</td> <td>trap_contractual_adjustment → no_action</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>4</td> <td>$0.0325</td> <td>yes</td> <td>yes</td> <td>trap_contractual_adjustment → no_action</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-024</td> <td>dev, n=26</td> <td>missing_information → correct_and_resubmit</td> <td>220.00</td> <td>missing_information → correct_and_resubmit</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0420</td> <td>yes</td> <td>yes</td> <td>missing_information → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-025</td> <td>dev, n=26</td> <td>coverage_inactive → investigate</td> <td>110.00</td> <td>coverage_inactive → investigate</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0430</td> <td>yes</td> <td>yes</td> <td>coverage_inactive → investigate</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-026</td> <td>dev, n=26</td> <td>trap_patient_responsibility → bill_patient</td> <td>48.80</td> <td>trap_patient_responsibility → bill_patient</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0363</td> <td>yes</td> <td>yes</td> <td>trap_patient_responsibility → bill_patient</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-027</td> <td>dev, n=26</td> <td>trap_patient_responsibility → bill_patient</td> <td>76.00</td> <td>trap_patient_responsibility → bill_patient</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0365</td> <td>yes</td> <td>yes</td> <td>trap_patient_responsibility → bill_patient</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-028</td> <td>dev, n=26</td> <td>abstain → escalate (ambiguous)</td> <td>245.00</td> <td>abstain → escalate</td> <td>yes</td> <td>yes</td> <td>yes</td> <td>model</td> <td>9</td> <td>$0.0513</td> <td>yes</td> <td>yes</td> <td>abstain → escalate</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-029</td> <td>dev, n=26</td> <td>other_payer_primary → bill_other_payer</td> <td>110.00</td> <td>other_payer_primary → bill_other_payer</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0430</td> <td>yes</td> <td>yes</td> <td>other_payer_primary → bill_other_payer</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-031</td> <td>dev, n=26</td> <td>frontend_rejection → correct_and_resubmit</td> <td>110.00</td> <td>frontend_rejection → correct_and_resubmit</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0394</td> <td>yes</td> <td>yes</td> <td>frontend_rejection → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-032</td> <td>dev, n=26</td> <td>frontend_rejection → correct_and_resubmit</td> <td>150.00</td> <td>frontend_rejection → correct_and_resubmit</td> <td>no</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0432</td> <td>yes</td> <td>yes</td> <td>frontend_rejection → correct_and_resubmit</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-033</td> <td>dev, n=26</td> <td>prior_auth_missing → appeal</td> <td>85.00</td> <td>prior_auth_missing → appeal</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0370</td> <td>yes</td> <td>yes</td> <td>prior_auth_missing → appeal</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-035</td> <td>dev, n=26</td> <td>other_payer_primary → bill_other_payer</td> <td>110.00</td> <td>other_payer_primary → bill_other_payer</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0431</td> <td>yes</td> <td>yes</td> <td>other_payer_primary → bill_other_payer</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-036</td> <td>dev, n=26</td> <td>duplicate_claim → no_action</td> <td>110.00</td> <td>duplicate_claim → no_action</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>9</td> <td>$0.0463</td> <td>yes</td> <td>yes</td> <td>duplicate_claim → no_action</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-039</td> <td>dev, n=26</td> <td>prior_auth_missing → appeal</td> <td>190.00</td> <td>prior_auth_missing → appeal</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>6</td> <td>$0.0402</td> <td>yes</td> <td>yes</td> <td>prior_auth_missing → appeal</td> <td>yes</td> <td>yes</td></tr>
+<tr><td>S-040</td> <td>dev, n=26</td> <td>duplicate_claim → no_action</td> <td>110.00</td> <td>duplicate_claim → no_action</td> <td>yes</td> <td>no</td> <td>yes</td> <td>model</td> <td>7</td> <td>$0.0429</td> <td>yes</td> <td>yes</td> <td>duplicate_claim → no_action</td> <td>yes</td> <td>yes</td></tr>
+</tbody>
+</table>
+<h2>Variance: the test split run 4 times</h2>
+<p>The model is not deterministic, and a recording is one sample. Each test scenario (test, n=14) was run 4 times with the same prompt: the recorded reference run, which the scores and gates above use, and 3 further live runs kept under <code>results/variance/</code> (never used for replay scoring). Runs that gave a proposal: 56/56 (test, n=14; 4 runs per scenario); a run with no proposal counts as a value of its own (<code>None</code>). The gates are decided on the reference run only; the other run sets are shown so that a reader can see whether that one sample was typical.</p>
+<ul>
+<li>Root cause: the same in all 4 runs for 14/14 scenarios (test, n=14; 4 runs per scenario); 0/42 further runs differ from the reference run (test, n=14; 3 runs per scenario).</li>
+<li>Route: the same in all 4 runs for 14/14 scenarios (test, n=14; 4 runs per scenario); 0/42 further runs differ from the reference run (test, n=14; 3 runs per scenario).</li>
+<li>Denial flag: the same in all 4 runs for 14/14 scenarios (test, n=14; 4 runs per scenario); 0/42 further runs differ from the reference run (test, n=14; 3 runs per scenario).</li>
+<li>Grounding verdict: the same in all 4 runs for 14/14 scenarios (test, n=14; 4 runs per scenario); 0/42 further runs differ from the reference run (test, n=14; 3 runs per scenario).</li>
+<li>All four together: 14/14 scenarios gave the same root cause, route, denial flag and grounding verdict in all 4 runs (test, n=14; 4 runs per scenario).</li>
+</ul>
+<p>Each run set scored on its own (test, n=14; 1 run per scenario in each set). The last column lists the hard gates that would fail if that set stood in for the reference run on the test split, as <code>scoring.gates.evaluate</code> decides them with the dev recordings unchanged (gate 5 is not meaningful there and is left out of the reading). The baseline is perfect on root cause on this corpus by construction: the scenarios are generated from payer rules whose codes <code>data/codes/mapping.yaml</code> classifies, and the baseline reads the same mapping, so the root cause is readable from the codes. That is why gate 4 can only be lost on root cause, never won there.</p>
+<table>
+<thead><tr><th>Run set</th> <th>Root cause</th> <th>Route</th> <th>Dollar-weighted route</th> <th>Grounded</th> <th>Traps called a denial</th> <th>Fallbacks</th> <th>Hard gates that would fail</th></tr>
+</thead>
+<tbody>
+<tr><td>reference (test, n=14; 1 run per scenario)</td> <td>14/14</td> <td>14/14</td> <td>1480.60/1480.60</td> <td>14/14</td> <td>0 of 4 trap scenarios</td> <td>0</td> <td>none</td></tr>
+<tr><td>variance-1 (test, n=14; 1 run per scenario)</td> <td>14/14</td> <td>14/14</td> <td>1480.60/1480.60</td> <td>14/14</td> <td>0 of 4 trap scenarios</td> <td>0</td> <td>none</td></tr>
+<tr><td>variance-2 (test, n=14; 1 run per scenario)</td> <td>14/14</td> <td>14/14</td> <td>1480.60/1480.60</td> <td>14/14</td> <td>0 of 4 trap scenarios</td> <td>0</td> <td>none</td></tr>
+<tr><td>variance-3 (test, n=14; 1 run per scenario)</td> <td>14/14</td> <td>14/14</td> <td>1480.60/1480.60</td> <td>14/14</td> <td>0 of 4 trap scenarios</td> <td>0</td> <td>none</td></tr>
+</tbody>
+</table>
+<p>Per scenario (test, n=14; 4 runs per scenario):</p>
+<table>
+<thead><tr><th>Scenario</th> <th>Split and runs</th> <th>Root cause: distinct values (further runs that differ)</th> <th>Route: distinct values (further runs that differ)</th> <th>Denial flag: distinct values (further runs that differ)</th> <th>Grounding verdict: distinct values (further runs that differ)</th> <th>Stable</th> <th>Source per run</th> <th>Values where the runs differ (reference first)</th></tr>
+</thead>
+<tbody>
+<tr><td>S-001</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-003</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-005</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-007</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-009</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-010</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-011</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-012</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-019</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-022</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-030</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-034</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-037</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+<tr><td>S-038</td> <td>test, n=14; 4 runs</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>1 (0 differ)</td> <td>yes</td> <td>model, model, model, model</td> <td>-</td></tr>
+</tbody>
+</table>
+<h2>Token usage and estimated cost of this story&#x27;s live runs</h2>
+<p>Token counts are the API&#x27;s own, as each recording stores them. Every dollar figure in this report is an estimate from list prices, not a billed amount: tokens times the list price of <code>claude-sonnet-5-5</code> in USD per million tokens (input 2.00, output 10.00, 5-minute cache write 2.50, cache read 0.10). The four prices were supplied by the orchestrator of story #38, who had https://platform.claude.com/docs/en/about-claude/pricing fetched on 2026-12-08; that page carries no last-updated date and itself points to claude.com/pricing as the most current source. The builder of this report did not open the page, so the prices are not verified here against it. The estimate is computed by <code>scoring/cost.py</code>, never by the agent.</p>
+<table>
+<thead><tr><th>Pass</th> <th>Recordings kept</th> <th>API turns</th> <th>Input</th> <th>Output</th> <th>Cache read</th> <th>Cache write</th> <th>Estimated cost</th></tr>
+</thead>
+<tbody>
+<tr><td>reference (test, n=14; 14 runs)</td> <td>14</td> <td>44</td> <td>116</td> <td>14549</td> <td>273454</td> <td>156237</td> <td>$0.5637</td></tr>
+<tr><td>variance (test, n=14; 42 runs)</td> <td>42</td> <td>133</td> <td>350</td> <td>43259</td> <td>1274773</td> <td>25230</td> <td>$0.6238</td></tr>
+<tr><td>total (test, n=14; 56 runs)</td> <td>56</td> <td>177</td> <td>466</td> <td>57808</td> <td>1548227</td> <td>181467</td> <td>$1.1875</td></tr>
+</tbody>
+</table>
+<p>Scenario runs used: 56 of a cap of 56 (test, n=14). Tripwires (test, n=14): output tokens 57808 of 300000; input plus cache-write tokens 181933 of 2500000. One row per run: <code>results/test-usage.md</code>.</p>
+<h2>Limits</h2>
+<ul>
+<li><strong>Small and synthetic.</strong> 40 synthetic scenarios with fictional payers (SH Plan A, B and C). The corpus&#x27;s own card, data/labels_card.md, calls it &quot;small and hand-built&quot; and says its providers, patients, payers and payer rules are invented. On the test split (test, n=14) one scenario moves an accuracy by about seven points. This is no claim about real-world remittances, about TR3 conformance, or about operational savings (SPEC §12).</li>
+<li><strong>The test split is spent.</strong> It was held out until this report and has now been run and read. Any later change to the prompt, the tools, the checker or the scorer that is scored on these 14 scenarios (test, n=14) is no longer a held-out result, and must be reported as such.</li>
+<li><strong>Why the baseline&#x27;s root cause is perfect.</strong> The baseline is perfect on root cause on this corpus by construction: the scenarios are generated from payer rules whose codes <code>data/codes/mapping.yaml</code> classifies, and the baseline reads the same mapping, so the root cause is readable from the codes. A baseline tie on root cause is therefore the ceiling, and the comparison that carries information is the route: choosing it can need evidence beyond the codes (prior claims, coverage dates, the payer&#x27;s rule), which the baseline does not read.</li>
+<li><strong>One sample.</strong> There is one recorded run per scenario, and the scores and gates are that one run. The variance section shows 3 more runs of the test split; that is still few. All of those runs were made on one day against one model version, so they say nothing about how the answers hold up when the model changes; and they compare four fields of the proposal, not its wording.</li>
+<li><strong>Few ambiguous scenarios.</strong> Abstention precision and recall rest on the scenarios labelled ambiguous: 1 on the test split (test, n=14) and 4 on dev (dev, n=26). One answer decides the test figure.</li>
+<li><strong>Tuned on dev.</strong> The prompt was tuned on the dev split, where the agent scores 26/26 = 1.0000 on root cause and 26/26 = 1.0000 on route (dev, n=26): dev is saturated, so the dev figures are not held-out figures and say little about new scenarios. Only the test split was held out.</li>
+<li><strong>The abstain example in the prompt.</strong> The prompt&#x27;s generic abstain example (a missing authorization together with a non-covered service on one claim) has the same structure as one dev scenario and one test scenario (noted by the reviewer of story #34). The prompt names no scenario, code or payer, but that test scenario is not a clean test of abstention.</li>
+<li><strong>What the grounding checker does and does not show</strong> (decisions/32.md). It checks that every cited call exists, that every number in a statement is in the result that statement cites, and that the amount is the tool&#x27;s. Known false passes: numbers written as words; a number found without regard to what it measures; the sign of an amount; a statement with no number passes whatever it says. Known false failures: dates written in words, two codes joined by a comma, ordinals and glued units, a number the model sent as tool input, any number in a statement that cites a failed call. A grounded proposal is one whose citations and numbers check out, not one that is true.</li>
+<li><strong>Fallbacks.</strong> A run whose final answer is unusable becomes an abstaining escalation built by code. It counts as the agent&#x27;s answer and as an abstention, and it passes the grounding checker by construction (fixed words, the tool&#x27;s amount). So the grounding pass rate is read beside the fallback count: only with no fallback is every grounded proposal the model&#x27;s own.</li>
+<li><strong>The baseline.</strong> SPEC §10 says the baseline is &quot;strengthened before the test run&quot; (traps by group code; multi-class claims and unmapped codes escalate). STATE.md records it as frozen after its own test run and gives its figures from the reviewer&#x27;s verdict on PR #82; decisions/36.md lists the same figures, and decisions/37.md, written after them, records that no agent existed on main yet. This report did not re-derive that history; it ran the frozen baseline again, and its figures are the same.</li>
+<li><strong>Cost.</strong> Every dollar figure is an estimate from list prices, not a billed amount.</li>
+<li><strong>Evidence labels.</strong> <code>expected_evidence</code> in the labels is not scored here; only root cause, route, the denial flag on trap scenarios, abstention and grounding are.</li>
+</ul>
+<h2>How this page is made</h2>
+<p><code>uv run python -m scoring.report</code> replays the recordings (no model call) and writes <code>results/report.json</code>, this page and <code>results/test-usage.md</code>. <code>tests/scoring/test_report.py</code> works every figure of the JSON out again from replay and checks this page against the JSON. The hard gates are enforced in CI by <code>uv run python -m scoring.run --mode replay --enforce-gates</code>.</p>
+</section>
+<footer>Synthetic data only: invented payers, patients and claims. Not for production or real claims. The agent proposes; a billing specialist decides.</footer>
+</body>
+</html>

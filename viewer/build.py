@@ -11,20 +11,30 @@ Where each thing comes from (the viewer computes no amount and decides nothing):
                                       claim parsed by `parse_835`, which drops every party and patient name
   baseline answer                     `triage.baseline.corpus.run_split`
   right or wrong, and the scores      `scoring.metrics.score`
-  proposal and evidence               an `AgentRun`: a `TriageProposal` and its `ToolCallRecord` trajectory
+  proposal and grounding verdict      `triage.agent.grounding.replay_grounded` (replay of the recording; no model)
+  whose proposal, token counts        `triage.agent.output.replay_run_facts`; the cost estimate is `scoring.cost`'s
+  the run's tool calls                the JSON that `triage trace` prints (`make traces`), read as `ToolCallRecord`s
+  the results report, gate 4 wording  results/report.md and results/report.json, as `scoring.report` wrote them
 
-No agent exists yet, so `load_agent_runs` returns nothing and every proposal panel says that no agent run exists.
+`load_agent_runs` replays the recordings of the agent lane's default prompt for every scenario of the corpus. It
+never calls a model and needs no key; a scenario that cannot be replayed stops the build (invariant 5).
 `--runs FILE` builds fixture runs (a JSON list of `AgentRun`) for looking at the proposal panel; it labels them as
 fixtures and refuses to write them into the published folder.
 
+The pages workflow publishes viewer/ only, so the results report is rendered into it as report.html. It is shown
+only beside the agent's own runs, and only when its scores are the ones this build shows.
+
 No names (invariant 4): nothing here reads a name to show it. As a second check the build reads the patient and
-provider names of data/universe only to refuse to write any page that would contain one.
+provider names of data/universe only to refuse to write any page that would contain one: tool inputs and results,
+rationale, statements and the report included.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import html
+import io
 import json
 import re
 import sys
@@ -36,25 +46,30 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 
+from scoring import cost
+from scoring import report as scoring_report
 from scoring import run as scoring_run
-from scoring.metrics import Answer, Ratio, ScenarioScore, Scores, score
+from scoring.metrics import FALLBACK, Answer, Ratio, ScenarioScore, Scores, Source, score
 from triage import codes
 from triage.baseline import BaselineResult, corpus
 from triage.schema import Acknowledgment, Adjustment, ClaimAdjudication, ToolCallRecord, TriageProposal
 
 VIEWER_DIR = Path(__file__).resolve().parent
+REPORT_MD = scoring_report.REPORT_MD
+REPORT_JSON = scoring_report.REPORT_JSON
 STYLE = "style.css"
+REPORT_PAGE = "report.html"
 AGENT = "agent"
 FIXTURE = "fixture"
 NO_AGENT_RUN = "No agent run exists yet"
+NOT_THE_MODEL = "NOT A MODEL PROPOSAL"
 TITLES = frozenset({"dr", "dr."})
 
 
 class AgentRun(BaseModel):
-    """One scenario's run as the viewer reads it: the proposal, the tool calls it may cite, and two run facts.
+    """One scenario's run as the viewer reads it: the proposal, the tool calls it may cite, and three run facts.
 
-    The agent's own run record has no shape yet (issues #30 to #32). Whatever it becomes, it holds a
-    `TriageProposal` and `ToolCallRecord`s (src/triage/schema.py), so `load_agent_runs` is the one adapter."""
+    Schema types and builtins only (src/triage/schema.py): `load_agent_runs` is the one adapter to the agent."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -62,21 +77,64 @@ class AgentRun(BaseModel):
     trajectory: tuple[ToolCallRecord, ...] = ()
     grounding_passed: bool | None = None
     cost_usd: Decimal | None = None
+    source: Source | None = None  # the model's own proposal, or the escalation code built from an unusable answer
 
     def answer(self) -> Answer:
         return Answer.from_proposal(self.proposal, grounding_passed=self.grounding_passed,
-                                    tool_calls=len(self.trajectory), cost_usd=self.cost_usd)  # fmt: skip
+                                    tool_calls=len(self.trajectory), cost_usd=self.cost_usd, source=self.source)  # fmt: skip
 
 
 class NameLeak(ValueError):
     """A page would contain a patient or provider name. The message names the page, never the person."""
 
 
-def load_agent_runs() -> tuple[AgentRun, ...]:
-    """The agent's replayed runs. Nothing to read yet, so: none (as `scoring.run.load_agent_answers`).
+class StaleReport(ValueError):
+    """results/report.json is not about the runs this build shows. Run `python -m scoring.report` first."""
 
-    When recordings exist, this replays them without a model call and returns one `AgentRun` per scenario."""
-    return ()
+
+class ReplayDisagrees(ValueError):
+    """The trace of a run and the agent lane's entry points do not describe the same run."""
+
+
+def _traced(scenario_id: str, prompt_id: str) -> Mapping[str, Any]:
+    """One recorded run as `triage trace` prints it: one JSON object, builtins only. Replay; no model call.
+
+    This is the one place the viewer gets a run's tool calls. The agent lane's two entry points give the proposal,
+    the verdict and the counts, but not the calls; its run object is lane-local. The command line is the shared
+    surface (src/triage/cli.py), so its printed JSON is read here and no lane-local object is touched."""
+    from triage import cli
+
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        code = cli.main(["trace", "--prompt", prompt_id, scenario_id])
+    if code != 0:
+        raise ReplayDisagrees(f"{scenario_id}: `triage trace` exited {code} for prompt {prompt_id}")
+    (line,) = printed.getvalue().splitlines()
+    return json.loads(line)
+
+
+def _load_run(scenario_id: str, prompt_id: str, model: str) -> AgentRun:
+    from triage.agent import grounding, output
+
+    proposal, grounded = grounding.replay_grounded(scenario_id, prompt_id)
+    facts = output.replay_run_facts(scenario_id, prompt_id)
+    traced = _traced(scenario_id, prompt_id)
+    calls = TypeAdapter(tuple[ToolCallRecord, ...]).validate_python(traced["tool_calls"])
+    same = (traced["proposal"] == proposal.model_dump(mode="json") and traced["origin"] == facts["source"]
+            and len(calls) == facts["tool_calls"] and traced["model"] == model)  # fmt: skip
+    if not same:
+        raise ReplayDisagrees(f"{scenario_id}: the trace and the replay entry points differ for prompt {prompt_id}")
+    return AgentRun(proposal=proposal, trajectory=calls, grounding_passed=grounded, source=facts["source"],
+                    cost_usd=cost.estimate_usd(facts, model))  # fmt: skip
+
+
+def load_agent_runs() -> tuple[AgentRun, ...]:
+    """The agent's recorded run for every scenario of the corpus, for the agent lane's default prompt.
+
+    Replay only: no model call, no key, no network. Anything that stops one replay stops the build: a published
+    page never stands in for a run that could not be read."""
+    prompt_id, model = scoring_run.agent_prompt_id(), scoring_run.agent_model()
+    return tuple(_load_run(sid, prompt_id, model) for split in corpus.SPLITS for sid in corpus.scenario_ids(split))
 
 
 # ---------------------------------------------------------------- HTML pieces
@@ -244,11 +302,22 @@ def _grounding(verdict: bool | None) -> str:
     return f'<span class="{"right" if verdict else "wrong"}">grounding check: {"passed" if verdict else "failed"}</span>'
 
 
+def _source(source: Source | None) -> str:
+    """Whose proposal it is. A fallback is the code's escalation of an unusable answer, never the model's view."""
+    if source is None:
+        return '<span class="gist">source not reported</span>'
+    if source == FALLBACK:
+        return (f'<span class="wrong">{NOT_THE_MODEL}</span>. The model gave no usable answer; code escalated the run '
+                "for a billing specialist. It passes the grounding check by construction.")  # fmt: skip
+    return "the model's own proposal"
+
+
 def _run_block(run: AgentRun, row: ScenarioScore | None) -> str:
     p = run.proposal
     made = frozenset(c.tool_call_id for c in run.trajectory)
     cited = frozenset(c.tool_call_id for c in p.claims)
     facts = _facts([
+        ("Proposal by", _source(run.source)),
         ("Is a denial", _yes_no(p.is_denial)),
         ("Root cause", _code(p.root_cause)),
         ("Route", _code(p.route)),
@@ -348,6 +417,15 @@ def _show(ratio: Ratio | None) -> str:
     return f"{ratio.numerator}/{ratio.denominator} = {rate}"
 
 
+def _fallbacks(s: Scores) -> str:
+    return "n/a" if s.fallbacks is None else f"{s.fallbacks} of {s.scenarios} scenarios"
+
+
+def _tag(s: Scores) -> str:
+    """The split and its size, as the results report writes them beside every figure (SPEC §12)."""
+    return f"{s.split}, n={s.scenarios}"
+
+
 def _scores_panel(results: Sequence[Scores]) -> str:
     metrics = [
         ("Root cause, top 1", lambda s: _show(s.root_cause_top1)),
@@ -357,38 +435,72 @@ def _scores_panel(results: Sequence[Scores]) -> str:
         ("Abstention precision", lambda s: _show(s.abstention_precision)),
         ("Abstention recall", lambda s: _show(s.abstention_recall)),
         ("Grounding pass rate", lambda s: _show(s.grounding_pass_rate)),
+        ("Fallbacks: unusable answers that code escalated", _fallbacks),
         ("Tool calls per scenario", lambda s: _show(s.tool_calls_per_scenario)),
-        ("Cost per scenario, USD", lambda s: _show(s.cost_per_scenario_usd)),
+        (f"Cost per scenario, USD ({cost.LABEL})", lambda s: _show(s.cost_per_scenario_usd)),
         ("Scenarios with no answer", lambda s: str(len(s.missing))),
     ]
-    headers = ["Metric"] + [f"{s.system}, {s.split} ({s.scenarios})" for s in results]
+    headers = ["Metric"] + [f"{s.system}: {_tag(s)}" for s in results]
     rows = [[esc(name)] + [esc(show(s)) for s in results] for name, show in metrics]
-    note = ('<p class="note">Figures are the scorer\'s (numerator/denominator, then the rate to four places). '
-            "A scenario with no answer counts as wrong.</p>\n")  # fmt: skip
+    note = ('<p class="note">Figures are the scorer\'s (numerator/denominator, then the rate to four places), one '
+            "column per system and split, with the number of scenarios in that split. A scenario with no answer "
+            "counts as wrong. The grounding pass rate is read beside the fallbacks: a fallback passes the check by "
+            "construction.</p>\n")  # fmt: skip
     return f'<section id="scores">\n<h2>Scores</h2>\n{note}{_table(headers, rows)}</section>\n'
 
 
-def _status_panel(system: str, runs: int, scenarios: int) -> str:
-    if not runs:
+class _Shown(BaseModel):
+    """What the index says about the runs it shows, beyond the runs themselves."""
+
+    model_config = ConfigDict(frozen=True)
+
+    system: str
+    runs: int
+    prompt_id: str | None = None  # for the agent's own runs: the prompt and the model of the recordings
+    model: str | None = None
+    gate4: str | None = None  # the results report's gate 4 statement, when the report is about these runs
+
+
+def _status_panel(shown: _Shown, results: Sequence[Scores]) -> str:
+    sizes = "; ".join(dict.fromkeys(_tag(s) for s in results))
+    scenarios = sum({s.split: s.scenarios for s in results}.values())
+    if not shown.runs:
         text = (f"{NO_AGENT_RUN}. The triage agent has not been run on this corpus, so no page shows a proposal and "
                 "no score below is the agent's. Each scenario page shows the scenario, the payer's answer (277CA and "
                 "835), the label and the rule-based baseline.")  # fmt: skip
-    elif system == AGENT:
-        text = f"Agent runs replayed from recordings: {runs} of {scenarios} scenarios."
+    elif shown.system == AGENT:
+        text = (f"Agent runs replayed from recordings, with no model call: {shown.runs} of {scenarios} scenarios "
+                f"({sizes}), one recorded run per scenario. Prompt {shown.prompt_id}, model {shown.model}. Each "
+                "scenario page shows the proposal with the tool calls it cites, the grounding checker's verdict, "
+                "the label and the rule-based baseline.")  # fmt: skip
     else:
-        text = (f"This build shows {runs} {system} runs made for testing the viewer. They are not agent output and "
-                "say nothing about the agent.")  # fmt: skip
+        text = (f"This build shows {shown.runs} {shown.system} runs made for testing the viewer. They are not agent "
+                "output and say nothing about the agent.")  # fmt: skip
     return f'<section id="status">\n<p class="notice">{esc(text)}</p>\n</section>\n'
 
 
-def _index_page(scenarios: Sequence[_Scenario], results: Sequence[Scores], system: str, runs: int) -> str:
+def _gate4_panel(statement: str | None) -> str:
+    """Beside any agent-against-baseline figure: why the baseline's root cause is perfect, and the whole margin."""
+    if statement is None:
+        return ""
+    link = (f'<p>Every metric, the hard gates, the variance runs and the limits of this result are in the '
+            f'<a href="{REPORT_PAGE}">results report</a>.</p>\n')  # fmt: skip
+    return (f'<section id="gate4">\n<h2>Agent against baseline: how to read the scores</h2>\n'
+            f"<p>{_inline(statement)}</p>\n{link}</section>\n")  # fmt: skip
+
+
+def _proposal_cell(s: _Scenario) -> str:
+    if s.run is None or s.run_row is None:
+        return "no run"
+    fallback = f' <span class="wrong">{NOT_THE_MODEL}</span>' if s.run.source == FALLBACK else ""
+    return f"{_code(s.run.proposal.root_cause)} {_code(s.run.proposal.route)} {_marks(s.run_row)}{fallback}"
+
+
+def _index_page(scenarios: Sequence[_Scenario], results: Sequence[Scores], shown: _Shown) -> str:
     rows = []
     for s in scenarios:
         sid, label = s.meta["scenario_id"], s.meta["label"]
-        if s.run is not None and s.run_row is not None:
-            proposal = f"{_code(s.run.proposal.root_cause)} {_code(s.run.proposal.route)} {_marks(s.run_row)}"
-        else:
-            proposal = "no run"
+        proposal = _proposal_cell(s)
         rows.append([
             f'<a href="scenarios/{esc(sid)}.html">{esc(sid)}</a>', esc(s.meta["split"]), _code(s.meta["payer_id"]),
             _code(label["root_cause"]), _code(label["route"]),
@@ -401,11 +513,82 @@ def _index_page(scenarios: Sequence[_Scenario], results: Sequence[Scores], syste
         "<h1>Denials triage replay</h1>\n"
         '<p class="note">A synthetic claims sandbox: each scenario is a claim, the payer\'s answer and a label that '
         "says why it was rejected, denied or adjusted. Open a scenario to read it top to bottom.</p>\n"
-        + _status_panel(system, runs, len(scenarios))
+        + _status_panel(shown, results)
         + _scores_panel(results)
+        + _gate4_panel(shown.gate4)
         + f'<section id="scenarios">\n<h2>Scenarios</h2>\n{table}</section>\n'
     )
     return _document("Denials triage replay", body, depth=0)
+
+
+# ---------------------------------------------------------------- the results report, as a page of the site
+
+_HEADING = re.compile(r"(#{1,3}) (.+)")
+_RULE = re.compile(r"\|(-+\|)+")
+_MARKS = ((re.compile(r"`([^`]+)`"), r"<code>\1</code>"), (re.compile(r"\*\*(.+?)\*\*"), r"<strong>\1</strong>"))
+
+
+def _inline(text: str) -> str:
+    """Escaped text with the report's two inline marks: `code` and **bold**. Nothing becomes a link."""
+    shown = esc(text)
+    for pattern, tag in _MARKS:
+        shown = pattern.sub(tag, shown)
+    return shown
+
+
+def _row(line: str, cell: str) -> str:
+    cells = " ".join(f"<{cell}>{_inline(c.strip())}</{cell}>" for c in line.strip().strip("|").split("|"))
+    return f"<tr>{cells}</tr>\n"
+
+
+def _block(lines: Sequence[str]) -> str:
+    """One block of the report: a heading, a table, a list or a paragraph."""
+    first = lines[0]
+    heading = _HEADING.fullmatch(first)
+    if heading:
+        level = len(heading.group(1))
+        return f"<h{level}>{_inline(heading.group(2))}</h{level}>\n"
+    if first.startswith("|"):
+        body = "".join(_row(line, "td") for line in lines[1:] if not _RULE.fullmatch(line))
+        return f"<table>\n<thead>{_row(first, 'th')}</thead>\n<tbody>\n{body}</tbody>\n</table>\n"
+    if first.startswith("- "):
+        return "<ul>\n" + "".join(f"<li>{_inline(line.removeprefix('- '))}</li>\n" for line in lines) + "</ul>\n"
+    return "".join(f"<p>{_inline(line)}</p>\n" for line in lines)
+
+
+def _kind(line: str) -> str:
+    return "table" if line.startswith("|") else "list" if line.startswith("- ") else "text"
+
+
+def _markdown(text: str) -> str:
+    """The subset of markdown that `scoring.report` writes, as HTML. Unknown markup stays as the text it is."""
+    blocks: list[list[str]] = []
+    for line in text.splitlines():
+        if not line.strip():
+            blocks.append([])
+        elif blocks and blocks[-1] and _kind(blocks[-1][0]) == _kind(line) != "text":
+            blocks[-1].append(line)
+        else:
+            blocks.append([line])
+    return "".join(_block(block) for block in blocks if block)
+
+
+def _report(results: Sequence[Scores], prompt_id: str, model: str) -> dict[str, Any]:
+    """results/report.json, refused unless it is about the prompt, the model and the scores this build shows."""
+    report = json.loads(REPORT_JSON.read_text())
+    mine = json.loads(scoring_run.to_json(results))["scores"]
+    if (report["prompt_id"], report["model"]) != (prompt_id, model) or report["scores"] != mine:
+        raise StaleReport(f"{REPORT_JSON.name} does not hold the scores of this build ({prompt_id}, {model}); run "
+                          "`python -m scoring.report`, then build the viewer again. Nothing was written.")  # fmt: skip
+    return report
+
+
+def _report_page() -> str:
+    note = ('<p class="note">This page is results/report.md as committed, shown as a page of the viewer. '
+            "No figure is worked out here.</p>\n")  # fmt: skip
+    body = (f'<nav><a href="index.html">All scenarios</a></nav>\n{note}'
+            f'<section id="report">\n{_markdown(REPORT_MD.read_text())}</section>\n')  # fmt: skip
+    return _document("Results report: denials triage replay", body, depth=0)
 
 
 # ---------------------------------------------------------------- no names
@@ -476,7 +659,14 @@ def render(
     """Every page of the site, by its path under the output folder. Nothing is written."""
     scenarios, results = _collect(runs, system, x12_dir, universe_dir)
     ids = [s.meta["scenario_id"] for s in scenarios]
-    pages = {"index.html": _index_page(scenarios, results, system, len(runs))}
+    shown = _Shown(system=system, runs=len(runs))
+    pages: dict[str, str] = {}
+    if runs and system == AGENT:
+        prompt_id, model = scoring_run.agent_prompt_id(), scoring_run.agent_model()
+        statement = scoring_report.gate4_statement(_report(results, prompt_id, model))
+        shown = _Shown(system=system, runs=len(runs), prompt_id=prompt_id, model=model, gate4=statement)
+        pages[REPORT_PAGE] = _report_page()
+    pages["index.html"] = _index_page(scenarios, results, shown)
     for at, s in enumerate(scenarios):
         before = ids[at - 1] if at else None
         after = ids[at + 1] if at + 1 < len(ids) else None
@@ -497,8 +687,8 @@ def build(
     pages = render(runs, system=system, x12_dir=x12_dir, universe_dir=universe_dir)
     pages[STYLE] = (VIEWER_DIR / STYLE).read_text()
     (out_dir / "scenarios").mkdir(parents=True, exist_ok=True)
-    for stale in (out_dir / "scenarios").glob("*.html"):
-        if f"scenarios/{stale.name}" not in pages:
+    for stale in (*(out_dir / "scenarios").glob("*.html"), out_dir / REPORT_PAGE):
+        if stale.relative_to(out_dir).as_posix() not in pages and stale.exists():
             stale.unlink()
     written = []
     for name, text in sorted(pages.items()):
