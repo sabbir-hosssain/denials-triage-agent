@@ -255,7 +255,10 @@ def test_frontend_rejections_cite_only_the_acknowledgment_and_others_cite_the_re
         assert "get_acknowledgment" in tools and "get_remit_claim" not in tools
     else:
         assert "get_remit_claim" in tools and "get_acknowledgment" not in tools
-    assert ("find_prior_claims" in tools) == (lab["root_cause"] == "duplicate_claim")
+    # a duplicate cites its earlier claim; so does the one timely-filing appeal (S-021, Gate 2: its evidence is an
+    # earlier timely submission). Nothing else needs find_prior_claims.
+    cites_prior = lab["root_cause"] == "duplicate_claim" or (lab["root_cause"] == "timely_filing" and lab["route"] == "appeal")
+    assert ("find_prior_claims" in tools) == cites_prior
 
 
 @pytest.mark.parametrize("sid", ALL)

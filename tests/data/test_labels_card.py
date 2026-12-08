@@ -115,6 +115,33 @@ def test_card_candidate_claim_matches_mapping() -> None:
     assert "only row marked `ambiguity: candidate`" in CARD
 
 
+def _limits() -> str:
+    return CARD[CARD.index("## Known limits"):]
+
+
+def test_card_states_the_gate_2_limits() -> None:
+    """Pre-lock additions (Gate 2, #76): each limit is named, in words a reader can find."""
+    limits = _limits()
+    assert "deductible applies per claim" in limits and "no yearly accumulator" in limits
+    assert "appeal only with evidence of an earlier timely submission" in limits
+    assert "30 days" not in limits  # the old cut-off is gone
+    assert "Prior authorization always routes to `appeal`" in limits
+    assert "#71" in limits and "pay 0.00" in limits and "raises an error" in limits and "No scenario hits it" in limits
+    assert "counts only denial adjustments" in limits and "NON_DENIAL_ADJUSTMENTS" in limits
+    assert "277CA rejection" in limits and "`total_charge`" in limits
+
+
+def test_card_timely_filing_rule_matches_the_corpus_routes() -> None:
+    routes = {s["scenario_id"]: s["label"]["route"] for s in SPECS if s["label"]["root_cause"] == "timely_filing"}
+    assert routes["S-021"] == "appeal" and routes["S-001"] == routes["S-008"] == "write_off"
+    assert {r for sid, r in routes.items() if sid not in ("S-021",)} <= {"write_off", "appeal"}
+
+
+def test_card_prior_authorization_always_routes_to_appeal_in_the_corpus() -> None:
+    routes = {s["label"]["route"] for s in SPECS if s["label"]["root_cause"] == "prior_auth_missing"}
+    assert routes == {"appeal"}
+
+
 def test_card_names_the_trap_convention() -> None:
     limits = CARD[CARD.index("## Known limits"):]
     assert "Plan B has no cost-share rule" in limits

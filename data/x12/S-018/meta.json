@@ -1,7 +1,7 @@
 {
   "accepted_by_front_end": true,
   "claim_id": "TH-0018",
-  "dollars_at_stake": "108.80",
+  "dollars_at_stake": "60.00",
   "files": [
     "277ca.edi",
     "277ca.json",
@@ -12,7 +12,7 @@
   "front_end_rule": null,
   "label": {
     "ambiguity_note": "One paid line and one CO-119 line. The denial is a benefit maximum rather than an exclusion, so the correct route is unclear; escalate.",
-    "dollars_at_stake": "108.80",
+    "dollars_at_stake": "60.00",
     "evidence_expected": [
       "get_remit_claim:lines[1].adjustments[0].carc",
       "get_remit_claim:lines[1].rarcs[0]",

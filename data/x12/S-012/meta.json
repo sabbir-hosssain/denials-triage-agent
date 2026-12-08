@@ -15,11 +15,10 @@
     "dollars_at_stake": "120.00",
     "evidence_expected": [
       "get_remit_claim:lines[0].adjustments[0].carc",
-      "get_remit_claim:lines[0].rarcs[0]",
       "get_claim:prior_auth_ref"
     ],
     "is_ambiguous": false,
-    "label_rationale": "CO-A1 with remark N54 means the authorization information is missing; the claim has no authorization reference and Plan C rule C-11 requires one for the monthly review. Treated as a missing authorization: seek a retroactive one.",
+    "label_rationale": "CO-197 means a required prior authorization is missing; the claim has no authorization reference and Plan C rule C-11 requires one for the monthly review. Seek a retroactive authorization: appeal.",
     "root_cause": "prior_auth_missing",
     "route": "appeal"
   },

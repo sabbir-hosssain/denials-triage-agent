@@ -88,9 +88,16 @@ def test_the_split_in_each_meta_is_the_split_in_its_spec_and_every_label_validat
 # ------------------------------------------------------------------ rules_expected fired in the simulator output
 
 
-def rule_failures(rule: dict, ack: Acknowledgment, remit) -> list[str]:
-    """Why the output does not show the rule having fired. A front-end rule shows in the 277CA status; an adjudication
-    rule shows as one of its emitted (group, CARC) pairs on the remit, with its remark codes when it emits any."""
+# A coverage-window rule emits one of two codes, by which side of the window the service date falls on. The side each
+# scenario has is its design (the narrative), pinned here so the check is not satisfied by the wrong one.
+COVERAGE_SIDE = {  # S-025 is before coverage began; S-015 and S-022 are after it ended
+    "S-025": ("CO", "26"), "S-022": ("CO", "27"), "S-015": ("CO", "27")}
+
+
+def rule_failures(rule: dict, ack: Acknowledgment, remit, sid: str | None = None) -> list[str]:
+    """Why the output does not show the rule having fired. A front-end rule shows in the 277CA status. An adjudication
+    rule shows as EVERY code it emits (each `emit*` block's (group, CARC) on the remit, with its remark codes), except a
+    coverage-window rule, which shows as exactly the one side the scenario is designed for and not the other."""
     emits = [v for k, v in rule.items() if k == "emit" or k.startswith("emit_")]
     if rule["type"].startswith("frontend_"):
         (emit,) = emits
@@ -100,12 +107,24 @@ def rule_failures(rule: dict, ack: Acknowledgment, remit) -> list[str]:
     if remit is None:
         return [f"{rule['id']}: an adjudication rule but the claim has no 835"]
     (claim,) = remit.claims
+    on_remit = {(a.group, a.carc) for a in claim.all_adjustments()}
+    have = set(claim.claim_rarcs) | {r for ln in claim.lines for r in ln.rarcs}
+    if rule["type"] == "coverage_window":
+        side = COVERAGE_SIDE.get(sid)
+        if side is None:
+            return [f"{rule['id']}: {sid} has no pinned coverage side"]
+        both = {(e["group"], e["carc"]) for e in emits}
+        if side not in both or on_remit & both != {side}:
+            return [f"{rule['id']}: expected exactly {side} of {sorted(both)}, the remit has {sorted(on_remit & both)}"]
+        return []
+    failures = []
     for emit in emits:
-        if any((a.group, a.carc) == (emit["group"], emit["carc"]) for a in claim.all_adjustments()):
-            wanted = set(emit.get("rarcs", []))
-            have = set(claim.claim_rarcs) | {r for ln in claim.lines for r in ln.rarcs}
-            return [f"{rule['id']}: missing remark codes {sorted(wanted - have)}"] if wanted - have else []
-    return [f"{rule['id']}: none of {[(e['group'], e['carc']) for e in emits]} is on the remit"]
+        pair = (emit["group"], emit["carc"])
+        if pair not in on_remit:
+            failures.append(f"{rule['id']}: {pair} is not on the remit")
+        if set(emit.get("rarcs", [])) - have:
+            failures.append(f"{rule['id']}: missing remark codes {sorted(set(emit.get('rarcs', [])) - have)}")
+    return failures
 
 
 @pytest.fixture(scope="module")
@@ -124,7 +143,29 @@ def test_every_rule_a_scenario_expects_shows_in_its_277ca_or_835(sid: str, unive
     assert expected, sid
     for rule_id in expected:
         assert rule_id in RULES, f"{sid}: unknown rule {rule_id}"
-        assert rule_failures(RULES[rule_id], ack, remit) == [], sid
+        assert rule_failures(RULES[rule_id], ack, remit, sid) == [], sid
+
+
+@pytest.mark.parametrize("sid", ["S-019", "S-026", "S-022", "S-025"])
+def test_the_rule_check_pins_every_code_a_rule_emits_not_any_one_of_them(sid: str, universe: uni.Universe) -> None:
+    """Gate 2 packet decision 13. A cost-share rule emits two codes (both must be on the remit); a coverage-window rule
+    emits one of two (the one the scenario is designed for, and not the other)."""
+    files = {p.name: p.read_text() for p in (COMMITTED / sid).iterdir()}
+    ack = Acknowledgment.model_validate_json(files["277ca.json"])
+    remit = parse_835(files["835.edi"], patient_ids=universe.patient_ids_by_member(), payee_ids=universe.payee_ids())
+    (claim,) = remit.claims
+    (rule_id,) = [r for r in SPECS[sid]["rules_expected"] if RULES[r]["type"] in ("cost_share", "coverage_window")]
+    rule = RULES[rule_id]
+    assert rule_failures(rule, ack, remit, sid) == []
+    if rule["type"] == "cost_share":
+        keep = lambda adjustments, carc: tuple(a for a in adjustments if a.carc != carc)  # drop one of the two codes
+        line = claim.lines[0].model_copy(update={"adjustments": keep(claim.lines[0].adjustments, "2")})
+        cut = remit.model_copy(update={"claims": (claim.model_copy(update={"lines": (line,)}),)})
+        assert rule_failures(rule, ack, cut, sid) != []
+    else:
+        other = next(k for k in ("emit_before", "emit_after") if COVERAGE_SIDE[sid] != (rule[k]["group"], rule[k]["carc"]))
+        assert rule_failures(rule, ack, remit, "S-025" if sid == "S-022" else "S-022") != []  # the other side is pinned elsewhere
+        assert (rule[other]["group"], rule[other]["carc"]) not in {(a.group, a.carc) for a in claim.all_adjustments()}
 
 
 def test_the_rule_check_can_fail(universe: uni.Universe) -> None:
@@ -137,3 +178,4 @@ def test_the_rule_check_can_fail(universe: uni.Universe) -> None:
                           and r["emit"] != RULES[rule_id]["emit"])
     assert rule_failures(other_frontend, ack, None) != []
     assert rule_failures(RULES[next(r for r in RULES if RULES[r]["type"] == "timely_filing_days")], ack, None) != []
+    assert rule_failures(RULES[next(r for r in RULES if RULES[r]["type"] == "timely_filing_days")], ack, None, rejected) != []

@@ -22,6 +22,7 @@ from triage.schema import (
     NON_DENIAL_ADJUSTMENTS,
     TAXONOMY,
     ZERO,
+    Acknowledgment,
     Adjustment,
     ClaimAdjudication,
     LineAdjudication,
@@ -262,15 +263,23 @@ def test_every_amount_on_every_claim_and_remit_is_a_decimal_with_two_places(corp
 # ------------------------------------------------------------------ dollars_at_stake (SPEC §3)
 
 
+def expected_stake(out: build.ScenarioOutput) -> Decimal:
+    """SPEC §3 (revised at Gate 2), recomputed here from the remit: the denial adjustments (claim and line level) when
+    there are any, else charge - paid; the claim's total charge for a 277CA rejection."""
+    if out.remit is None:
+        return out.claim.total_charge
+    (adj,) = out.remit.claims
+    denials = [a.amount for a in adj.all_adjustments() if (a.group, a.carc) not in NON_DENIAL_ADJUSTMENTS]
+    return sum(denials, ZERO) if denials else adj.charge - adj.paid
+
+
 @pytest.mark.parametrize("scenario_id", ALL)
-def test_dollars_at_stake_is_charge_minus_paid_or_the_charge_of_a_rejected_claim(scenario_id: str, corpus: dict) -> None:
+def test_dollars_at_stake_is_the_denial_adjustments_else_charge_minus_paid_or_the_charge_of_a_rejected_claim(
+    scenario_id: str, corpus: dict
+) -> None:
     out = corpus[scenario_id]
     meta = json.loads(out.files["meta.json"])
-    if out.remit is None:
-        expected = out.claim.total_charge
-    else:
-        (adj,) = out.remit.claims
-        expected = adj.charge - adj.paid
+    expected = expected_stake(out)
     assert D(meta["dollars_at_stake"]) == expected
     assert D(meta["label"]["dollars_at_stake"]) == expected
     assert meta["dollars_at_stake"] == f"{expected:.2f}"
@@ -296,12 +305,42 @@ def test_dollars_at_stake_is_computed_by_a_function_over_the_simulator_output_no
 
 
 def test_a_trap_that_pays_has_dollars_at_stake_equal_to_the_unpaid_part(corpus: dict) -> None:
-    """Definition frozen at Gate 1: the contractual write-down and the patient share count too."""
+    """A trap has no denial adjustment, so the Gate 2 fallback applies: the write-down and the patient share count."""
     for scenario_id, spec in SPECS.items():
         if spec["label"]["root_cause"].startswith("trap_"):
             (adj,) = corpus[scenario_id].remit.claims
             assert adj.paid > ZERO
             assert D(json.loads(corpus[scenario_id].files["meta.json"])["dollars_at_stake"]) == adj.charge - adj.paid
+
+
+def test_dollars_at_stake_counts_only_denial_adjustments_when_a_claim_has_any(corpus: dict) -> None:
+    """The reason for the Gate 2 change (decisions/gate-2.md): a paid line's write-down and patient share are not at
+    stake. Checks every scenario that mixes denials with other adjustments, and pins S-018 and S-002."""
+    mixed = []
+    for scenario_id, out in corpus.items():
+        if out.remit is None:
+            continue
+        (adj,) = out.remit.claims
+        denied = sum((a.amount for a in adj.all_adjustments() if (a.group, a.carc) not in NON_DENIAL_ADJUSTMENTS), ZERO)
+        if denied and denied != adj.charge - adj.paid:
+            mixed.append(scenario_id)
+            assert out.dollars_at_stake == denied < adj.charge - adj.paid, scenario_id
+    assert {"S-002", "S-018"} <= set(mixed)
+    assert corpus["S-018"].dollars_at_stake == D("60.00") and corpus["S-002"].dollars_at_stake == D("85.00")
+
+
+def test_the_dollars_at_stake_function_on_built_cases() -> None:
+    def claim(claim_level: tuple, line_level: tuple) -> ClaimAdjudication:
+        make = lambda items: tuple(Adjustment.model_construct(group=g, carc=c, amount=D(a)) for g, c, a in items)
+        return ClaimAdjudication.model_construct(
+            charge=D("200.00"), paid=D("80.00"), claim_adjustments=make(claim_level),
+            lines=(LineAdjudication.model_construct(adjustments=make(line_level)),))
+
+    ack = Acknowledgment.model_construct(total_charge=D("200.00"))
+    assert build.dollars_at_stake(ack, None) == D("200.00")
+    assert build.dollars_at_stake(ack, claim((), (("CO", "45", "100.00"), ("PR", "2", "20.00")))) == D("120.00")
+    assert build.dollars_at_stake(ack, claim((), (("CO", "97", "70.00"), ("CO", "45", "50.00")))) == D("70.00")
+    assert build.dollars_at_stake(ack, claim((("CO", "96", "30.00"),), (("CO", "45", "90.00"),))) == D("30.00")
 
 
 # ------------------------------------------------------------------ the simulator did what the spec says
@@ -443,6 +482,105 @@ def test_a_duplicate_scenario_is_adjudicated_against_the_earlier_scenarios_claim
     for prior in SPECS[scenario_id]["claim"]["prior_claims"]:
         assert prior in corpus and corpus[prior].claim.patient.id == corpus[scenario_id].claim.patient.id
     assert corpus[scenario_id].adjudication is not None and corpus[scenario_id].adjudication.rule_ids
+
+
+# ------------------------------------------------------------------ timely filing: appeal only with an earlier timely submission
+
+
+def _earlier_submissions(scenario_id: str, corpus: dict, universe: uni.Universe) -> list[dict]:
+    """Every earlier submission `find_prior_claims` could show for the scenario's claim: another claim, a scenario or
+    a universe record, for the same patient, procedure code and service date, submitted before this one."""
+    claim = corpus[scenario_id].claim
+    key = {(ln.procedure_code, ln.service_date) for ln in claim.lines}
+    found = []
+    for other_id, out in corpus.items():
+        same_service = bool(key & {(ln.procedure_code, ln.service_date) for ln in out.claim.lines})
+        if other_id != scenario_id and out.claim.patient.id == claim.patient.id and same_service \
+                and out.claim.submitted_on < claim.submitted_on:
+            found.append({"claim_id": out.claim.claim_id, "submitted_on": out.claim.submitted_on})
+    for record in universe.prior_submissions:
+        same_service = bool(key & {(code, d) for code in record["procedure_codes"] for d in record["service_dates"]})
+        if record["patient_id"] == claim.patient.id and same_service and record["submitted_on"] < claim.submitted_on:
+            found.append({"claim_id": record["claim_id"], "submitted_on": record["submitted_on"]})
+    return found
+
+
+def _limit_days(universe: uni.Universe, payer_id: str) -> int:
+    (rule,) = [r for r in universe.payers[payer_id].rules if r.type == "timely_filing_days"]
+    return int(rule.params["days"])
+
+
+def test_a_timely_filing_appeal_has_an_earlier_submission_within_the_limit_and_a_write_off_has_none(
+    corpus: dict, universe: uni.Universe
+) -> None:
+    """Gate 2 route rule (labels card): appeal only with evidence of an earlier timely submission."""
+    seen = {"appeal": [], "write_off": []}
+    for scenario_id, spec in SPECS.items():
+        if spec["label"]["root_cause"] != "timely_filing":
+            continue
+        claim = corpus[scenario_id].claim
+        limit = _limit_days(universe, spec["payer_id"])
+        timely = [e for e in _earlier_submissions(scenario_id, corpus, universe)
+                  if (e["submitted_on"] - min(ln.service_date for ln in claim.lines)).days <= limit]
+        route = spec["label"]["route"]
+        seen[route].append(scenario_id)
+        assert bool(timely) == (route == "appeal"), (scenario_id, route, timely)
+    assert "S-021" in seen["appeal"] and {"S-001", "S-008"} <= set(seen["write_off"])
+
+
+def test_s021_evidence_is_the_earlier_rejected_submission_and_the_rationale_rests_on_it(
+    corpus: dict, universe: uni.Universe
+) -> None:
+    spec = SPECS["S-021"]
+    assert {"find_prior_claims:claims[0].claim_id", "find_prior_claims:claims[0].status"} <= set(spec["label"]["evidence_expected"])
+    (earlier,) = _earlier_submissions("S-021", corpus, universe)
+    assert earlier["claim_id"] == "TH-P021"
+    assert earlier["submitted_on"].isoformat() in spec["label"]["label_rationale"]
+    assert "earlier" in spec["label"]["label_rationale"] and "late" not in spec["label"]["label_rationale"]
+
+
+def test_the_prior_submission_matches_the_claim_it_precedes_and_plan_a_rejects_it_for_the_stated_reason(
+    corpus: dict, universe: uni.Universe
+) -> None:
+    from data.generator.claims import build_claim
+    from triage.sim.frontend import apply_frontend
+
+    (record,) = universe.prior_submissions
+    claim = corpus["S-021"].claim
+    assert record["synthetic"] is True and record["status"] == "rejected" and record["acknowledgment"]["accepted"] is False
+    assert (record["patient_id"], record["payer_id"], record["member_id"]) == (
+        claim.patient.id, claim.coverage.payer_id, claim.coverage.member_id)
+    assert record["service_dates"] == [ln.service_date for ln in claim.lines]
+    assert record["procedure_codes"] == [ln.procedure_code for ln in claim.lines]
+    assert D(record["total_charge"]) == claim.total_charge
+    assert record["claim_id"] not in {out.claim.claim_id for out in corpus.values()}
+    # inside Plan A's 180 days from the service date, and before the claim S-021 submits
+    assert (record["submitted_on"] - claim.lines[0].service_date).days <= _limit_days(universe, "SH-PLAN-A")
+    assert record["submitted_on"] < claim.submitted_on
+    # replay it through Plan A's front end: the same claim without the omitted field is turned away with that status
+    earlier = {**SPECS["S-021"], "claim": {**SPECS["S-021"]["claim"], "omit_fields": record["omit_fields"],
+                                           "submitted_on": record["submitted_on"].isoformat()}}
+    front = apply_frontend(build_claim(earlier, universe), universe.payers["SH-PLAN-A"], build.SEED)
+    ack = record["acknowledgment"]
+    assert not front.acknowledgment.accepted
+    assert (front.acknowledgment.status_category, front.acknowledgment.status_code) == (ack["status_category"], ack["status_code"])
+    assert front.acknowledgment.message == ack["message"]
+
+
+# ------------------------------------------------------------------ prior authorization: S-012 uses CO-197
+
+
+def test_s012_is_denied_with_co_197_and_no_remark_and_no_other_scenario_still_pairs_a1_with_n54(corpus: dict) -> None:
+    (adj,) = corpus["S-012"].remit.claims
+    assert [(a.group, a.carc) for a in adj.all_adjustments()] == [("CO", "197")]
+    assert not adj.claim_rarcs and not any(ln.rarcs for ln in adj.lines)
+    assert SPECS["S-012"]["label"]["root_cause"] == "prior_auth_missing" and SPECS["S-012"]["label"]["route"] == "appeal"
+    for scenario_id, out in corpus.items():
+        if out.remit is not None:
+            (other,) = out.remit.claims
+            rarcs = set(other.claim_rarcs) | {r for ln in other.lines for r in ln.rarcs}
+            assert "N54" not in rarcs, scenario_id
+        assert "N54" not in json.dumps(SPECS[scenario_id]["label"]), scenario_id
 
 
 # ------------------------------------------------------------------ the output folder
