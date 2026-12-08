@@ -293,6 +293,29 @@ def test_gate_4_fails_when_the_agent_is_below_the_baseline() -> None:
     assert (found[ROOT_CAUSE].status, found[DOLLARS].status) == ("fail", "fail")
 
 
+GATE_2B = {"beats_baseline": {"root_cause_top1": "at_least", "dollar_weighted_route_accuracy": "strictly_above"}}
+
+
+def test_gate_4_as_ruled_at_gate_2b_lets_the_agent_tie_the_baseline_on_root_cause() -> None:
+    """#83: the baseline is perfect on test-split root cause by construction, so a tie must pass; dollars stay strict."""
+    found = evaluate(scores(agent_test=SAME_CAUSES_AS_BASELINE), hard=GATE_2B)
+    assert (found[ROOT_CAUSE].status, found[DOLLARS].status) == ("pass", "pass")
+    assert "at least equal to" in found[ROOT_CAUSE].detail
+
+
+def test_gate_4_as_ruled_at_gate_2b_still_fails_below_the_baseline_and_on_a_dollar_tie() -> None:
+    worse = swap(SAME_CAUSES_AS_BASELINE, ans("X-4", "timely_filing", "write_off"))  # 2 of 4, 200.00 of 500.00
+    found = evaluate(scores(agent_test=worse), hard=GATE_2B)
+    assert (found[ROOT_CAUSE].status, found[DOLLARS].status) == ("fail", "fail")
+    tie = evaluate(scores(agent_test=SAME_ROUTES_AS_BASELINE), hard=GATE_2B)
+    assert tie[DOLLARS].status == "fail"
+
+
+def test_the_repo_gate_file_is_the_gate_2b_ruling() -> None:
+    hard = yaml.safe_load((ROOT / "scoring/gates.yaml").read_text())["hard"]
+    assert hard["beats_baseline"] == GATE_2B["beats_baseline"]
+
+
 def test_gate_4_is_measured_on_the_test_split_not_on_dev() -> None:
     dev = swap(AGENT_DEV, ans("D-2", "timely_filing", "write_off"))  # worse than the baseline on dev only
     found = evaluate(scores(agent_dev=dev))
@@ -320,7 +343,7 @@ def test_gate_4_refuses_a_metric_it_cannot_compare() -> None:
         evaluate(hard={"beats_baseline": {"trap_false_positives": True}})
 
 
-@pytest.mark.parametrize("value", [False, "at_least", 1, None])
+@pytest.mark.parametrize("value", [False, "above", "at least", 1, None])
 def test_gate_4_refuses_a_comparison_it_has_not_been_taught(value: object) -> None:
     with pytest.raises(GateConfigError, match="root_cause_top1"):
         evaluate(hard={"beats_baseline": {"root_cause_top1": value}})

@@ -112,13 +112,22 @@ def _above(agent: Ratio, baseline: Ratio) -> bool:
     return agent.numerator * baseline.denominator > baseline.numerator * agent.denominator
 
 
-# gates.yaml value under beats_baseline -> (words, comparison). `true` is the only value the file uses.
-COMPARISONS: tuple[tuple[object, str, Callable[[Ratio, Ratio], bool]], ...] = ((True, "strictly above", _above),)
+def _at_least(agent: Ratio, baseline: Ratio) -> bool:
+    return agent.numerator * baseline.denominator >= baseline.numerator * agent.denominator
+
+
+# gates.yaml value under beats_baseline -> (words, comparison). `true` keeps its Gate 1 meaning (strictly above).
+# Gate 2b (decisions/gate-2b.md, #83): root_cause_top1 is `at_least`, dollar_weighted_route_accuracy `strictly_above`.
+COMPARISONS: tuple[tuple[object, str, Callable[[Ratio, Ratio], bool]], ...] = (
+    (True, "strictly above", _above),
+    ("strictly_above", "strictly above", _above),
+    ("at_least", "at least equal to", _at_least),
+)
 
 
 def _comparison(key: str, value: object) -> tuple[str, Callable[[Ratio, Ratio], bool]]:
     for known, words, compare in COMPARISONS:
-        if value is known:
+        if value is known or (isinstance(value, str) and value == known):
             return words, compare
     raise GateConfigError(f"{key}: no comparison is defined for {value!r}")
 
