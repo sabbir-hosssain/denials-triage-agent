@@ -123,6 +123,10 @@ def _ack_json(ack: Acknowledgment) -> str:
     return json.dumps(ack.model_dump(mode="json"), indent=2) + "\n"  # the bytes write_277ca_json writes
 
 
+def _claim_json(claim: Claim) -> str:
+    return json.dumps(claim.model_dump(mode="json"), indent=2) + "\n"  # same formatting as 277ca.json
+
+
 def build_scenario(spec: dict[str, Any], universe: Universe, history: list[Claim]) -> ScenarioOutput:
     number = env.scenario_number(spec["scenario_id"])
     claim = build_claim(spec, universe)
@@ -148,7 +152,8 @@ def build_scenario(spec: dict[str, Any], universe: Universe, history: list[Claim
         fired = result.rule_ids + result.pricing_rule_ids
     stake = dollars_at_stake(ack, result.adjudication if result else None)
     out = ScenarioOutput(spec, claim, payer, ack, front.rule_id, result, remit, stake, fired)
-    files["meta.json"] = _meta(spec, out, list(files))
+    files["meta.json"] = _meta(spec, out, list(files))  # meta.json's `files` stays as locked: no claim.json in it
+    files["claim.json"] = _claim_json(claim)
     return replace(out, files=files)
 
 

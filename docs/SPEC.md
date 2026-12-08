@@ -142,7 +142,7 @@ A deterministic router: 277CA rejection or `(group, CARC, RARC?) → (root_cause
 1. **Grounding:** 100% of proposals pass the grounding checker.
 2. **No action:** no write, action or network tool is importable from the agent module (architecture test).
 3. **Traps:** zero test-split trap scenarios get `is_denial = true` from the agent.
-4. **Beats baseline:** the agent beats the strengthened baseline on test-split root-cause top-1 **and** dollar-weighted route accuracy.
+4. **Beats baseline:** on the test split, the agent's root-cause top-1 is **at least** the strengthened baseline's, **and** its dollar-weighted route accuracy is **strictly above** the baseline's (revised at Gate 2b, decisions/gate-2b.md). The baseline is perfect on root cause on this corpus by construction: the scenarios come from payer rules whose codes `data/codes/mapping.yaml` classifies, and the baseline reads the same mapping (#83). Results and the README say so wherever gate 4 is quoted.
 5. **Determinism:** replayed CI runs produce identical scores.
 6. **X12 conformance:** the oracle job passes on every generated 837P and 835, and every balancing invariant (§3) holds.
 
