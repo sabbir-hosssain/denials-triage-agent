@@ -1,0 +1,259 @@
+{
+  "story": 38,
+  "split": "test",
+  "model": "claude-sonnet-5-5",
+  "prompt_id": "triage_v2",
+  "cap": 56,
+  "tripwires": {
+    "output_tokens": 300000,
+    "input_plus_cache_write_tokens": 2500000
+  },
+  "runs_used": 14,
+  "totals": {
+    "api_turns": 44,
+    "input_tokens": 116,
+    "output_tokens": 14549,
+    "cache_read_input_tokens": 273454,
+    "cache_creation_input_tokens": 156237
+  },
+  "runs": [
+    {
+      "run": 1,
+      "pass": "reference",
+      "scenario_id": "S-001",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-001.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 1085,
+      "cache_read_input_tokens": 17939,
+      "cache_creation_input_tokens": 10652,
+      "running": {
+        "runs": 1,
+        "output_tokens": 1085,
+        "input_plus_cache_write_tokens": 10660
+      }
+    },
+    {
+      "run": 2,
+      "pass": "reference",
+      "scenario_id": "S-003",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-003.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 1038,
+      "cache_read_input_tokens": 17943,
+      "cache_creation_input_tokens": 11294,
+      "running": {
+        "runs": 2,
+        "output_tokens": 2123,
+        "input_plus_cache_write_tokens": 21962
+      }
+    },
+    {
+      "run": 3,
+      "pass": "reference",
+      "scenario_id": "S-005",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-005.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 828,
+      "cache_read_input_tokens": 17941,
+      "cache_creation_input_tokens": 9744,
+      "running": {
+        "runs": 3,
+        "output_tokens": 2951,
+        "input_plus_cache_write_tokens": 31714
+      }
+    },
+    {
+      "run": 4,
+      "pass": "reference",
+      "scenario_id": "S-007",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-007.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 1077,
+      "cache_read_input_tokens": 17938,
+      "cache_creation_input_tokens": 11840,
+      "running": {
+        "runs": 4,
+        "output_tokens": 4028,
+        "input_plus_cache_write_tokens": 43562
+      }
+    },
+    {
+      "run": 5,
+      "pass": "reference",
+      "scenario_id": "S-009",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-009.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 1152,
+      "cache_read_input_tokens": 17947,
+      "cache_creation_input_tokens": 12261,
+      "running": {
+        "runs": 5,
+        "output_tokens": 5180,
+        "input_plus_cache_write_tokens": 55831
+      }
+    },
+    {
+      "run": 6,
+      "pass": "reference",
+      "scenario_id": "S-010",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-010.json",
+      "api_turns": 4,
+      "input_tokens": 10,
+      "output_tokens": 975,
+      "cache_read_input_tokens": 27921,
+      "cache_creation_input_tokens": 10498,
+      "running": {
+        "runs": 6,
+        "output_tokens": 6155,
+        "input_plus_cache_write_tokens": 66339
+      }
+    },
+    {
+      "run": 7,
+      "pass": "reference",
+      "scenario_id": "S-011",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-011.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 710,
+      "cache_read_input_tokens": 17941,
+      "cache_creation_input_tokens": 9517,
+      "running": {
+        "runs": 7,
+        "output_tokens": 6865,
+        "input_plus_cache_write_tokens": 75864
+      }
+    },
+    {
+      "run": 8,
+      "pass": "reference",
+      "scenario_id": "S-012",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-012.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 968,
+      "cache_read_input_tokens": 17941,
+      "cache_creation_input_tokens": 11665,
+      "running": {
+        "runs": 8,
+        "output_tokens": 7833,
+        "input_plus_cache_write_tokens": 87537
+      }
+    },
+    {
+      "run": 9,
+      "pass": "reference",
+      "scenario_id": "S-019",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-019.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 1008,
+      "cache_read_input_tokens": 17996,
+      "cache_creation_input_tokens": 9978,
+      "running": {
+        "runs": 9,
+        "output_tokens": 8841,
+        "input_plus_cache_write_tokens": 97523
+      }
+    },
+    {
+      "run": 10,
+      "pass": "reference",
+      "scenario_id": "S-022",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-022.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 1029,
+      "cache_read_input_tokens": 17936,
+      "cache_creation_input_tokens": 12247,
+      "running": {
+        "runs": 10,
+        "output_tokens": 9870,
+        "input_plus_cache_write_tokens": 109778
+      }
+    },
+    {
+      "run": 11,
+      "pass": "reference",
+      "scenario_id": "S-030",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-030.json",
+      "api_turns": 4,
+      "input_tokens": 10,
+      "output_tokens": 1527,
+      "cache_read_input_tokens": 30027,
+      "cache_creation_input_tokens": 12584,
+      "running": {
+        "runs": 11,
+        "output_tokens": 11397,
+        "input_plus_cache_write_tokens": 122372
+      }
+    },
+    {
+      "run": 12,
+      "pass": "reference",
+      "scenario_id": "S-034",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-034.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 1049,
+      "cache_read_input_tokens": 17939,
+      "cache_creation_input_tokens": 12013,
+      "running": {
+        "runs": 12,
+        "output_tokens": 12446,
+        "input_plus_cache_write_tokens": 134393
+      }
+    },
+    {
+      "run": 13,
+      "pass": "reference",
+      "scenario_id": "S-037",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-037.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 975,
+      "cache_read_input_tokens": 17987,
+      "cache_creation_input_tokens": 9942,
+      "running": {
+        "runs": 13,
+        "output_tokens": 13421,
+        "input_plus_cache_write_tokens": 144343
+      }
+    },
+    {
+      "run": 14,
+      "pass": "reference",
+      "scenario_id": "S-038",
+      "outcome": "recorded, model proposal",
+      "recording": "recordings/triage_v2/S-038.json",
+      "api_turns": 3,
+      "input_tokens": 8,
+      "output_tokens": 1128,
+      "cache_read_input_tokens": 18058,
+      "cache_creation_input_tokens": 12002,
+      "running": {
+        "runs": 14,
+        "output_tokens": 14549,
+        "input_plus_cache_write_tokens": 156353
+      }
+    }
+  ]
+}
