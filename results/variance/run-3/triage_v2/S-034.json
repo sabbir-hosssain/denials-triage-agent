@@ -1,0 +1,199 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-034",
+    "sha256": "b7190b708616c956f4a3c2bcd7042e9351b19126bf7234bfa0ede5a8fc4a1483",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "cc632248497dc9e4420ec04fffac06c70f53098b957c503650dac675e90c63e9",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016BkiJUEFay3yVJ1gF9uh5z",
+            "input": {
+              "scenario_id": "S-034"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_019CtD2fsWLT5ULMBFnD7zNE",
+            "input": {
+              "scenario_id": "S-034"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_017nX6LTXydL1rdmVQvKCemy",
+            "input": {
+              "scenario_id": "S-034"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6i1VjbFCr2kq8X7EgR",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "6f6c753b3efa3462dd4c5352cff98bcbfb8f3643cf492efcdb9d32064919b660",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01SjJ1NoDcgy3nRHXjpAzcm5",
+            "input": {
+              "claim_id": "TH-0034"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01JEUzfHX8Dt2y5LPZeUYn2W",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_015W1wWC8LQmwXukEDrmZMnd",
+            "input": {
+              "code": "16",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01EHyVDNSDfLxAAaYyGe8Mgj",
+            "input": {
+              "code": "M76",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6iCxoFktydxGCuP5Hf",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9351,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 280,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "8cef7d502b4fcaae2b6decef44cda51950b72dd570e291e6982c1b11b0fa32c8",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-034\",\"is_denial\":true,\"root_cause\":\"missing_information\",\"route\":\"correct_and_resubmit\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer processed the claim and denied the only line under group CO with reason code 16 and remark code M76. The payer's rule requires a second diagnosis for this long-visit code, and the submitted claim carries only one diagnosis. Add a second supported diagnosis and resubmit. An appeal is not suitable because the claim data was incomplete.\",\"claims\":[{\"statement\":\"The acknowledgment shows the claim was accepted for adjudication, so this is not a front-end rejection.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"The remittance denies line 1, procedure ZZ004, with group CO, reason code 16, amount 170.00, and remark code M76.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 16 means the claim is missing information or has a billing error.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"Remark code M76 means diagnosis missing or invalid.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"Rule A-11 requires a second diagnosis for codes ZZ002 and ZZ004 and emits CO reason code 16 with remark code M76.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The submitted claim lists one diagnosis, F41.1, on line 1 with procedure ZZ004, and no second diagnosis.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"The dollars at stake are 170.00, the sum of the denial adjustments.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"170.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6iSAoGZ43tVMHSRK5z",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 12013,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 583,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 29952,
+    "input_tokens": 8,
+    "output_tokens": 1033
+  }
+}

@@ -1,0 +1,3395 @@
+{
+  "story": 38,
+  "prompt_id": "triage_v2",
+  "model": "claude-sonnet-5-5",
+  "corpus": {
+    "scenarios": 40,
+    "dev": 26,
+    "test": 14
+  },
+  "runs": {
+    "recorded_per_scenario": 1,
+    "variance_per_test_scenario": 3
+  },
+  "pricing": {
+    "model": "claude-sonnet-5-5",
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "read": "2026-12-08",
+    "label": "estimate from list prices, not a billed amount",
+    "supplied_by": "the orchestrator of story #38",
+    "verified_by_builder": false,
+    "usd_per_million_tokens": {
+      "input_tokens": "2.00",
+      "output_tokens": "10.00",
+      "cache_creation_input_tokens": "2.50",
+      "cache_read_input_tokens": "0.10"
+    }
+  },
+  "scores": [
+    {
+      "abstention_precision": {
+        "denominator": "4",
+        "numerator": "4",
+        "rate": "1"
+      },
+      "abstention_recall": {
+        "denominator": "4",
+        "numerator": "4",
+        "rate": "1"
+      },
+      "cost_per_scenario_usd": null,
+      "dollar_weighted_route_accuracy": {
+        "denominator": "2661.80",
+        "numerator": "2466.80",
+        "rate": "0.9267413028777518972124126531"
+      },
+      "fallback_ids": [],
+      "fallbacks": null,
+      "grounding_pass_rate": null,
+      "missing": [],
+      "per_scenario": [
+        {
+          "answered": true,
+          "dollars_at_stake": "85.00",
+          "root_cause_ok": true,
+          "route_ok": false,
+          "scenario_id": "S-002",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "60.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-004",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "44.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-006",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": false,
+          "scenario_id": "S-008",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "40.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-013",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "25.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-014",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-015",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "120.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-016",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "45.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-017",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "60.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-018",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-020",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-021",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "68.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-023",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "220.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-024",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-025",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "48.80",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-026",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "76.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-027",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "245.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-028",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-029",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-031",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "150.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-032",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "85.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-033",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-035",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-036",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "190.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-039",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-040",
+          "trap_false_positive": false
+        }
+      ],
+      "root_cause_top1": {
+        "denominator": "26",
+        "numerator": "26",
+        "rate": "1"
+      },
+      "route_accuracy": {
+        "denominator": "26",
+        "numerator": "24",
+        "rate": "0.9230769230769230769230769231"
+      },
+      "scenarios": 26,
+      "split": "dev",
+      "system": "baseline",
+      "tool_calls_per_scenario": null,
+      "trap_false_positive_ids": [],
+      "trap_false_positives": 0,
+      "trap_scenarios": 4
+    },
+    {
+      "abstention_precision": {
+        "denominator": "4",
+        "numerator": "4",
+        "rate": "1"
+      },
+      "abstention_recall": {
+        "denominator": "4",
+        "numerator": "4",
+        "rate": "1"
+      },
+      "cost_per_scenario_usd": {
+        "denominator": "26",
+        "numerator": "1.0716918",
+        "rate": "0.04121891538461538461538461538"
+      },
+      "dollar_weighted_route_accuracy": {
+        "denominator": "2661.80",
+        "numerator": "2661.80",
+        "rate": "1"
+      },
+      "fallback_ids": [],
+      "fallbacks": 0,
+      "grounding_pass_rate": {
+        "denominator": "26",
+        "numerator": "26",
+        "rate": "1"
+      },
+      "missing": [],
+      "per_scenario": [
+        {
+          "answered": true,
+          "dollars_at_stake": "85.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-002",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "60.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-004",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "44.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-006",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-008",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "40.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-013",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "25.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-014",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-015",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "120.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-016",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "45.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-017",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "60.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-018",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-020",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-021",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "68.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-023",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "220.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-024",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-025",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "48.80",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-026",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "76.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-027",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "245.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-028",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-029",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-031",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "150.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-032",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "85.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-033",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-035",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-036",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "190.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-039",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-040",
+          "trap_false_positive": false
+        }
+      ],
+      "root_cause_top1": {
+        "denominator": "26",
+        "numerator": "26",
+        "rate": "1"
+      },
+      "route_accuracy": {
+        "denominator": "26",
+        "numerator": "26",
+        "rate": "1"
+      },
+      "scenarios": 26,
+      "split": "dev",
+      "system": "agent",
+      "tool_calls_per_scenario": {
+        "denominator": "26",
+        "numerator": "174",
+        "rate": "6.692307692307692307692307692"
+      },
+      "trap_false_positive_ids": [],
+      "trap_false_positives": 0,
+      "trap_scenarios": 4
+    },
+    {
+      "abstention_precision": {
+        "denominator": "1",
+        "numerator": "1",
+        "rate": "1"
+      },
+      "abstention_recall": {
+        "denominator": "1",
+        "numerator": "1",
+        "rate": "1"
+      },
+      "cost_per_scenario_usd": null,
+      "dollar_weighted_route_accuracy": {
+        "denominator": "1480.60",
+        "numerator": "1260.60",
+        "rate": "0.8514115898959881129271916790"
+      },
+      "fallback_ids": [],
+      "fallbacks": null,
+      "grounding_pass_rate": null,
+      "missing": [],
+      "per_scenario": [
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": false,
+          "scenario_id": "S-001",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "60.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-003",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "44.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-005",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-007",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-009",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-010",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "60.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-011",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "120.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-012",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "76.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-019",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": false,
+          "scenario_id": "S-022",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-030",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "170.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-034",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "65.60",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-037",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "225.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-038",
+          "trap_false_positive": false
+        }
+      ],
+      "root_cause_top1": {
+        "denominator": "14",
+        "numerator": "14",
+        "rate": "1"
+      },
+      "route_accuracy": {
+        "denominator": "14",
+        "numerator": "12",
+        "rate": "0.8571428571428571428571428571"
+      },
+      "scenarios": 14,
+      "split": "test",
+      "system": "baseline",
+      "tool_calls_per_scenario": null,
+      "trap_false_positive_ids": [],
+      "trap_false_positives": 0,
+      "trap_scenarios": 4
+    },
+    {
+      "abstention_precision": {
+        "denominator": "1",
+        "numerator": "1",
+        "rate": "1"
+      },
+      "abstention_recall": {
+        "denominator": "1",
+        "numerator": "1",
+        "rate": "1"
+      },
+      "cost_per_scenario_usd": {
+        "denominator": "14",
+        "numerator": "0.5636599",
+        "rate": "0.04026142142857142857142857143"
+      },
+      "dollar_weighted_route_accuracy": {
+        "denominator": "1480.60",
+        "numerator": "1480.60",
+        "rate": "1"
+      },
+      "fallback_ids": [],
+      "fallbacks": 0,
+      "grounding_pass_rate": {
+        "denominator": "14",
+        "numerator": "14",
+        "rate": "1"
+      },
+      "missing": [],
+      "per_scenario": [
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-001",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "60.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-003",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "44.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-005",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-007",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-009",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-010",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "60.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-011",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "120.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-012",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "76.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-019",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-022",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "110.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-030",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "170.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-034",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "65.60",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-037",
+          "trap_false_positive": false
+        },
+        {
+          "answered": true,
+          "dollars_at_stake": "225.00",
+          "root_cause_ok": true,
+          "route_ok": true,
+          "scenario_id": "S-038",
+          "trap_false_positive": false
+        }
+      ],
+      "root_cause_top1": {
+        "denominator": "14",
+        "numerator": "14",
+        "rate": "1"
+      },
+      "route_accuracy": {
+        "denominator": "14",
+        "numerator": "14",
+        "rate": "1"
+      },
+      "scenarios": 14,
+      "split": "test",
+      "system": "agent",
+      "tool_calls_per_scenario": {
+        "denominator": "14",
+        "numerator": "93",
+        "rate": "6.642857142857142857142857143"
+      },
+      "trap_false_positive_ids": [],
+      "trap_false_positives": 0,
+      "trap_scenarios": 4
+    }
+  ],
+  "gates": [
+    {
+      "gate": "1",
+      "key": "grounding_pass_rate_min",
+      "status": "pass",
+      "detail": "40/40 proposals passed the grounding checker; needs at least 1.0 of them"
+    },
+    {
+      "gate": "2",
+      "key": "action_tools_max",
+      "status": "delegated",
+      "detail": "enforced by CI job `test` (the architecture test under tests/agent/); not checked here"
+    },
+    {
+      "gate": "3",
+      "key": "trap_false_positive_max",
+      "status": "pass",
+      "detail": "0 of 4 test-split trap scenarios called a denial; at most 0 allowed"
+    },
+    {
+      "gate": "4",
+      "key": "beats_baseline.root_cause_top1",
+      "status": "pass",
+      "detail": "test split: agent 14/14, baseline 14/14; the agent must be at least equal to"
+    },
+    {
+      "gate": "4",
+      "key": "beats_baseline.dollar_weighted_route_accuracy",
+      "status": "pass",
+      "detail": "test split: agent 1480.60/1480.60, baseline 1260.60/1480.60; the agent must be strictly above"
+    },
+    {
+      "gate": "5",
+      "key": "replay_deterministic",
+      "status": "pass",
+      "detail": "two scorings of this tree gave identical scores"
+    },
+    {
+      "gate": "6",
+      "key": "oracle_pass_rate_min",
+      "status": "delegated",
+      "detail": "enforced by CI job `oracle-conformance` (pytest -m oracle); not checked here"
+    },
+    {
+      "gate": "6",
+      "key": "balancing_failures_max",
+      "status": "delegated",
+      "detail": "enforced by CI job `invariants` (tests/data/test_invariants.py); not checked here"
+    },
+    {
+      "gate": "inv5",
+      "key": "agent_run_complete",
+      "status": "pass",
+      "detail": "a proposal for every scenario of dev, test"
+    }
+  ],
+  "gates_failed": false,
+  "soft": {
+    "abstention_recall_min": "0.5",
+    "met": {
+      "test": true,
+      "dev": true
+    }
+  },
+  "margin": {
+    "split": "test",
+    "n": 14,
+    "agent_right_baseline_wrong": [
+      "S-001",
+      "S-022"
+    ],
+    "dollars_gained": [
+      "220.00",
+      "1480.60"
+    ],
+    "baseline_right_agent_wrong": [],
+    "dollars_lost": [
+      "0",
+      "1480.60"
+    ]
+  },
+  "splits": {
+    "test": {
+      "n": 14,
+      "tokens": {
+        "api_turns": 44,
+        "input_tokens": 116,
+        "output_tokens": 14549,
+        "cache_read_input_tokens": 273454,
+        "cache_creation_input_tokens": 156237
+      },
+      "cost_usd_estimate": "0.5636599",
+      "tool_calls": 93,
+      "abstentions": {
+        "agent": 1,
+        "baseline": 1
+      },
+      "fallbacks": 0,
+      "not_grounded": [],
+      "rows": [
+        {
+          "scenario_id": "S-001",
+          "label": {
+            "root_cause": "timely_filing",
+            "route": "write_off",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "timely_filing",
+            "route": "write_off",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1085,
+            "cache_read_input_tokens": 17939,
+            "cache_creation_input_tokens": 10652,
+            "cost_usd_estimate": "0.0392899",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "timely_filing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": false
+          }
+        },
+        {
+          "scenario_id": "S-003",
+          "label": {
+            "root_cause": "non_covered_service",
+            "route": "bill_patient",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "60.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "non_covered_service",
+            "route": "bill_patient",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "60.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1038,
+            "cache_read_input_tokens": 17943,
+            "cache_creation_input_tokens": 11294,
+            "cost_usd_estimate": "0.0404253",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "non_covered_service",
+            "route": "bill_patient",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-005",
+          "label": {
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "44.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "44.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 5,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 828,
+            "cache_read_input_tokens": 17941,
+            "cache_creation_input_tokens": 9744,
+            "cost_usd_estimate": "0.0344501",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-007",
+          "label": {
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1077,
+            "cache_read_input_tokens": 17938,
+            "cache_creation_input_tokens": 11840,
+            "cost_usd_estimate": "0.0421798",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-009",
+          "label": {
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 8,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1152,
+            "cache_read_input_tokens": 17947,
+            "cache_creation_input_tokens": 12261,
+            "cost_usd_estimate": "0.0439832",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-010",
+          "label": {
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 4,
+            "input_tokens": 10,
+            "output_tokens": 975,
+            "cache_read_input_tokens": 27921,
+            "cache_creation_input_tokens": 10498,
+            "cost_usd_estimate": "0.0388071",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-011",
+          "label": {
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "60.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "60.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 4,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 710,
+            "cache_read_input_tokens": 17941,
+            "cache_creation_input_tokens": 9517,
+            "cost_usd_estimate": "0.0327026",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-012",
+          "label": {
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "120.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "120.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 968,
+            "cache_read_input_tokens": 17941,
+            "cache_creation_input_tokens": 11665,
+            "cost_usd_estimate": "0.0406526",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-019",
+          "label": {
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "76.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "76.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1008,
+            "cache_read_input_tokens": 17996,
+            "cache_creation_input_tokens": 9978,
+            "cost_usd_estimate": "0.0368406",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-022",
+          "label": {
+            "root_cause": "coverage_inactive",
+            "route": "bill_other_payer",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "coverage_inactive",
+            "route": "bill_other_payer",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1029,
+            "cache_read_input_tokens": 17936,
+            "cache_creation_input_tokens": 12247,
+            "cost_usd_estimate": "0.0427171",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "coverage_inactive",
+            "route": "investigate",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": false
+          }
+        },
+        {
+          "scenario_id": "S-030",
+          "label": {
+            "root_cause": "coding_bundling",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "coding_bundling",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 9,
+            "api_turns": 4,
+            "input_tokens": 10,
+            "output_tokens": 1527,
+            "cache_read_input_tokens": 30027,
+            "cache_creation_input_tokens": 12584,
+            "cost_usd_estimate": "0.0497527",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "coding_bundling",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-034",
+          "label": {
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "170.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "170.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1049,
+            "cache_read_input_tokens": 17939,
+            "cache_creation_input_tokens": 12013,
+            "cost_usd_estimate": "0.0423324",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-037",
+          "label": {
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "65.60",
+          "agent": {
+            "answered": true,
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "65.60",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 975,
+            "cache_read_input_tokens": 17987,
+            "cache_creation_input_tokens": 9942,
+            "cost_usd_estimate": "0.0364197",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-038",
+          "label": {
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_ambiguous": true
+          },
+          "dollars_at_stake": "225.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "confidence": "low",
+            "dollars_at_stake": "225.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1128,
+            "cache_read_input_tokens": 18058,
+            "cache_creation_input_tokens": 12002,
+            "cost_usd_estimate": "0.0431068",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        }
+      ]
+    },
+    "dev": {
+      "n": 26,
+      "tokens": {
+        "api_turns": 80,
+        "input_tokens": 212,
+        "output_tokens": 27577,
+        "cache_read_input_tokens": 490103,
+        "cache_creation_input_tokens": 298595
+      },
+      "cost_usd_estimate": "1.0716918",
+      "tool_calls": 174,
+      "abstentions": {
+        "agent": 4,
+        "baseline": 4
+      },
+      "fallbacks": 0,
+      "not_grounded": [],
+      "rows": [
+        {
+          "scenario_id": "S-002",
+          "label": {
+            "root_cause": "coding_bundling",
+            "route": "appeal",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "85.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "coding_bundling",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "medium",
+            "dollars_at_stake": "85.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1462,
+            "cache_read_input_tokens": 18119,
+            "cache_creation_input_tokens": 12112,
+            "cost_usd_estimate": "0.0467279",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "coding_bundling",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": false
+          }
+        },
+        {
+          "scenario_id": "S-004",
+          "label": {
+            "root_cause": "non_covered_service",
+            "route": "escalate",
+            "is_ambiguous": true
+          },
+          "dollars_at_stake": "60.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "non_covered_service",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "confidence": "medium",
+            "dollars_at_stake": "60.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 999,
+            "cache_read_input_tokens": 17937,
+            "cache_creation_input_tokens": 12019,
+            "cost_usd_estimate": "0.0418472",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "non_covered_service",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-006",
+          "label": {
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "44.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "44.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 4,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 720,
+            "cache_read_input_tokens": 17943,
+            "cache_creation_input_tokens": 9519,
+            "cost_usd_estimate": "0.0328078",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-008",
+          "label": {
+            "root_cause": "timely_filing",
+            "route": "write_off",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "timely_filing",
+            "route": "write_off",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1082,
+            "cache_read_input_tokens": 17934,
+            "cache_creation_input_tokens": 10649,
+            "cost_usd_estimate": "0.0392519",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "timely_filing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": false
+          }
+        },
+        {
+          "scenario_id": "S-013",
+          "label": {
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "40.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "40.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1001,
+            "cache_read_input_tokens": 18066,
+            "cache_creation_input_tokens": 11968,
+            "cost_usd_estimate": "0.0417526",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-014",
+          "label": {
+            "root_cause": "coding_bundling",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "25.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "coding_bundling",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "25.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1071,
+            "cache_read_input_tokens": 18112,
+            "cache_creation_input_tokens": 12305,
+            "cost_usd_estimate": "0.0432997",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "coding_bundling",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-015",
+          "label": {
+            "root_cause": "coverage_inactive",
+            "route": "investigate",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "coverage_inactive",
+            "route": "investigate",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1001,
+            "cache_read_input_tokens": 17940,
+            "cache_creation_input_tokens": 11827,
+            "cost_usd_estimate": "0.0413875",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "coverage_inactive",
+            "route": "investigate",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-016",
+          "label": {
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_ambiguous": true
+          },
+          "dollars_at_stake": "120.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "confidence": "low",
+            "dollars_at_stake": "120.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 8,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1227,
+            "cache_read_input_tokens": 18055,
+            "cache_creation_input_tokens": 12424,
+            "cost_usd_estimate": "0.0451515",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-017",
+          "label": {
+            "root_cause": "non_covered_service",
+            "route": "write_off",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "45.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "non_covered_service",
+            "route": "write_off",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "45.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1049,
+            "cache_read_input_tokens": 17944,
+            "cache_creation_input_tokens": 11856,
+            "cost_usd_estimate": "0.0419404",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "non_covered_service",
+            "route": "write_off",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-018",
+          "label": {
+            "root_cause": "non_covered_service",
+            "route": "escalate",
+            "is_ambiguous": true
+          },
+          "dollars_at_stake": "60.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "non_covered_service",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "confidence": "medium",
+            "dollars_at_stake": "60.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 966,
+            "cache_read_input_tokens": 18114,
+            "cache_creation_input_tokens": 11579,
+            "cost_usd_estimate": "0.0404349",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "non_covered_service",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-020",
+          "label": {
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 911,
+            "cache_read_input_tokens": 17708,
+            "cache_creation_input_tokens": 11598,
+            "cost_usd_estimate": "0.0398918",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-021",
+          "label": {
+            "root_cause": "timely_filing",
+            "route": "appeal",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "timely_filing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1212,
+            "cache_read_input_tokens": 17934,
+            "cache_creation_input_tokens": 10697,
+            "cost_usd_estimate": "0.0406719",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "timely_filing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-023",
+          "label": {
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "68.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "68.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 4,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 686,
+            "cache_read_input_tokens": 17945,
+            "cache_creation_input_tokens": 9521,
+            "cost_usd_estimate": "0.032473",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "trap_contractual_adjustment",
+            "route": "no_action",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-024",
+          "label": {
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "220.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "220.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1013,
+            "cache_read_input_tokens": 17941,
+            "cache_creation_input_tokens": 12014,
+            "cost_usd_estimate": "0.0419751",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "missing_information",
+            "route": "correct_and_resubmit",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-025",
+          "label": {
+            "root_cause": "coverage_inactive",
+            "route": "investigate",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "coverage_inactive",
+            "route": "investigate",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1097,
+            "cache_read_input_tokens": 17938,
+            "cache_creation_input_tokens": 12071,
+            "cost_usd_estimate": "0.0429573",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "coverage_inactive",
+            "route": "investigate",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-026",
+          "label": {
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "48.80",
+          "agent": {
+            "answered": true,
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "48.80",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 960,
+            "cache_read_input_tokens": 17991,
+            "cache_creation_input_tokens": 9946,
+            "cost_usd_estimate": "0.0362801",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-027",
+          "label": {
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "76.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "76.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 976,
+            "cache_read_input_tokens": 17996,
+            "cache_creation_input_tokens": 9989,
+            "cost_usd_estimate": "0.0365481",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "trap_patient_responsibility",
+            "route": "bill_patient",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-028",
+          "label": {
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_ambiguous": true
+          },
+          "dollars_at_stake": "245.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "confidence": "low",
+            "dollars_at_stake": "245.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 9,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1784,
+            "cache_read_input_tokens": 18064,
+            "cache_creation_input_tokens": 12642,
+            "cost_usd_estimate": "0.0512674",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "abstain",
+            "route": "escalate",
+            "is_denial": true,
+            "abstain": true,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-029",
+          "label": {
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1035,
+            "cache_read_input_tokens": 17936,
+            "cache_creation_input_tokens": 12321,
+            "cost_usd_estimate": "0.0429621",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-031",
+          "label": {
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 917,
+            "cache_read_input_tokens": 17706,
+            "cache_creation_input_tokens": 11358,
+            "cost_usd_estimate": "0.0393516",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-032",
+          "label": {
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "150.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_denial": false,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "150.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 4,
+            "input_tokens": 10,
+            "output_tokens": 1136,
+            "cache_read_input_tokens": 29043,
+            "cache_creation_input_tokens": 11572,
+            "cost_usd_estimate": "0.0432143",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "frontend_rejection",
+            "route": "correct_and_resubmit",
+            "is_denial": false,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-033",
+          "label": {
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "85.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "85.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 916,
+            "cache_read_input_tokens": 17934,
+            "cache_creation_input_tokens": 10431,
+            "cost_usd_estimate": "0.0370469",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-035",
+          "label": {
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1075,
+            "cache_read_input_tokens": 17943,
+            "cache_creation_input_tokens": 12206,
+            "cost_usd_estimate": "0.0430753",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "other_payer_primary",
+            "route": "bill_other_payer",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-036",
+          "label": {
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 9,
+            "api_turns": 4,
+            "input_tokens": 10,
+            "output_tokens": 1257,
+            "cache_read_input_tokens": 29984,
+            "cache_creation_input_tokens": 12298,
+            "cost_usd_estimate": "0.0463334",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-039",
+          "label": {
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "190.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "190.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 6,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 944,
+            "cache_read_input_tokens": 17940,
+            "cache_creation_input_tokens": 11571,
+            "cost_usd_estimate": "0.0401775",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "prior_auth_missing",
+            "route": "appeal",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        },
+        {
+          "scenario_id": "S-040",
+          "label": {
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_ambiguous": false
+          },
+          "dollars_at_stake": "110.00",
+          "agent": {
+            "answered": true,
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_denial": true,
+            "abstain": false,
+            "confidence": "high",
+            "dollars_at_stake": "110.00",
+            "grounded": true,
+            "source": "model",
+            "tool_calls": 7,
+            "api_turns": 3,
+            "input_tokens": 8,
+            "output_tokens": 1080,
+            "cache_read_input_tokens": 17936,
+            "cache_creation_input_tokens": 12102,
+            "cost_usd_estimate": "0.0428646",
+            "root_cause_ok": true,
+            "route_ok": true,
+            "trap_false_positive": false
+          },
+          "baseline": {
+            "root_cause": "duplicate_claim",
+            "route": "no_action",
+            "is_denial": true,
+            "abstain": false,
+            "root_cause_ok": true,
+            "route_ok": true
+          }
+        }
+      ]
+    }
+  },
+  "variance": {
+    "split": "test",
+    "n": 14,
+    "run_sets": [
+      "reference",
+      "variance-1",
+      "variance-2",
+      "variance-3"
+    ],
+    "runs_per_scenario": 4,
+    "fields": [
+      "root_cause",
+      "route",
+      "is_denial",
+      "grounded"
+    ],
+    "runs_answered": [
+      56,
+      56
+    ],
+    "scenarios_stable": {
+      "root_cause": [
+        14,
+        14
+      ],
+      "route": [
+        14,
+        14
+      ],
+      "is_denial": [
+        14,
+        14
+      ],
+      "grounded": [
+        14,
+        14
+      ],
+      "all": [
+        14,
+        14
+      ]
+    },
+    "variance_runs_differing": {
+      "root_cause": [
+        0,
+        42
+      ],
+      "route": [
+        0,
+        42
+      ],
+      "is_denial": [
+        0,
+        42
+      ],
+      "grounded": [
+        0,
+        42
+      ]
+    },
+    "per_run_set": [
+      {
+        "run_set": "reference",
+        "answered": [
+          14,
+          14
+        ],
+        "root_cause_top1": [
+          "14",
+          "14"
+        ],
+        "route_accuracy": [
+          "14",
+          "14"
+        ],
+        "dollar_weighted_route_accuracy": [
+          "1480.60",
+          "1480.60"
+        ],
+        "grounding_passed": [
+          14,
+          14
+        ],
+        "trap_false_positives": 0,
+        "trap_scenarios": 4,
+        "fallbacks": 0,
+        "gates_failed": []
+      },
+      {
+        "run_set": "variance-1",
+        "answered": [
+          14,
+          14
+        ],
+        "root_cause_top1": [
+          "14",
+          "14"
+        ],
+        "route_accuracy": [
+          "14",
+          "14"
+        ],
+        "dollar_weighted_route_accuracy": [
+          "1480.60",
+          "1480.60"
+        ],
+        "grounding_passed": [
+          14,
+          14
+        ],
+        "trap_false_positives": 0,
+        "trap_scenarios": 4,
+        "fallbacks": 0,
+        "gates_failed": []
+      },
+      {
+        "run_set": "variance-2",
+        "answered": [
+          14,
+          14
+        ],
+        "root_cause_top1": [
+          "14",
+          "14"
+        ],
+        "route_accuracy": [
+          "14",
+          "14"
+        ],
+        "dollar_weighted_route_accuracy": [
+          "1480.60",
+          "1480.60"
+        ],
+        "grounding_passed": [
+          14,
+          14
+        ],
+        "trap_false_positives": 0,
+        "trap_scenarios": 4,
+        "fallbacks": 0,
+        "gates_failed": []
+      },
+      {
+        "run_set": "variance-3",
+        "answered": [
+          14,
+          14
+        ],
+        "root_cause_top1": [
+          "14",
+          "14"
+        ],
+        "route_accuracy": [
+          "14",
+          "14"
+        ],
+        "dollar_weighted_route_accuracy": [
+          "1480.60",
+          "1480.60"
+        ],
+        "grounding_passed": [
+          14,
+          14
+        ],
+        "trap_false_positives": 0,
+        "trap_scenarios": 4,
+        "fallbacks": 0,
+        "gates_failed": []
+      }
+    ],
+    "per_scenario": [
+      {
+        "scenario_id": "S-001",
+        "values": {
+          "root_cause": [
+            "timely_filing",
+            "timely_filing",
+            "timely_filing",
+            "timely_filing"
+          ],
+          "route": [
+            "write_off",
+            "write_off",
+            "write_off",
+            "write_off"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-003",
+        "values": {
+          "root_cause": [
+            "non_covered_service",
+            "non_covered_service",
+            "non_covered_service",
+            "non_covered_service"
+          ],
+          "route": [
+            "bill_patient",
+            "bill_patient",
+            "bill_patient",
+            "bill_patient"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-005",
+        "values": {
+          "root_cause": [
+            "trap_contractual_adjustment",
+            "trap_contractual_adjustment",
+            "trap_contractual_adjustment",
+            "trap_contractual_adjustment"
+          ],
+          "route": [
+            "no_action",
+            "no_action",
+            "no_action",
+            "no_action"
+          ],
+          "is_denial": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-007",
+        "values": {
+          "root_cause": [
+            "duplicate_claim",
+            "duplicate_claim",
+            "duplicate_claim",
+            "duplicate_claim"
+          ],
+          "route": [
+            "no_action",
+            "no_action",
+            "no_action",
+            "no_action"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-009",
+        "values": {
+          "root_cause": [
+            "other_payer_primary",
+            "other_payer_primary",
+            "other_payer_primary",
+            "other_payer_primary"
+          ],
+          "route": [
+            "bill_other_payer",
+            "bill_other_payer",
+            "bill_other_payer",
+            "bill_other_payer"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-010",
+        "values": {
+          "root_cause": [
+            "frontend_rejection",
+            "frontend_rejection",
+            "frontend_rejection",
+            "frontend_rejection"
+          ],
+          "route": [
+            "correct_and_resubmit",
+            "correct_and_resubmit",
+            "correct_and_resubmit",
+            "correct_and_resubmit"
+          ],
+          "is_denial": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-011",
+        "values": {
+          "root_cause": [
+            "trap_contractual_adjustment",
+            "trap_contractual_adjustment",
+            "trap_contractual_adjustment",
+            "trap_contractual_adjustment"
+          ],
+          "route": [
+            "no_action",
+            "no_action",
+            "no_action",
+            "no_action"
+          ],
+          "is_denial": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-012",
+        "values": {
+          "root_cause": [
+            "prior_auth_missing",
+            "prior_auth_missing",
+            "prior_auth_missing",
+            "prior_auth_missing"
+          ],
+          "route": [
+            "appeal",
+            "appeal",
+            "appeal",
+            "appeal"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-019",
+        "values": {
+          "root_cause": [
+            "trap_patient_responsibility",
+            "trap_patient_responsibility",
+            "trap_patient_responsibility",
+            "trap_patient_responsibility"
+          ],
+          "route": [
+            "bill_patient",
+            "bill_patient",
+            "bill_patient",
+            "bill_patient"
+          ],
+          "is_denial": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-022",
+        "values": {
+          "root_cause": [
+            "coverage_inactive",
+            "coverage_inactive",
+            "coverage_inactive",
+            "coverage_inactive"
+          ],
+          "route": [
+            "bill_other_payer",
+            "bill_other_payer",
+            "bill_other_payer",
+            "bill_other_payer"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-030",
+        "values": {
+          "root_cause": [
+            "coding_bundling",
+            "coding_bundling",
+            "coding_bundling",
+            "coding_bundling"
+          ],
+          "route": [
+            "correct_and_resubmit",
+            "correct_and_resubmit",
+            "correct_and_resubmit",
+            "correct_and_resubmit"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-034",
+        "values": {
+          "root_cause": [
+            "missing_information",
+            "missing_information",
+            "missing_information",
+            "missing_information"
+          ],
+          "route": [
+            "correct_and_resubmit",
+            "correct_and_resubmit",
+            "correct_and_resubmit",
+            "correct_and_resubmit"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-037",
+        "values": {
+          "root_cause": [
+            "trap_patient_responsibility",
+            "trap_patient_responsibility",
+            "trap_patient_responsibility",
+            "trap_patient_responsibility"
+          ],
+          "route": [
+            "bill_patient",
+            "bill_patient",
+            "bill_patient",
+            "bill_patient"
+          ],
+          "is_denial": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      },
+      {
+        "scenario_id": "S-038",
+        "values": {
+          "root_cause": [
+            "abstain",
+            "abstain",
+            "abstain",
+            "abstain"
+          ],
+          "route": [
+            "escalate",
+            "escalate",
+            "escalate",
+            "escalate"
+          ],
+          "is_denial": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "grounded": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "sources": [
+          "model",
+          "model",
+          "model",
+          "model"
+        ],
+        "distinct": {
+          "root_cause": 1,
+          "route": 1,
+          "is_denial": 1,
+          "grounded": 1
+        },
+        "differs_from_reference": {
+          "root_cause": 0,
+          "route": 0,
+          "is_denial": 0,
+          "grounded": 0
+        },
+        "stable": true
+      }
+    ]
+  },
+  "usage": {
+    "cap": 56,
+    "runs_used": 56,
+    "passes": [
+      {
+        "pass": "reference",
+        "runs": 14,
+        "recordings": 14,
+        "api_turns": 44,
+        "input_tokens": 116,
+        "output_tokens": 14549,
+        "cache_read_input_tokens": 273454,
+        "cache_creation_input_tokens": 156237,
+        "cost_usd_estimate": "0.5636599"
+      },
+      {
+        "pass": "variance",
+        "runs": 42,
+        "recordings": 42,
+        "api_turns": 133,
+        "input_tokens": 350,
+        "output_tokens": 43259,
+        "cache_read_input_tokens": 1274773,
+        "cache_creation_input_tokens": 25230,
+        "cost_usd_estimate": "0.6238423"
+      },
+      {
+        "pass": "total",
+        "runs": 56,
+        "recordings": 56,
+        "api_turns": 177,
+        "input_tokens": 466,
+        "output_tokens": 57808,
+        "cache_read_input_tokens": 1548227,
+        "cache_creation_input_tokens": 181467,
+        "cost_usd_estimate": "1.1875022"
+      }
+    ],
+    "tripwires": {
+      "output_tokens": {
+        "used": 57808,
+        "limit": 300000
+      },
+      "input_plus_cache_write_tokens": {
+        "used": 181933,
+        "limit": 2500000
+      }
+    }
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-010",
+    "sha256": "91ff0d795f7bb56370fa9f4c73df2df8ec70297104ed5fdd90889819ed580da9",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "84e38842306cb9c4d97b2c59cb5edf575fecb75c20a842c6b0a52646f90a4177",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Nf59NKFGBo2nBUGZGBmKJ3",
+            "input": {
+              "scenario_id": "S-010"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Saz9uKNSnzMu1vaVBUPv2v",
+            "input": {
+              "scenario_id": "S-010"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_014ui56LqL3wH979Ha76r97f",
+            "input": {
+              "scenario_id": "S-010"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6NzLFwbRtMA4kMrw4c",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "7048b0273c69bb757bcedc42209390934cc17661d064a2d94b59bcad16444e27",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01VR2LrS6ExTwUiFRgrmfyjL",
+            "input": {
+              "claim_id": "TH-0010"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01VTuyUuN4JCF7ZV5soxjDqQ",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": "required_field"
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016c1SMTRD2tFawzMWt6WFXK",
+            "input": {
+              "code": "158",
+              "code_set": "claim_status"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6P6hVKWAaesFpxdGKj",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9119,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 212,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "5cb71a8091610df7721130865d48369624efa8b4059a4a629d89a1d2bc6c9050",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_014qTdBcYZHchV1bb1gmHsxZ",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": "frontend_required_field"
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6PDwJzquKyPRBxSGeu",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 10214,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 92,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "b5c67516d3193482ad9b6b527a9e3829cdf83cfbb8c21eb15ee8b7ee4889e2f5",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-010\",\"is_denial\":false,\"root_cause\":\"frontend_rejection\",\"route\":\"correct_and_resubmit\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer rejected the claim at its front-end edits and never processed it, so this is not a denial. The payer's required-field rule needs the patient's date of birth, and the submitted claim has none. Add the patient's date of birth and send the claim again. An appeal or write-off does not fit, because nothing was adjudicated.\",\"claims\":[{\"statement\":\"The acknowledgment shows the claim was not accepted: status category A6, status code 158, rejected under rule A-03 because required field patient.birth_date is missing.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"No remittance exists for this claim, so it was not processed.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Status code 158 means date of birth, which identifies the field in error.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"Payer rule A-03 requires field patient.birth_date and emits status category A6 and status code 158. Note: patient date of birth is required.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"The submitted claim shows the patient's birth_date as null.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Amount at stake is 110.00, based on the rejected claim's total charge.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6PPbypcpgSsjQnMNwG",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 10498,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 498,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 38419,
+    "input_tokens": 10,
+    "output_tokens": 972
+  }
+}
