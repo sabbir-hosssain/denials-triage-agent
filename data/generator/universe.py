@@ -27,6 +27,8 @@ class Universe:
     payers: dict[str, PayerRules]
     patients: dict[str, dict[str, Any]]  # patient ID -> the raw record (name, birth date, address, coverages)
     charges: dict[str, str]
+    # earlier submissions that are not scenarios (data/universe/prior_submissions.yaml); `find_prior_claims` lists them
+    prior_submissions: tuple[dict[str, Any], ...] = ()
 
     def patient_ids_by_member(self) -> dict[str, str]:
         """member ID -> patient ID: the lookup `parse_835` takes from its caller (decisions/17.md). Member IDs are
@@ -53,4 +55,5 @@ def load_universe(directory: Path = UNIVERSE_DIR) -> Universe:
         payers=load_payers(directory / "payers"),
         patients={p["id"]: p for p in patients},
         charges=_yaml(directory / "chargemaster.yaml")["charges"],
+        prior_submissions=tuple(_yaml(directory / "prior_submissions.yaml")["prior_submissions"]),
     )

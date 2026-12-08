@@ -197,7 +197,9 @@ def test_no_provider_id_in_the_universe_or_in_any_generated_file_is_a_valid_npi(
     seen = []
     for sid in SCENARIOS:
         files = _files(sid)
-        seen += provider_ids(files["837p.edi"]) + (provider_ids(files["835.edi"]) if "835.edi" in files else [])
+        seen += provider_ids(files["837p.edi"]) + provider_ids(files["277ca.edi"])
+        seen += provider_ids(files["835.edi"]) if "835.edi" in files else []
+        assert provider_ids(files["277ca.edi"]), f"{sid}: the 277CA carries no NPI-qualified id, so the scan reads nothing"
     assert declared and seen
     for npi in {*declared, *seen}:
         assert re.fullmatch(r"[0-9]{10}", npi), npi

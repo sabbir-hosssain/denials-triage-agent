@@ -151,8 +151,10 @@ def test_member_id_format_rule_is_a_valid_regex_and_matches_our_format(key: str)
 def test_each_payer_covers_the_rule_types_scenarios_need(key: str) -> None:
     types = {r["type"] for r in PAYERS[key]["rules"]}
     needed = {"frontend_required_field", "frontend_member_id_format", "coverage_window", "timely_filing_days",
-              "duplicate_window_days", "cob_secondary", "prior_auth_required", "requires_info", "non_covered_codes",
+              "duplicate_window_days", "cob_secondary", "prior_auth_required", "non_covered_codes",
               "bundling_pairs", "fee_schedule"}
+    if key != "C":  # Plan C's one requires_info rule became a prior_auth_required rule at Gate 2 (S-012 uses CO-197,
+        needed.add("requires_info")  # and the schema's requires_info emit must carry a remark code; decisions/76.md)
     assert needed <= types
 
 

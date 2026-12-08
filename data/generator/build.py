@@ -23,7 +23,16 @@ import yaml
 
 from data.generator.claims import build_claim
 from data.generator.universe import Universe, load_universe
-from triage.schema import Acknowledgment, Claim, ClaimAdjudication, Party, Remit, ScenarioLabel
+from triage.schema import (
+    NON_DENIAL_ADJUSTMENTS,
+    ZERO,
+    Acknowledgment,
+    Claim,
+    ClaimAdjudication,
+    Party,
+    Remit,
+    ScenarioLabel,
+)
 from triage.sim.engine import AdjudicationResult, adjudicate
 from triage.sim.frontend import apply_frontend
 from triage.x12 import envelope as env
@@ -60,9 +69,14 @@ class ScenarioOutput:
 
 
 def dollars_at_stake(ack: Acknowledgment, adjudication: ClaimAdjudication | None) -> Decimal:
-    """SPEC §3: `charge - paid` for a claim on an 835; the claim's total charge for one rejected on a 277CA."""
+    """SPEC §3 (revised at Gate 2): for a claim on an 835 with any adjustment outside `NON_DENIAL_ADJUSTMENTS`, the sum
+    of those denial adjustments (claim and line level); otherwise `charge - paid`. For a claim rejected on a 277CA,
+    its total charge."""
     if adjudication is None:
         return ack.total_charge
+    denials = [a.amount for a in adjudication.all_adjustments() if (a.group, a.carc) not in NON_DENIAL_ADJUSTMENTS]
+    if denials:
+        return sum(denials, ZERO)
     return adjudication.charge - adjudication.paid
 
 

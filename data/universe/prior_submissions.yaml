@@ -1,0 +1,26 @@
+# synthetic: true. Earlier submissions that are not scenarios of their own: claims the payer saw before a scenario's
+# claim. `find_prior_claims` (docs/TOOLS.md §7) lists them next to the scenario claims, with `status` "rejected" for a
+# claim turned away on the 277CA. Invented; nothing here describes a real claim.
+#
+# TH-P021: the first submission of the service that S-021 bills again in July. Plan A turned it away on the 277CA
+# (rendering provider missing, rule A-04) 49 days after the service, inside Plan A's 180-day limit (rule A-08); the
+# correction was not sent until July. A data test checks that each record matches the claim it precedes and that
+# Plan A's own front-end rules reject it for the stated reason.
+synthetic: true
+prior_submissions:
+  - claim_id: TH-P021
+    patient_id: PT-0002
+    payer_id: SH-PLAN-A
+    member_id: A100000002
+    submitted_on: 2026-03-02
+    service_dates: [2026-01-12]
+    procedure_codes: [ZZ003]
+    total_charge: "110.00"
+    status: rejected
+    omit_fields: [rendering_provider]
+    acknowledgment:
+      accepted: false
+      status_category: A6
+      status_code: "562"
+      message: "SH Plan A rejected the claim before processing (rule A-04): the required field rendering_provider is missing."
+    synthetic: true

@@ -17,10 +17,12 @@
       "get_remit_claim:lines[0].adjustments[0].carc",
       "get_claim:submitted_on",
       "get_claim:lines[0].service_date",
-      "get_payer_rules:rules"
+      "get_payer_rules:rules",
+      "find_prior_claims:claims[0].claim_id",
+      "find_prior_claims:claims[0].status"
     ],
     "is_ambiguous": false,
-    "label_rationale": "CO-29: Plan A allows 180 days from the service date and the claim went out 199 days after it, 19 days late. That is close enough that proof of an earlier timely submission is worth looking for, so the route is appeal.",
+    "label_rationale": "CO-29: Plan A allows 180 days from the service date and this claim went out 199 days after it. But the same patient, code and service date were submitted earlier, on 2026-03-02, 49 days after the service and inside the limit, and Plan A rejected that claim on the 277CA (rendering provider missing). That earlier timely submission is the evidence an appeal rests on, so the route is appeal.",
     "root_cause": "timely_filing",
     "route": "appeal"
   },
