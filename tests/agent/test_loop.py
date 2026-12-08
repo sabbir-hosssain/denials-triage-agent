@@ -436,11 +436,6 @@ def test_a_recording_holds_no_request_headers_or_environment(
 # ---------------------------------------------------------------- the committed recordings replay in CI
 
 
-@pytest.mark.xfail(
-    not COMMITTED, strict=True,
-    reason="#30: no live run succeeded (the key file could not be loaded), so no recording is committed yet. Strict: "
-    "this turns red the day a recording lands, and the marker must then be removed.",
-)  # fmt: skip
 def test_there_is_a_committed_recording_to_replay() -> None:
     assert COMMITTED, "recordings/ holds no recording; CI would replay nothing"
 
