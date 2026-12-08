@@ -1,0 +1,5 @@
+Locked on 2026-12-08 on the architect's Gate 2 ruling of 2026-12-07 (decisions/gate-2.md, "Lock order").
+While this file exists, data/scenarios/, data/universe/ and data/generator/ are protected paths:
+the hook (.claude/hooks/protect_paths.py) blocks edits and CI (scripts/protected_paths_check.py) fails
+any PR that touches them without the architect-approved label.
+Corpus at the lock: main at dee9f47 (PR #78, story #76).

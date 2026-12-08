@@ -37,11 +37,21 @@ def test_hook_blocks_every_protected_path(pattern: str) -> None:
 
 
 @pytest.mark.parametrize("rel", ["src/triage/sim/engine.py", "src/triage/x12/render_835.py", "src/triage/codes.py",
-                                 "src/triage/cli.py", "STATE.md", "decisions/7.md", "data/universe/payers/a.yaml",
-                                 "data/scenarios/S-001.yaml", "docs/HARNESS.md", "docs/PLAN.md", "pyproject.toml",
+                                 "src/triage/cli.py", "STATE.md", "decisions/7.md", "data/x12/S-001/meta.json",
+                                 "data/labels_card.md", "docs/HARNESS.md", "docs/PLAN.md", "pyproject.toml",
                                  "tests/test_schema.py", "prompts/triage_v1.md"])
 def test_hook_allows_ordinary_paths(rel: str) -> None:
     assert _run_hook(ROOT, str(ROOT / rel)).returncode == 0
+
+
+@pytest.mark.parametrize("rel", ["data/scenarios/S-001.yaml", "data/scenarios/LOCKED", "data/universe/payers/a.yaml",
+                                 "data/universe/prior_submissions.yaml", "data/generator/build.py"])
+def test_the_corpus_is_locked_in_this_repo(rel: str) -> None:
+    """Gate 2 (decisions/gate-2.md): data/scenarios/LOCKED exists, so the hook blocks the locked data here."""
+    assert (ROOT / "data/scenarios/LOCKED").is_file()
+    result = _run_hook(ROOT, str(ROOT / rel))
+    assert result.returncode == 2, rel
+    assert "BLOCKED" in result.stderr
 
 
 def test_hook_ignores_paths_outside_the_project(tmp_path: Path) -> None:
