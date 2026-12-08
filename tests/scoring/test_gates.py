@@ -527,6 +527,12 @@ def label_copies(split: str) -> tuple[Answer, ...]:
     )  # fmt: skip
 
 
+def no_answers(split: str) -> tuple[Answer, ...]:
+    """An agent that exists in the tree and whose replay answers nothing. Injected, not read from this checkout's
+    recordings: `load_agent_answers` replays them now, and these tests pin the state of the tree, not that run."""
+    return ()
+
+
 def rescored_with(source: AgentSource | None) -> Callable[[], str]:
     """A second scoring for temp-tree tests (the real one starts a fresh interpreter on the real tree)."""
     return lambda: scoring_run.to_json(scoring_run.run(agent=source))
@@ -554,7 +560,8 @@ def test_without_an_agent_the_ci_invocation_exits_0_and_says_what_it_did_not_eva
 def test_once_the_agent_package_exists_the_ci_invocation_fails_until_every_scenario_has_a_proposal(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code = scoring_run.main(CI_ARGS, root=agent_tree(tmp_path), rescore=rescored_with(scoring_run.load_agent_answers))
+    code = scoring_run.main(CI_ARGS, root=agent_tree(tmp_path), agent_source=no_answers,
+                            rescore=rescored_with(no_answers))  # fmt: skip
     out = capsys.readouterr().out
     assert code != 0
     assert "NOT EVALUATED" not in out
@@ -566,7 +573,7 @@ def test_once_the_agent_package_exists_the_ci_invocation_fails_until_every_scena
 def test_one_recording_alone_is_enough_to_make_the_ci_invocation_fail(tmp_path: Path) -> None:
     root = bare_tree(tmp_path)
     write(root / "recordings/triage_v1/S-001.json", "{}")
-    assert scoring_run.main(CI_ARGS, root=root, rescore=rescored_with(scoring_run.load_agent_answers)) != 0
+    assert scoring_run.main(CI_ARGS, root=root, agent_source=no_answers, rescore=rescored_with(no_answers)) != 0
 
 
 def test_one_missing_proposal_fails_the_ci_invocation(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
