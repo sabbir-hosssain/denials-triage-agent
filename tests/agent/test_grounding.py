@@ -40,7 +40,7 @@ PROMPT_TEXT = "You triage one scenario with read-only tools.\n"
 WINDOW_DAYS = 365
 
 # The calls of the constructed run, by the ID the dispatcher gives them.
-ACK, REMIT, DOLLARS, CODE, CLAIM, PRIORS, FAILED_LOOKUP, OTHER_DOLLARS = (f"tc-{n:03d}" for n in range(1, 9))
+ACK, REMIT, DOLLARS, CODE, CLAIM, PRIORS, FAILED_LOOKUP, OTHER_DOLLARS, ECHO = (f"tc-{n:03d}" for n in range(1, 10))
 NOT_IN_RUN = "tc-099"
 
 RULES = {"scenario", "citation", "number", "dollars"}
@@ -79,11 +79,32 @@ def calls() -> tuple[ToolCallRecord, ...]:
         ("lookup_code", {"code_set": "carc", "code": "nope"}),
         ("compute_dollars_at_stake", {"scenario_id": other_scenario()}),
     ]  # fmt: skip
-    return tuple(run_tool(name, tool_input, n) for n, (name, tool_input) in enumerate(plan, start=1))
+    made = [run_tool(name, tool_input, n) for n, (name, tool_input) in enumerate(plan, start=1)]
+    return (*made, _echoing_lookup(made))
+
+
+def _echoing_lookup(made: list[ToolCallRecord]) -> ToolCallRecord:
+    """A failed code lookup for a number of the model's own: no call before it returned that number.
+
+    The tool's error message repeats the code it was asked for, so the number is in this call's output only because
+    the model put it in the input.
+    """
+    text = json.dumps([call.output for call in made])
+    for n in range(777, 1777):
+        if str(n) in text:
+            continue
+        call = run_tool("lookup_code", {"code_set": "carc", "code": str(n)}, 9)
+        if call.is_error:
+            return call
+    raise AssertionError("no number is free to be an unknown code")
+
+
+def the_call(call_id: str) -> ToolCallRecord:
+    return next(call for call in calls() if call.tool_call_id == call_id)
 
 
 def out(call_id: str) -> Any:
-    return next(call.output for call in calls() if call.tool_call_id == call_id)
+    return the_call(call_id).output
 
 
 def as_run(tool_calls: typing.Sequence[ToolCallRecord], scenario_id: str = SCENARIO,
@@ -169,6 +190,7 @@ def labelled_set() -> list[Case]:
               f"{line['charge']} and paid {line['paid']} with {code} for {adjustment['amount']}. "
               f"Service date {service_date}.")  # fmt: skip
     unusable = as_run(calls(), final_text="not json")
+    invented = the_call(ECHO).input["code"]
     return [
         # ---- grounded
         _case("pass: no numbers in the text, two cited calls, the tool's amount", proposal()),
@@ -211,6 +233,11 @@ def labelled_set() -> list[Case]:
                                cite(f"The claim was submitted on {submitted_on}.", REMIT)]), "number"),
         _case("fail: a number that appears only in what the model sent to the tool",
               proposal(claims=[*usual, cite(f"No earlier claim within {WINDOW_DAYS} days.", PRIORS)]), "number"),
+        _case("fail: a number that a failed call's error message only repeats from the model's input (claim)",
+              proposal(claims=[*usual, cite(f"CARC {invented} is timely filing.", ECHO)]), "number"),
+        _case("fail: a number that a failed call's error message only repeats from the model's input (rationale)",
+              proposal(rationale=f"Code {invented} applies, see {ECHO}.",
+                       claims=[*usual, cite("The code lookup found nothing for that code.", ECHO)]), "number"),
         _case("fail: dollars_at_stake differs from the tool's amount",
               proposal(dollars_at_stake=an_amount_the_tool_did_not_give()), "dollars"),
         _case("fail: dollars_at_stake copied from the remit's charge in a run with no dollars call",
@@ -252,7 +279,10 @@ def test_the_premises_of_the_failing_rows_hold_in_the_tool_outputs() -> None:
     assert NOT_IN_RUN not in {call.tool_call_id for call in calls()}
     assert out(REMIT)["charge"] == tool_dollars(SCENARIO), "the charge row needs a charge equal to the amount"
     assert out(OTHER_DOLLARS)["dollars_at_stake"] != tool_dollars(SCENARIO)
-    assert next(call for call in calls() if call.tool_call_id == FAILED_LOOKUP).is_error
+    assert the_call(FAILED_LOOKUP).is_error
+    echo, invented = the_call(ECHO), the_call(ECHO).input["code"]
+    assert echo.is_error and invented in json.dumps(echo.output), "the error message repeats the model's input"
+    assert all(invented not in json.dumps(call.output) for call in calls() if call is not echo)
 
 
 def test_a_failure_says_where_and_what() -> None:
@@ -327,6 +357,8 @@ def _abstaining(scenario_id: str, amount: str, statement: str = "The tool comput
         ("another tool's field of the same name does not count",
          [_dollars_call(1, "S-900", "40.00", tool="get_remit_claim")], "40.00", False),
         ("the amount for another scenario does not count", [_dollars_call(1, "S-901", "40.00")], "40.00", False),
+        ("a call flagged as an error gives no amount, whatever its output looks like",
+         [_dollars_call(1, "S-900", "40.00").model_copy(update={"is_error": True})], "40.00", False),
         ("close is not equal", [_dollars_call(1, "S-900", "40.00")], "40.01", False),
         ("ten times is not equal", [_dollars_call(1, "S-900", "40.00")], "400.00", False),
     ],
@@ -354,6 +386,10 @@ class Reading:
     grounded: bool
     why: str
     tool_input: Any = None
+    is_error: bool = False
+
+
+_NOT_FOUND = {"error": {"code": "NOT_FOUND", "message": "'777' is not in this project's carc subset"}}
 
 
 READINGS = [
@@ -371,6 +407,12 @@ READINGS = [
     Reading("There is 1 line.", {"line_1": "denied"}, False, "a key of the result is not a value"),
     Reading("The window was 90 days.", {"claims": []}, False, "the model's own input is not a result",
             {"window_days": 90}),
+    # ---- a call that failed: a citation, but no source of numbers (its message repeats what the model sent)
+    Reading("Code 777 applies.", _NOT_FOUND, False, "an error result offers no number", {"code": "777"}, True),
+    Reading("The lookup found nothing for that code.", _NOT_FOUND, True,
+            "an error result may be cited by a statement with no number", {"code": "777"}, True),
+    Reading("Code 777 applies.", {"code": "777", "gist": "invented"}, True,
+            "the same number from a call that succeeded is a result"),
     # ---- codes and identifiers
     Reading("CO-45 was applied.", {"group": "CO", "carc": "45"}, True, "a code's number is in the result"),
     Reading("CO-45 was applied.", {"group": "CO", "carc": "97"}, False, "another code"),
@@ -428,7 +470,7 @@ READINGS = [
 @pytest.mark.parametrize("reading", READINGS, ids=[f"{r.text} | {r.why}" for r in READINGS])
 def test_reading_of_a_number(reading: Reading) -> None:
     cited = ToolCallRecord(tool_call_id="tc-001", tool="get_remit_claim", input=reading.tool_input or {},
-                           output=reading.result)  # fmt: skip
+                           output=reading.result, is_error=reading.is_error)  # fmt: skip
     run = as_run([cited, _dollars_call(2, "S-900", "40.00")], scenario_id="S-900")
     made = _abstaining("S-900", "40.00", statement=reading.text)
     verdict = grounding.check(made, run)

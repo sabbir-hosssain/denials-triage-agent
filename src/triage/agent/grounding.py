@@ -23,7 +23,8 @@ A digit or numeral character that is not one of 0-9 (full-width, another script,
 a number no tool wrote, so it always fails. Numbers written as words are not seen.
 
 **What "appears in" means.** The same tokens are taken from every string and number **value** of the cited output
-(never its keys, never the call's input, which the model wrote itself). A number matches when the digits are the
+(never its keys, never the call's input, which the model wrote itself, and nothing at all from a call that returned
+an error: its message repeats the input; such a call can be cited only by a statement without a number). A number matches when the digits are the
 same after dropping thousands commas and trailing decimal zeros (`125` is `125.00`; `07` is not `7`). An identifier
 matches whole, whatever the letter case. A date matches whole; a date in an output also offers its year, month and
 day as written (`2026`, `02`, `03`). Nothing is added, subtracted, counted or converted: a number the model worked
@@ -131,7 +132,13 @@ def _strings(value: Any) -> Iterator[str]:
 
 
 def _offered(call: ToolCallRecord) -> frozenset[str]:
-    """What a statement citing this call may contain: the tokens of the call's output."""
+    """What a statement citing this call may contain: the tokens of the call's output.
+
+    A call that failed offers nothing. Its error message repeats what the model sent (the code or ID it asked for),
+    so a number in it is the model's own input, not a result. The call can still be cited by words without a number.
+    """
+    if call.is_error:
+        return frozenset()
     found: set[str] = set()
     for text in _strings(call.output):
         for kind, value in _tokens(text):
