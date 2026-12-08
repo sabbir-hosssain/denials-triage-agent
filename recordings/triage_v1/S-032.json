@@ -1,0 +1,192 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-032",
+    "sha256": "fef0b2f6318c7d2f6243c976c56e6f3375b1cfe516ddc67ca67982f76a2e1d61",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "dc94c57c0b34db10d2f30c412b1da55fd73d0fcd042fecb943af1cd986d5c552",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01QbWY6ugoV9Dyfve3ESVwdn",
+            "input": {
+              "scenario_id": "S-032"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01E2sNVTzhF7uxvmwMiuxABH",
+            "input": {
+              "scenario_id": "S-032"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PPB5cA1QV5QrHdJ1VxRuqB",
+            "input": {
+              "scenario_id": "S-032"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3Xs5LjVVxJpWmD2dmT",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "d5b70e37ece295f4e356cbe74f7cb652479ddfb2ad383f460461e1a13fbc2994",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_018pUR5iZtLnZ5ghVRuxKxW4",
+            "input": {
+              "claim_id": "TH-0032"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_0131Edt1XHSLWjfznBCiJYJf",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01FMHbJZiBH6e2knKXBnEwLr",
+            "input": {
+              "code": "33",
+              "code_set": "claim_status"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3Y15oEwpY3TWpKYFGY",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 532
+          },
+          "cache_creation_input_tokens": 532,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 210,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "a3b2cecc581a2673ce5e74a306d5ea54747ab3e0ce9ae5d4100d15319df9a682",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSmQYKEAgUGAI4AUIIdGhpbmtpbmcSDBHJEWcZtJG4t9bTkxoMuzpYMew05gjNuieHIjA8ZYuD3fc5uF+TIuKEJkPyPyfomU7jtC4UPdicpdwI6nSOi6iIDNRl6tS51wUt5NYqtgUZEXu09/nU+A+qXims0UF3VYGm0TPSfxibPMHBjTduPglHq87qSD0AgggrtU5amNps7ocz/n4PTQz2NHXffwmKlqpDckljx3uYR5/GNXBG3ZEHdislrc08xM00xloNWjAewJLPHN8LYVcmd6ghgfb0S0uCAv1uW+Sq9tFBU9vnKcVS66OC11lzEhQRyAESx3Ol13apVQPgOjlIM8RG7mhqsnHHFEkNY/rmR1njNFnAyic+66rPxUvMu6tnOKeGHB0k+2fWxSlRUzpccSg0F4ZLjjF0PJB1R2oWEd7Zv+MZU452kzhiqrEuoQv08CdzV4RKIVwxAhBZhGXwYKlGY7LZ2XCzfcWSM0y4UTRXdHsK7k0RFI4qX8rfXRR7MyzTp5291mIBnnthAV8j9EgXz27vYAb2pOd6wrsU9kN2W8/hNBlcrsUK6P+eJmUsTWsGVrXMf99lXcm/fSC2p13PlLCH0mbMBqQSh/ssukKJ1mzTjXHmLdqgg/AdrRkuUGAUT7i3MfITzYPU7141tGIX2S8tobNxbKk0qcPJfs4nxEnoAig3DDnX6TG4/XfxLDS0Sw0WlZuR1c8MAqXBjvmQZl5Z8xezes9hfvj4qh9evapHB+dSb7HaBfdXl/hgz5OwLytuf3dtbPBSpRx+9Bwci83lxqbZ6hMw7k5WcsVaCh1HkW9/d3itRG16LFkjAMKqZ2fTjxE59Ba2gvyzzLjf7vmbuta1ienuPSLm98rGl3sxpAJL3NoKUM8UIkOZvKjCDW6/Hctjs/xEKOxwN1TrIemL5R9kzfLtxk73BlG1JVGU+QIlATf8Ow4owEeZA2uHFZMxAOW2BgeeKgAEvfHNlYtCaoVZowrfK+yyhSmyiuUBxRz5G/GhWyQZwYr953dwWD2jLLqM9Mlr4ls75da+8hAasfP8GsUwGAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "text": "{\"scenario_id\":\"S-032\",\"is_denial\":false,\"root_cause\":\"frontend_rejection\",\"route\":\"correct_and_resubmit\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer rejected the claim at its front-end edit and never processed it, so this is not a denial. The submitted member ID does not match the format the payer issues: the rule requires the letter B followed by eight digits, and the billed ID has only seven digits after the B. The specialist should confirm the correct member ID with the patient or the payer's eligibility records, fix it on the claim and resubmit.\",\"claims\":[{\"statement\":\"The payer rejected the claim before processing under rule B-04 because the member ID is not in the format this payer issues. Status category A7, status code 33.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"No remittance exists for this claim, so it was not processed.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Rule B-04 requires member IDs to match the pattern B[0-9]{8}, the letter B and eight digits.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The submitted claim billed SH-PLAN-B with member ID B2000002, which does not fit that pattern.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Status code 33 means: Subscriber ID not found for this subscriber.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The dollars at stake are 150.00, based on the total charge of the rejected claim.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"150.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3Y9hifQSQtnSTdrBmc",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2215
+          },
+          "cache_creation_input_tokens": 2215,
+          "cache_read_input_tokens": 8907,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 589,
+          "output_tokens_details": {
+            "thinking_tokens": 59
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 11122,
+    "cache_read_input_tokens": 17282,
+    "input_tokens": 8,
+    "output_tokens": 969
+  }
+}

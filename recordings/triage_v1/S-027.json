@@ -1,0 +1,181 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-027",
+    "sha256": "e04c3214d43bfe76ba16d814411326762ae37d5ad6eb37fd319cd81f904b3d85",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "5b65caedaec96c4d15d3747837061d617ce7aa6e99443a574bd9a6e091cbcea3",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01EXFfweJtTEhWXVRfv3wdkE",
+            "input": {
+              "scenario_id": "S-027"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01GnQJsT2U5xrptpdrnLzAdo",
+            "input": {
+              "scenario_id": "S-027"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012fmCWBVhsRwa2L2MgAcg7b",
+            "input": {
+              "scenario_id": "S-027"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3UKm6UXeUG6SwgKtPj",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "f0db2effebbd9ed2fa9099082eb8ac7db9ff2b0c8c7229a1b8b3c1740a8e27de",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS9AUKEAgUGAI4AUIIdGhpbmtpbmcSDOUYl37JWPV7pCLSrBoM24AWu8xPE0/xWEtLIjAVB52Sfo6gYmGIMBuQhuW1y0VPJ8Eryov+KmYFG8kPJRL5XMBDiCLZ2Zjuc22nqtgqkQXavsCh7wYRuSVMOfteYp5P22UqJ1KWNIyayKN6UexyaBlCchse8UdpK9rb9Xct69wNomuVMEkVt9xCEskog+LlfuE8NQSHLeqQ68as0KVdm9bf/OwwbMSRZlSH+OJ7eCc5RndpTIX1CDKeZKbdSHP7pZGYJ9a4xPZKI6XvPaNn6TkkQC3iIA8hdI9pZ566XB/Jy54MCsb8mURWNpmmVUBFcnztWjN1XSvphJOUKaflWpuWVfdErTmYloVsBkBmpGppq8/ap3I234QUcIKCqkKBZNa9/zSSctryDqtItm8HTLBhOg+GKcHwC0MmpHJhlXv96tCpZdLPxcA/z9mVyGQUwkYGyLP0FdzaUtaE1J4DA6T3ZyaeJMm0sxzc6Zi98cVEgm/ps7/QG2n5gZ03fXessbPp54/e+Zr3lyW29tu7kE/HqMui++OaqFbHM6tG2MO3JjiTZhGy83WotfDCjDkvcjgXeSY/M7ZIqmqIF2ku5tF6GYmlm8gbHfEZChSJi7Qqdp1YrIiyHUyLd4RzmCYOZWNqs5GIe+zLsm3ACwDUCOnYLbW/pIUNsyZeyWXdoM4qz3cRfSKbUrqyeQLpQ6GF0+7fNEm5xZ/jef176eAnK/vA8NjN+HiVAKSlD0n9qgG//T8Z+iCbv+UYz0vGw+Z0+csnEOm3Z6Ligrv3wB5LSB7yeGuozt2BUUZRNxOWlqYx51EqwULL1mR369naMvzwbtDYCXck47P0AY1Lsy+VMdVJxr8F2rZYksu2t+XYPJ0gurX+UGPM6v4G+E34U5DKA6wvR2PK6Za3pIORy8h+ZqwuNeFjRSUw9kGLyv0QR+qqH8nHlU9sn1jjA5k5X7sYacbslS3KbwLz07aKv6OeA30YAQ==",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01TPnUJnGt9hMcvkBqghZuMd",
+            "input": {
+              "code": "1",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01R8tBHVCb8Y2ktoMSYKVZjm",
+            "input": {
+              "code": "2",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3UT7rTywB6khWGKkL9",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 820
+          },
+          "cache_creation_input_tokens": 820,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 205,
+          "output_tokens_details": {
+            "thinking_tokens": 61
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "98a4684baea925f1bf70055e24e233eed69e5f1c540b86863ff080afb14e8aa2",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-027\",\"is_denial\":false,\"root_cause\":\"trap_patient_responsibility\",\"route\":\"bill_patient\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The claim was accepted and paid. Nothing was denied. The only adjustments are a contractual write-down to the fee schedule and the patient's deductible and coinsurance shares. The payer paid its part correctly. After posting the payment, the remaining step is to bill the patient the cost share shown on the remittance. No appeal or resubmission is needed.\",\"claims\":[{\"statement\":\"The remittance shows the claim status as paid, with paid 34.00 and patient responsibility 48.50 against a charge of 110.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The line carries a CO adjustment, reason code 45, amount 27.50, which is a contractual write-down.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The line carries PR adjustments: reason code 1, amount 40.00, and reason code 2, amount 8.50.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 1 is the patient's deductible share.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Reason code 2 is the patient's coinsurance share.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The amount at stake is 76.00, with no denial adjustment on the remittance.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"76.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3UaxeGbLXRRPpLJDBX",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 423
+          },
+          "cache_creation_input_tokens": 423,
+          "cache_read_input_tokens": 9195,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 507,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 9618,
+    "cache_read_input_tokens": 17570,
+    "input_tokens": 8,
+    "output_tokens": 882
+  }
+}

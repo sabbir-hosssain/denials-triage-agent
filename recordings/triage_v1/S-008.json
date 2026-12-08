@@ -1,0 +1,201 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-008",
+    "sha256": "5ac88982256d857743890d670205915e373d30422330c97062de2be76fced54e",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "212fd338b765dfa643e1cf1e0a20d21a4f03004640676816aee6838e7025975b",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_015LJrrLEKjB2uQXmjE6Rp8w",
+            "input": {
+              "scenario_id": "S-008"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01TnJiQpNBbmM6cw2hJcLrQF",
+            "input": {
+              "scenario_id": "S-008"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UWTezu7J2693NAN3w93DVz",
+            "input": {
+              "scenario_id": "S-008"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3CAt6jDA6RQDHfe4aU",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "58dd4181cbb90496b6d84dc1b29064cde20bf311f726b317e6f0cce39fba6b04",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PtpJXfWG899zo9P23x3Hgi",
+            "input": {
+              "claim_id": "TH-0008"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01WsA6p7EzcNEhUc7r7FLUxZ",
+            "input": {
+              "code": "29",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016EktFCFP65TkC2pHLcQBMd",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": "timely_filing_days"
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_011q7ypu9Nwo37t3VjLcoYUJ",
+            "input": {
+              "patient_id": "PT-0013",
+              "scenario_id": "S-008",
+              "service_date": "2026-02-03",
+              "window_days": 365
+            },
+            "name": "find_prior_claims",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3CgmwbVpB3cqzcdVme",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 758
+          },
+          "cache_creation_input_tokens": 758,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 347,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "0e41bc6b01b4b016c90f6d1f952eed8c292c148e6e940aae25f7aed6713c7e62",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-008\",\"is_denial\":true,\"root_cause\":\"timely_filing\",\"route\":\"write_off\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer denied the line as filed after the deadline. The payer's rule gives a limit of 120 days from the service date, and the claim was submitted well after the service date. No earlier claim for this patient exists in the search window, so there is no proof of a timely submission to appeal with. Route is write-off. The specialist can confirm no earlier submission exists outside the system before writing it off.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied, with a CO group adjustment, reason code 29, of 110.00 on line 1 (ZZ003, service date 2026-02-03).\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 29 means: Submitted after the filing deadline.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"Rule B-07: claims are due within 120 days of the service date; it emits CO and reason code 29.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The submitted claim shows a submission date of 2026-09-14 and a service date of 2026-02-03.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"No earlier claims for this patient were found within the search window around the service date.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"Dollars at stake are 110.00.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3CsFEdsoyhUqyw2ajS",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 1272
+          },
+          "cache_creation_input_tokens": 1272,
+          "cache_read_input_tokens": 9133,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 506,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 10405,
+    "cache_read_input_tokens": 17508,
+    "input_tokens": 8,
+    "output_tokens": 1023
+  }
+}

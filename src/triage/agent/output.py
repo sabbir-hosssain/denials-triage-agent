@@ -183,6 +183,19 @@ def replay_proposal(scenario_id: str, prompt_id: str, *, recordings_dir: Path = 
     return proposal_from_run(replay_run(scenario_id, prompt_id, recordings_dir=recordings_dir, prompts_dir=prompts_dir))
 
 
+def replay_run_facts(scenario_id: str, prompt_id: str, *, recordings_dir: Path = loop.RECORDINGS_DIR,
+                     prompts_dir: Path = loop.PROMPTS_DIR) -> dict[str, int | str]:  # fmt: skip
+    """What a replayed run used, in builtins, for the scorer and the results report (story #34, for #38).
+
+    `tool_calls` is how many tool calls the run made; `api_turns` and the four token counts are the API's own
+    figures as the recording holds them; `source` says whether the proposal is the model's or the fallback
+    escalation. Counts only: no cost is worked out here or anywhere in this package. Never calls a model.
+    Raises what `replay_proposal` raises.
+    """
+    run = replay_run(scenario_id, prompt_id, recordings_dir=recordings_dir, prompts_dir=prompts_dir)
+    return {"tool_calls": len(run.tool_calls), **run.usage.model_dump(mode="json"), "source": parse(run).source}
+
+
 # ---------------------------------------------------------------- command line
 
 

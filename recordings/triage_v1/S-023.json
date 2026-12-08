@@ -1,0 +1,164 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-023",
+    "sha256": "a4b7d5309ccfab5d18ae6a80024499410b67a5957b025b036a6d0eb68859a298",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "e99b67add617ff0851bb57c3e9577a0f7d7913cee294eea267158279abf020a6",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01QVPegWgEjg5v9G6s4behjE",
+            "input": {
+              "scenario_id": "S-023"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UAzsUssZc7vA241fG6UcEL",
+            "input": {
+              "scenario_id": "S-023"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016E62CKr8BLvFHKWTLQJHrD",
+            "input": {
+              "scenario_id": "S-023"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3Sa8UvtgrHPADjpeis",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "58ab73c1d1a7b589bbdefa0e32a0afb4b60ca7d947a1f51d156086a2a857e3f9",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016RWDEa5Eooju7Dz6iMEy76",
+            "input": {
+              "code": "45",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3SgkbZjsMZ3hcHAn83",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 769
+          },
+          "cache_creation_input_tokens": 769,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 73,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "93b31c14a3f1248ea23734be5dc05f9646382dbe3658a68200a816a988522c06",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-023\",\"is_denial\":false,\"root_cause\":\"trap_contractual_adjustment\",\"route\":\"no_action\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The claim was paid. The only adjustment is a contractual write-down to the fee schedule, under the contractual group, and the patient responsibility is zero. Nothing was denied and no patient share is owed. No action is needed, and the write-down should not be chased or billed to the patient.\",\"claims\":[{\"statement\":\"The remittance shows status paid, charge 170.00, paid 102.00, and patient responsibility 0.00, with no claim-level adjustments.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The only adjustment is group CO, CARC 45, amount 68.00, on the line with allowed 102.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"CARC 45 means the provider billed more than the fee schedule or contract allows.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"The amount at stake is 68.00, basis: charge minus paid, with no denial adjustment.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"68.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3SmUMYPuXp7HDzfiKu",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 164
+          },
+          "cache_creation_input_tokens": 164,
+          "cache_read_input_tokens": 9144,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 401,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 9308,
+    "cache_read_input_tokens": 17519,
+    "input_tokens": 8,
+    "output_tokens": 644
+  }
+}
