@@ -12,8 +12,11 @@ written only under pytest's temp folder (as the scorer's tests do, decisions/36.
 
 from __future__ import annotations
 
+import argparse
+import ipaddress
 import json
 import re
+import shlex
 import shutil
 from decimal import Decimal
 from html.parser import HTMLParser
@@ -358,6 +361,40 @@ def test_amounts_are_never_floats_in_the_build() -> None:
     source = (COMMITTED / "build.py").read_text()
     assert "float" not in source
     assert not re.search(r"(?<![\w.\"'])\d+\.\d+(?![\w.\"'])", source)
+
+
+# ---------------------------------------------------------------- `make viewer` (decisions/gate-2b.md)
+
+
+def viewer_recipe() -> list[list[str]]:
+    """The commands of the Makefile's `viewer` target, in order, each split into words."""
+    lines = [line for line in (ROOT / "Makefile").read_text().splitlines() if line.startswith("viewer:")]
+    assert len(lines) == 1, lines
+    recipe = lines[0].split(";", 1)[1]
+    return [shlex.split(command) for command in recipe.split("&&")]
+
+
+def test_make_viewer_builds_with_the_viewer_s_own_build_script_before_it_serves() -> None:
+    build, serve = viewer_recipe()
+    assert build[-2:] == ["-m", "viewer.build"]  # no --out and no --runs: the published folder, no fixture
+    assert "http.server" in serve
+
+
+def test_make_viewer_serves_the_folder_the_build_writes_on_this_machine_only() -> None:
+    serve = viewer_recipe()[1]
+    options = argparse.ArgumentParser()
+    options.add_argument("port", type=int)
+    options.add_argument("-d", "--directory", required=True)
+    options.add_argument("-b", "--bind", required=True)
+    parsed = options.parse_args(serve[serve.index("http.server") + 1 :])  # http.server's own option names
+    assert (ROOT / parsed.directory).resolve() == viewer_build.VIEWER_DIR
+    assert ipaddress.ip_address(parsed.bind).is_loopback  # a preview, not a listener on every interface
+
+
+def test_make_viewer_does_not_need_the_agent_s_command_line() -> None:
+    """`triage trace` is lane:agent (#33) and not built; the viewer is built from the corpus and the scorer."""
+    for command in viewer_recipe():
+        assert "triage" not in command
 
 
 # ---------------------------------------------------------------- the proposal panel, on fixture runs
