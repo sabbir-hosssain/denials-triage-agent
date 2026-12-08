@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-019: denials triage replay</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a href="../index.html">All scenarios</a> <a href="S-018.html">Previous (S-018)</a> <a href="S-020.html">Next (S-020)</a></nav>
+<h1>S-019</h1>
+<section id="scenario">
+<h2>1. Scenario</h2>
+<dl>
+<dt>Scenario</dt><dd><code>S-019</code></dd>
+<dt>Split</dt><dd>test</dd>
+<dt>Payer ID</dt><dd><code>SH-PLAN-C</code></dd>
+<dt>Claim ID</dt><dd><code>TH-0019</code></dd>
+<dt>What happened</dt><dd>A short established-patient visit, billed once and paid by Plan C.</dd>
+</dl>
+</section>
+<section id="remit">
+<h2>2. The payer's answer: 835 view</h2>
+<h3>277CA acknowledgment</h3>
+<dl>
+<dt>Front end</dt><dd>accepted</dd>
+<dt>Status category</dt><dd><code>A2</code> <span class="gist">Accepted into the payer&#x27;s adjudication system</span></dd>
+<dt>Status code</dt><dd><code>20</code> <span class="gist">Accepted for processing</span></dd>
+<dt>Message</dt><dd>SH Plan C passed the claim through its front-end edits and took it in for adjudication.</dd>
+<dt>Total charge</dt><dd><span class="money">110.00</span></dd>
+<dt>Payer claim reference</dt><dd><code>SHPLANCEA8BD71600D7</code></dd>
+</dl>
+<h3>835 remittance</h3>
+<p class="note">Parsed from the 835 by the project's parser. Parties and the patient are shown by ID; the parser drops their names. Amounts are copied from the file.</p>
+<dl>
+<dt>Claim ID</dt><dd><code>TH-0019</code></dd>
+<dt>Payer claim reference</dt><dd><code>SHPLANCEA8BD71600D7</code></dd>
+<dt>Patient ID</dt><dd><code>PT-0020</code></dd>
+<dt>Member ID</dt><dd><code>C306AB0006</code></dd>
+<dt>Plan type</dt><dd>ma_like</dd>
+<dt>Status</dt><dd>paid</dd>
+<dt>Charge</dt><dd><span class="money">110.00</span></dd>
+<dt>Paid</dt><dd><span class="money">34.00</span></dd>
+<dt>Patient responsibility</dt><dd><span class="money">48.50</span></dd>
+<dt>Claim-level adjustments</dt><dd>none</dd>
+<dt>Claim-level remarks</dt><dd>none</dd>
+</dl>
+<h3>Service lines</h3>
+<table>
+<thead><tr><th>Line</th><th>Procedure</th><th>Modifiers</th><th>Units</th><th>Service date</th><th>Charge</th><th>Allowed</th><th>Paid</th><th>Adjustments</th><th>Remarks</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>ZZ003</code></td><td>none</td><td>1</td><td>2026-10-27</td><td><span class="money">110.00</span></td><td><span class="money">82.50</span></td><td><span class="money">34.00</span></td><td><div class="adj"><code>CO-45</code> <span class="gist">Billed more than the fee schedule or contract allows</span> <span class="money">27.50</span></div><div class="adj"><code>PR-1</code> <span class="gist">Patient&#x27;s deductible share</span> <span class="money">40.00</span></div><div class="adj"><code>PR-2</code> <span class="gist">Patient&#x27;s coinsurance share</span> <span class="money">8.50</span></div></td><td>none</td></tr>
+</tbody>
+</table>
+</section>
+<section id="proposal">
+<h2>3. Proposal with cited evidence</h2>
+<p class="notice">No agent run exists yet. The triage agent has not been run on this corpus, so there is no proposal and no evidence to show here. Nothing in this panel is agent output. The scenario, the payer's answer, the label and the baseline on this page do not depend on it.</p>
+</section>
+<section id="label">
+<h2>4. Label</h2>
+<dl>
+<dt>Root cause</dt><dd><code>trap_patient_responsibility</code></dd>
+<dt>Route</dt><dd><code>bill_patient</code></dd>
+<dt>Dollars at stake</dt><dd><span class="money">76.00</span> (computed by the generator)</dd>
+<dt>Ambiguous</dt><dd>no</dd>
+<dt>Why</dt><dd>Not a denial. Plan C paid at its fee schedule; the PR deductible and coinsurance are the patient&#x27;s share. After posting, bill the patient.</dd>
+<dt>Evidence expected</dt><dd><ul><li><code>get_remit_claim:status</code></li><li><code>get_remit_claim:patient_responsibility</code></li><li><code>get_remit_claim:lines[0].adjustments[1].group</code></li></ul></dd>
+<dt>Simulator rules that fired</dt><dd>C-14, C-15</dd>
+</dl>
+</section>
+<section id="baseline">
+<h2>5. Baseline</h2>
+<p class="note">The rule-based baseline: codes in, class and route out. It calls no tools.</p>
+<dl>
+<dt>Is a denial</dt><dd>no</dd>
+<dt>Root cause</dt><dd><code>trap_patient_responsibility</code></dd>
+<dt>Route</dt><dd><code>bill_patient</code></dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Decided by</dt><dd>PR-1, PR-2</dd>
+<dt>Against the label</dt><dd><span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+</section>
+<footer>Synthetic data only: invented payers, patients and claims. Not for production or real claims. The agent proposes; a billing specialist decides.</footer>
+</body>
+</html>

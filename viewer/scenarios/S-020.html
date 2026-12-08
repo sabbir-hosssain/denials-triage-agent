@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-020: denials triage replay</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a href="../index.html">All scenarios</a> <a href="S-019.html">Previous (S-019)</a> <a href="S-021.html">Next (S-021)</a></nav>
+<h1>S-020</h1>
+<section id="scenario">
+<h2>1. Scenario</h2>
+<dl>
+<dt>Scenario</dt><dd><code>S-020</code></dd>
+<dt>Split</dt><dd>dev</dd>
+<dt>Payer ID</dt><dd><code>SH-PLAN-A</code></dd>
+<dt>Claim ID</dt><dd><code>TH-0020</code></dd>
+<dt>What happened</dt><dd>A short established-patient telehealth visit; the claim went out with a member ID that has the wrong prefix letter.</dd>
+</dl>
+</section>
+<section id="remit">
+<h2>2. The payer's answer: 835 view</h2>
+<h3>277CA acknowledgment</h3>
+<dl>
+<dt>Front end</dt><dd>rejected</dd>
+<dt>Status category</dt><dd><code>A7</code> <span class="gist">Rejected for invalid information</span></dd>
+<dt>Status code</dt><dd><code>164</code> <span class="gist">Contract or member number (identifies the field in error)</span></dd>
+<dt>Message</dt><dd>SH Plan A rejected the claim before processing (rule A-05): the member ID is not in the format this payer issues.</dd>
+<dt>Total charge</dt><dd><span class="money">110.00</span></dd>
+<dt>Payer claim reference</dt><dd>none</dd>
+</dl>
+<h3>835 remittance</h3>
+<p class="notice">No 835 exists for this scenario: the 277CA did not accept the claim, so the payer never processed it.</p>
+</section>
+<section id="proposal">
+<h2>3. Proposal with cited evidence</h2>
+<p class="notice">No agent run exists yet. The triage agent has not been run on this corpus, so there is no proposal and no evidence to show here. Nothing in this panel is agent output. The scenario, the payer's answer, the label and the baseline on this page do not depend on it.</p>
+</section>
+<section id="label">
+<h2>4. Label</h2>
+<dl>
+<dt>Root cause</dt><dd><code>frontend_rejection</code></dd>
+<dt>Route</dt><dd><code>correct_and_resubmit</code></dd>
+<dt>Dollars at stake</dt><dd><span class="money">110.00</span> (computed by the generator)</dd>
+<dt>Ambiguous</dt><dd>no</dd>
+<dt>Why</dt><dd>The 277CA rejected the claim for an invalid subscriber ID (A7, code 164: member number). The ID on the claim starts with X, but Plan A&#x27;s rule A-05 wants the letter A and nine digits, and the coverage record holds a valid ID. No 835 exists, so nothing was adjudicated. Correct the ID and resubmit.</dd>
+<dt>Evidence expected</dt><dd><ul><li><code>get_acknowledgment:accepted</code></li><li><code>get_acknowledgment:status_category</code></li><li><code>get_acknowledgment:status_code</code></li><li><code>get_payer_rules:rules</code></li><li><code>get_claim:coverage.member_id</code></li><li><code>get_coverage:all</code></li></ul></dd>
+<dt>Simulator rules that fired</dt><dd>A-05</dd>
+</dl>
+</section>
+<section id="baseline">
+<h2>5. Baseline</h2>
+<p class="note">The rule-based baseline: codes in, class and route out. It calls no tools.</p>
+<dl>
+<dt>Is a denial</dt><dd>no</dd>
+<dt>Root cause</dt><dd><code>frontend_rejection</code></dd>
+<dt>Route</dt><dd><code>correct_and_resubmit</code></dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Decided by</dt><dd>277CA status category A7</dd>
+<dt>Against the label</dt><dd><span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+</section>
+<footer>Synthetic data only: invented payers, patients and claims. Not for production or real claims. The agent proposes; a billing specialist decides.</footer>
+</body>
+</html>
