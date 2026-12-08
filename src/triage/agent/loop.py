@@ -163,13 +163,17 @@ def mode() -> str:
 # ---------------------------------------------------------------- the request and the loop
 
 
-def build_request(system: str, messages: list[dict[str, Any]], model: str = MODEL) -> Request:
+def build_request(system: str, messages: list[dict[str, Any]], model: str = MODEL,
+                  output_format: dict[str, Any] | None = None) -> Request:  # fmt: skip
     """One Messages API call. No sampling parameter is sent and `tool_choice` is auto (invariant 5).
 
     `cache_control` asks the API to cache the prefix (tools, prompt, earlier turns), which the later turns of the
     same run then read; it changes the cost of a run, not what the model sees.
+
+    `output_format` (story #31, `triage.agent.output`) asks for the final answer in a JSON schema, as
+    `output_config.format`. Without it the key is not sent at all, which is the request of story #30.
     """
-    return {
+    request: Request = {
         "model": model,
         "max_tokens": MAX_TOKENS,
         "system": system,
@@ -178,6 +182,9 @@ def build_request(system: str, messages: list[dict[str, Any]], model: str = MODE
         "cache_control": {"type": "ephemeral"},
         "messages": messages,
     }
+    if output_format is not None:
+        request["output_config"] = {"format": output_format}
+    return request
 
 
 def _tool_result(block: dict[str, Any], record: ToolCallRecord) -> dict[str, Any]:
@@ -202,13 +209,14 @@ def _final_text(response: Response) -> str | None:
     return "\n".join(texts) if texts else None
 
 
-def _drive(scenario_id: str, system: str, send: Transport) -> tuple[list[ToolCallRecord], list[dict[str, Any]]]:
+def _drive(scenario_id: str, system: str, send: Transport,
+           output_format: dict[str, Any] | None = None) -> tuple[list[ToolCallRecord], list[dict[str, Any]]]:  # fmt: skip
     """Run the loop to its end. Returns the tool calls and, per API call, the request hash and the response."""
     messages: list[dict[str, Any]] = [{"role": "user", "content": f"Triage scenario {scenario_id}."}]
     calls: list[ToolCallRecord] = []
     turns: list[dict[str, Any]] = []
     for _ in range(MAX_TURNS):
-        request = build_request(system, messages)
+        request = build_request(system, messages, output_format=output_format)
         response = send(request)
         turns.append({"request_sha256": _sha256(_canonical(request)), "response": response})
         if response["stop_reason"] != "tool_use":
@@ -273,13 +281,18 @@ def _replay_transport(recorded: Sequence[dict[str, Any]], label: str) -> Transpo
 
 
 def replay(scenario_id: str, prompt_id: str = DEFAULT_PROMPT_ID, *, recordings_dir: Path = RECORDINGS_DIR,
-           prompts_dir: Path = PROMPTS_DIR) -> AgentRun:  # fmt: skip
-    """The recorded run of one scenario, with no model call. Raises `MissingRecording` or `ReplayMismatch`."""
+           prompts_dir: Path = PROMPTS_DIR, output_format: dict[str, Any] | None = None) -> AgentRun:  # fmt: skip
+    """The recorded run of one scenario, with no model call. Raises `MissingRecording` or `ReplayMismatch`.
+
+    `output_format` must be the one the recording was made with (none for a plain run): it is part of every
+    request, so another one is a `ReplayMismatch` on the first turn.
+    """
     path = recording_path(scenario_id, prompt_id, recordings_dir)
     system = load_prompt(prompt_id, prompts_dir)
     key = recording_key(system, tool_definitions(), scenario_id)
     recorded = _load_recording(path, key)
-    calls, turns = _drive(scenario_id, system, _replay_transport(recorded, f"{prompt_id}/{scenario_id}"))
+    send = _replay_transport(recorded, f"{prompt_id}/{scenario_id}")
+    calls, turns = _drive(scenario_id, system, send, output_format)
     if len(turns) != len(recorded):
         raise ReplayMismatch(f"{prompt_id}/{scenario_id}: the loop made {len(turns)} turns, {len(recorded)} recorded")
     return _as_run(scenario_id, prompt_id, key, calls, turns)
@@ -312,24 +325,26 @@ def _save(path: Path, key: RecordingKey, turns: Sequence[dict[str, Any]], usage:
 
 
 def record(scenario_id: str, prompt_id: str = DEFAULT_PROMPT_ID, *, send: Transport | None = None,
-           recordings_dir: Path = RECORDINGS_DIR, prompts_dir: Path = PROMPTS_DIR) -> AgentRun:  # fmt: skip
+           recordings_dir: Path = RECORDINGS_DIR, prompts_dir: Path = PROMPTS_DIR,
+           output_format: dict[str, Any] | None = None) -> AgentRun:  # fmt: skip
     """Run one scenario against the model and write its recording. Only when TRIAGE_MODE=live."""
     if mode() != "live":
         raise LoopError("recording calls a live model; it runs only with TRIAGE_MODE=live")
     path = recording_path(scenario_id, prompt_id, recordings_dir)
     system = load_prompt(prompt_id, prompts_dir)
     key = recording_key(system, tool_definitions(), scenario_id)
-    calls, turns = _drive(scenario_id, system, send or live_transport())
+    calls, turns = _drive(scenario_id, system, send or live_transport(), output_format)
     run = _as_run(scenario_id, prompt_id, key, calls, turns)
     _save(path, key, turns, run.usage)
     return run
 
 
 def run(scenario_id: str, prompt_id: str = DEFAULT_PROMPT_ID, *, recordings_dir: Path = RECORDINGS_DIR,
-        prompts_dir: Path = PROMPTS_DIR) -> AgentRun:  # fmt: skip
+        prompts_dir: Path = PROMPTS_DIR, output_format: dict[str, Any] | None = None) -> AgentRun:  # fmt: skip
     """Replay, unless TRIAGE_MODE=live, in which case call the model and record."""
     action = record if mode() == "live" else replay
-    return action(scenario_id, prompt_id, recordings_dir=recordings_dir, prompts_dir=prompts_dir)
+    return action(scenario_id, prompt_id, recordings_dir=recordings_dir, prompts_dir=prompts_dir,
+                  output_format=output_format)  # fmt: skip
 
 
 # ---------------------------------------------------------------- command line
