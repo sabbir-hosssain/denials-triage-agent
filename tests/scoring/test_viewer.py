@@ -33,8 +33,10 @@ import yaml
 from scoring import report as scoring_report
 from scoring import run as scoring_run
 from scoring.metrics import Ratio, Scores
+from triage import cli as triage_cli
 from triage import schema
 from triage.agent import grounding as agent_grounding
+from triage.agent import loop as agent_loop
 from triage.agent import output as agent_output
 from triage.baseline import corpus
 from triage.schema import ProposalClaim, ToolCallRecord, TriageProposal
@@ -860,6 +862,97 @@ def test_the_name_check_reads_what_the_agent_pages_show(agent_site: Path, agent_
     raw = (agent_site / "scenarios" / f"{run.proposal.scenario_id}.html").read_text()
     leaky = raw.replace(viewer_build.esc(run.proposal.claims[0].statement), universe_names()[-1])
     assert leaky != raw and names_in(leaky) and not names_in(raw)
+
+
+# ---------------------------------------------------------------- fail closed: no page for a run that cannot be read
+
+
+def prompt_without_every_recording() -> str:
+    """A prompt of this tree whose recordings do not cover the corpus, found here and not named."""
+    for prompt in sorted(path.stem for path in (ROOT / "prompts").glob("*.md")):
+        recorded = {path.stem for path in (ROOT / "recordings" / prompt).glob("S-*.json")}
+        if recorded and not set(ALL_IDS) <= recorded:
+            return prompt
+    raise AssertionError("every prompt has a recording for every scenario; this test needs one that does not")
+
+
+def test_a_scenario_with_no_recording_stops_the_build_and_nothing_is_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Invariant 5: a missing recording is a failure, never a page that says "no run" or a page left out."""
+    prompt = prompt_without_every_recording()
+    missing = [sid for sid in ALL_IDS if not (ROOT / "recordings" / prompt / f"{sid}.json").exists()]
+    monkeypatch.setattr(scoring_run, "agent_prompt_id", lambda: prompt)
+    out = tmp_path / "out"
+    with pytest.raises(agent_loop.MissingRecording) as raised:
+        viewer_build.main(["--out", str(out)])
+    assert any(sid in str(raised.value) for sid in missing)
+    assert site_files(out) == []
+
+
+def _other_proposal(trace: dict) -> dict:
+    return trace | {"proposal": trace["proposal"] | {"rationale": "Another answer."}}
+
+
+def _one_call_fewer(trace: dict) -> dict:
+    return trace | {"tool_calls": trace["tool_calls"][:-1]}
+
+
+TAMPERINGS = {
+    "another proposal": _other_proposal,
+    "another source": lambda trace: trace | {"origin": "fallback" if trace["origin"] == "model" else "model"},
+    "a plain run": lambda trace: trace | {"origin": "plain_run"},
+    "a call fewer": _one_call_fewer,
+    "another model": lambda trace: trace | {"model": trace["model"] + "-other"},
+}
+
+
+@pytest.mark.parametrize("what", sorted(TAMPERINGS))
+def test_a_trace_that_disagrees_with_the_entry_points_stops_the_build_and_nothing_is_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, what: str
+) -> None:
+    """The evidence shown must belong to the answer shown: proposal, source, call count and model all agree."""
+    real = viewer_build._traced
+    monkeypatch.setattr(viewer_build, "_traced", lambda sid, prompt: TAMPERINGS[what](dict(real(sid, prompt))))
+    out = tmp_path / "out"
+    with pytest.raises(viewer_build.ReplayDisagrees) as raised:
+        viewer_build.main(["--out", str(out)])
+    assert re.search(r"S-\d{3}", str(raised.value))  # it names the scenario
+    assert site_files(out) == []
+
+
+def test_an_untouched_trace_agrees_so_the_disagreement_tests_fail_for_their_tampering_only(
+    agent_runs: tuple[AgentRun, ...], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = viewer_build._traced
+    monkeypatch.setattr(viewer_build, "_traced", lambda sid, prompt: dict(real(sid, prompt)))
+    assert viewer_build.load_agent_runs() == agent_runs
+
+
+def test_a_trace_command_that_fails_stops_the_build_and_nothing_is_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(triage_cli, "main", lambda argv=None: 1)
+    out = tmp_path / "out"
+    with pytest.raises(viewer_build.ReplayDisagrees):
+        viewer_build.main(["--out", str(out)])
+    assert site_files(out) == []
+
+
+def test_in_live_mode_with_no_key_the_build_still_replays_and_calls_nothing(
+    tmp_path: Path, agent_site: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Invariant 5: the viewer has no live path. TRIAGE_MODE=live changes nothing; no key, no connection."""
+    monkeypatch.setenv("TRIAGE_MODE", "live")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(socket.socket, "connect", _no_network)
+    monkeypatch.setattr(socket, "create_connection", _no_network)
+    assert agent_loop.mode() == "live"  # the agent's loop does see the setting
+    with pytest.raises(AssertionError, match="network"):
+        socket.create_connection(("127.0.0.1", 9))  # and a connection attempt would be caught
+    out = tmp_path / "out"
+    assert viewer_build.main(["--out", str(out)]) == 0
+    assert generated_files(out) == generated_files(agent_site)
 
 
 @pytest.mark.parametrize("which", ["agent_site", "committed"])
