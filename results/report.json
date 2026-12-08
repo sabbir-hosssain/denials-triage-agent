@@ -16,6 +16,8 @@
     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
     "read": "2026-12-08",
     "label": "estimate from list prices, not a billed amount",
+    "supplied_by": "the orchestrator of story #38",
+    "verified_by_builder": false,
     "usd_per_million_tokens": {
       "input_tokens": "2.00",
       "output_tokens": "10.00",
@@ -916,6 +918,23 @@
       "test": true,
       "dev": true
     }
+  },
+  "margin": {
+    "split": "test",
+    "n": 14,
+    "agent_right_baseline_wrong": [
+      "S-001",
+      "S-022"
+    ],
+    "dollars_gained": [
+      "220.00",
+      "1480.60"
+    ],
+    "baseline_right_agent_wrong": [],
+    "dollars_lost": [
+      "0",
+      "1480.60"
+    ]
   },
   "splits": {
     "test": {

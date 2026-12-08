@@ -14,7 +14,8 @@ from collections.abc import Mapping
 from decimal import Decimal
 
 PRICE_SOURCE = "https://platform.claude.com/docs/en/about-claude/pricing"
-PRICE_READ = "2026-12-08"  # the day the page was read; the page carries no "last updated" date
+PRICE_READ = "2026-12-08"  # the day the orchestrator had the page fetched; the page carries no "last updated" date
+PRICE_SUPPLIED_BY = "the orchestrator of story #38"  # who read the page and gave the four prices below
 LABEL = "estimate from list prices, not a billed amount"
 PER = Decimal(1_000_000)
 
@@ -22,7 +23,10 @@ PER = Decimal(1_000_000)
 TOKEN_FIELDS: tuple[str, ...] = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 
 # USD per million tokens, per model. Cache writes are the 5-minute kind (the loop sends a plain `ephemeral`).
-# STATED by the orchestrator for story #38 from PRICE_SOURCE as read on PRICE_READ.
+# STATED by the orchestrator for story #38, who had PRICE_SOURCE fetched on PRICE_READ (row "Claude Sonnet 5.5":
+# base input 2, 5-minute cache writes 2.50, cache hits 0.10, output 10 per million tokens; the page itself points
+# to claude.com/pricing as the most current source). The builder who wrote this file did not open the page: the
+# four figures are not verified here against it.
 USD_PER_MILLION_TOKENS: dict[str, dict[str, Decimal]] = {
     "claude-sonnet-5-5": {
         "input_tokens": Decimal("2.00"),

@@ -135,6 +135,49 @@ def test_the_prices_in_the_report_are_the_cost_tables() -> None:
     assert {k: D(v) for k, v in pricing["usd_per_million_tokens"].items()} == table
     assert (pricing["model"], pricing["source"], pricing["read"]) == (loop.MODEL, cost.PRICE_SOURCE, cost.PRICE_READ)
     assert pricing["label"] == cost.LABEL
+    assert (pricing["supplied_by"], pricing["verified_by_builder"]) == (cost.PRICE_SUPPLIED_BY, False)
+
+
+def test_the_page_says_who_supplied_the_prices_and_that_the_builder_did_not_verify_them() -> None:
+    page = " ".join(REPORT_MD.read_text().split())
+    assert cost.PRICE_SUPPLIED_BY in page and cost.PRICE_SOURCE in page and cost.PRICE_READ in page
+    assert "did not open the page" in page and "not verified" in page
+    assert "orchestrator" in cost.PRICE_SUPPLIED_BY
+
+
+# ---------------------------------------------------------------- the margin over the baseline (test split)
+
+
+def margin_from_rows() -> dict[str, Any]:
+    rows = stored()["splits"]["test"]["rows"]
+    total = by("baseline", "test")["dollar_weighted_route_accuracy"]["denominator"]
+    gained = [r for r in rows if r["agent"]["route_ok"] and not r["baseline"]["route_ok"]]
+    lost = [r for r in rows if r["baseline"]["route_ok"] and not r["agent"]["route_ok"]]
+    dollars = lambda found: [str(sum((D(r["dollars_at_stake"]) for r in found), D(0))), total]
+    return {"split": "test", "n": SIZES["test"],
+            "agent_right_baseline_wrong": [r["scenario_id"] for r in gained], "dollars_gained": dollars(gained),
+            "baseline_right_agent_wrong": [r["scenario_id"] for r in lost], "dollars_lost": dollars(lost)}  # fmt: skip
+
+
+def test_the_margin_block_is_the_routes_where_the_two_systems_differ_and_their_dollars() -> None:
+    margin = stored()["margin"]
+    assert margin == margin_from_rows()
+    agent, baseline = (by(system, "test")["dollar_weighted_route_accuracy"] for system in ("agent", "baseline"))
+    assert D(agent["numerator"]) - D(baseline["numerator"]) == D(margin["dollars_gained"][0]) - D(margin["dollars_lost"][0])
+
+
+def test_the_page_states_the_whole_margin_beside_the_gate_4_statement() -> None:
+    margin = margin_from_rows()
+    lines = [ln for ln in REPORT_MD.read_text().splitlines() if "whole margin" in ln]
+    assert len(lines) == 1
+    line = lines[0]
+    assert "gate 4" in line and "by construction" in line and tag("test") in line
+    assert f"{len(margin['agent_right_baseline_wrong'])} route" in line
+    assert all(sid in line for sid in margin["agent_right_baseline_wrong"] + margin["baseline_right_agent_wrong"])
+    assert f"{margin['dollars_gained'][0]}/{margin['dollars_gained'][1]}" in line
+    assert f"{margin['dollars_lost'][0]}/{margin['dollars_lost'][1]}" in line
+    rc = [by(system, "test")["root_cause_top1"] for system in ("agent", "baseline")]
+    assert all(f"{r['numerator']}/{r['denominator']}" in line for r in rc)
 
 
 # ---------------------------------------------------------------- the rows, from replay
@@ -494,6 +537,30 @@ def test_the_page_states_its_limits() -> None:
                   "estimate", "list prices", "not a billed amount", "decisions/32.md"):  # fmt: skip
         assert words in page, words
     assert f"{sum(SIZES.values())} synthetic scenarios" in page
+
+
+def limits_section() -> str:
+    parts = REPORT_MD.read_text().split("\n## ")
+    return " ".join(next(part for part in parts if part.startswith("Limits")).split())
+
+
+def test_the_limits_say_the_test_split_is_spent() -> None:
+    limits = limits_section()
+    assert "the test split is spent" in limits.lower()
+    assert f"these {SIZES['test']} scenarios" in limits and "no longer a held-out result" in limits
+
+
+def test_the_claims_about_the_corpus_and_the_baseline_name_their_sources() -> None:
+    limits = limits_section()
+    for words, source in (("hand-built", "data/labels_card.md"), ("invented", "data/labels_card.md"),
+                          ("frozen", "STATE.md"), ("strengthened before the test run", "SPEC §10")):  # fmt: skip
+        lines = [part for part in limits.split(" - **") if words in part]
+        assert lines, words
+        assert all(source in part for part in lines), (words, source)
+    card = (ROOT / "data" / "labels_card.md").read_text()
+    assert "hand-built" in card and "invented" in card
+    assert "strengthened before the test run" in (ROOT / "docs" / "SPEC.md").read_text()
+    assert "fixed before any agent run" not in limits
 
 
 # ---------------------------------------------------------------- nothing private in results/

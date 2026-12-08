@@ -187,6 +187,21 @@ def _soft(by: dict[tuple[str, str], Scores]) -> dict[str, Any]:
     return {"abstention_recall_min": str(minimum), "met": met}
 
 
+def _margin(block: dict[str, Any], by: dict[tuple[str, str], Scores]) -> dict[str, Any]:
+    """Where agent and baseline differ on route on the test split, and the dollars at stake on those scenarios.
+    This is the whole difference in dollar-weighted route accuracy that gate 4 compares."""
+    total = str(by[BASELINE, usage.SPLIT].dollar_weighted_route_accuracy.denominator)
+    gained = [r for r in block["rows"] if r[AGENT]["route_ok"] and not r[BASELINE]["route_ok"]]
+    lost = [r for r in block["rows"] if r[BASELINE]["route_ok"] and not r[AGENT]["route_ok"]]
+
+    def dollars(rows: Sequence[dict[str, Any]]) -> list[str]:
+        return [str(sum((Decimal(r["dollars_at_stake"]) for r in rows), Decimal(0))), total]
+
+    return {"split": usage.SPLIT, "n": block["n"],
+            "agent_right_baseline_wrong": [r["scenario_id"] for r in gained], "dollars_gained": dollars(gained),
+            "baseline_right_agent_wrong": [r["scenario_id"] for r in lost], "dollars_lost": dollars(lost)}  # fmt: skip
+
+
 def build(*, rescore: Callable[[], str] | None = None) -> dict[str, Any]:
     """The whole report as JSON-ready builtins, from this checkout's recordings, labels and usage log."""
     prompt_id, model = scoring_run.agent_prompt_id(), scoring_run.agent_model()
@@ -196,6 +211,7 @@ def build(*, rescore: Callable[[], str] | None = None) -> dict[str, Any]:
     found = gates.evaluate(gates.load_hard(), tree=gates.inspect_tree(ROOT), scores=results, first=first,
                            second=(rescore or scoring_run.rescore_in_fresh_process)())  # fmt: skip
     sizes = {split: by[BASELINE, split].scenarios for split in scoring_run.SPLITS}
+    splits = {split: _split_block(split, prompt_id, by) for split in SPLITS}
     return {
         "story": usage.STORY,
         "prompt_id": prompt_id,
@@ -203,12 +219,14 @@ def build(*, rescore: Callable[[], str] | None = None) -> dict[str, Any]:
         "corpus": {"scenarios": sum(sizes.values()), **sizes},
         "runs": {"recorded_per_scenario": 1, "variance_per_test_scenario": usage.VARIANCE_RUNS},
         "pricing": {"model": model, "source": cost.PRICE_SOURCE, "read": cost.PRICE_READ, "label": cost.LABEL,
+                    "supplied_by": cost.PRICE_SUPPLIED_BY, "verified_by_builder": False,
                     "usd_per_million_tokens": {k: str(v) for k, v in cost.USD_PER_MILLION_TOKENS[model].items()}},
         "scores": json.loads(first)["scores"],
         "gates": [r.model_dump(mode="json") for r in found],
         "gates_failed": gates.failed(found),
         "soft": _soft(by),
-        "splits": {split: _split_block(split, prompt_id, by) for split in SPLITS},
+        "margin": _margin(splits[usage.SPLIT], by),
+        "splits": splits,
         "variance": _variance(prompt_id, results),
         "usage": _usage_block(usage.load(), model),
     }  # fmt: skip
@@ -292,9 +310,22 @@ class _Page:
             "remittances, payers or savings (see Limits). Every figure is written with its split and size."),
             "",
             (f"{verdict} {GATE4_WHY} So gate 4 asks only for a root-cause score at least equal to the baseline's, "
-            "and for a dollar-weighted route accuracy strictly above it."),
+            f"and for a dollar-weighted route accuracy strictly above it. {self.margin()}"),
             "",
         ]  # fmt: skip
+
+    def margin(self) -> str:
+        """How much separates the two systems on the test split: said beside the gate 4 statement, same line."""
+        m, tag = self.r["margin"], self.tag(self.r["margin"]["split"])
+        mine, theirs = (self.scores[system, m["split"]]["root_cause_top1"] for system in (AGENT, BASELINE))
+        gained, lost = m["agent_right_baseline_wrong"], m["baseline_right_agent_wrong"]
+        return (f"On root cause the agent scores {mine['numerator']}/{mine['denominator']} and the baseline "
+                f"{theirs['numerator']}/{theirs['denominator']} ({tag}). The agent's whole margin over the baseline "
+                f"on the test split is {len(gained)} route{'' if len(gained) == 1 else 's'}: the agent is right and "
+                f"the baseline wrong on {', '.join(gained) or 'no scenario'}, {m['dollars_gained'][0]}/"
+                f"{m['dollars_gained'][1]} of the dollars at stake ({tag}); the baseline is right and the agent wrong "
+                f"on {', '.join(lost) or 'no scenario'}, {m['dollars_lost'][0]}/{m['dollars_lost'][1]} of the dollars "
+                f"at stake ({tag}). On every other test scenario the two give routes that score the same.")  # fmt: skip
 
     def gate_table(self) -> list[str]:
         rows = []
@@ -448,9 +479,11 @@ class _Page:
             (f"Token counts are the API's own, as each recording stores them. Every dollar figure in this report is "
             f"an {p['label']}: tokens times the list price of `{p['model']}` in USD per million tokens (input "
             f"{prices['input_tokens']}, output {prices['output_tokens']}, 5-minute cache write "
-            f"{prices['cache_creation_input_tokens']}, cache read {prices['cache_read_input_tokens']}; source "
-            f"{p['source']}, read {p['read']}; the page carries no last-updated date). It is computed by "
-            "`scoring/cost.py`, never by the agent."),
+            f"{prices['cache_creation_input_tokens']}, cache read {prices['cache_read_input_tokens']}). "
+            f"The four prices were supplied by {p['supplied_by']}, who had {p['source']} fetched on {p['read']}; that "
+            "page carries no last-updated date and itself points to claude.com/pricing as the most current source. "
+            "The builder of this report did not open the page, so the prices are not verified here against it. The "
+            "estimate is computed by `scoring/cost.py`, never by the agent."),
             "",
             *_table(("Pass", "Recordings kept", "API turns", "Input", "Output", "Cache read", "Cache write",
                      "Estimated cost"), rows),
@@ -472,10 +505,14 @@ class _Page:
         return [
             "## Limits",
             "",
-            (f"- **Small and synthetic.** {c['scenarios']} synthetic scenarios, hand-built, with fictional payers "
-            f"(SH Plan A, B and C), a fictional provider and invented patients. On the test split ({self.tag('test')}) "
-            "one scenario moves an accuracy by about seven points. This is no claim about real-world remittances, "
-            "about TR3 conformance, or about operational savings (SPEC §12)."),
+            (f"- **Small and synthetic.** {c['scenarios']} synthetic scenarios with fictional payers (SH Plan A, B and "
+            "C). The corpus's own card, data/labels_card.md, calls it \"small and hand-built\" and says its "
+            f"providers, patients, payers and payer rules are invented. On the test split ({self.tag('test')}) one "
+            "scenario moves an accuracy by about seven points. This is no claim about real-world remittances, about "
+            "TR3 conformance, or about operational savings (SPEC §12)."),
+            (f"- **The test split is spent.** It was held out until this report and has now been run and read. Any "
+            f"later change to the prompt, the tools, the checker or the scorer that is scored on these {c['test']} "
+            f"scenarios ({self.tag('test')}) is no longer a held-out result, and must be reported as such."),
             (f"- **Why the baseline's root cause is perfect.** {GATE4_WHY} A baseline tie on root cause is therefore "
             "the ceiling, and the comparison that carries information is the route: choosing it can need evidence "
             "beyond the codes (prior claims, coverage dates, the payer's rule), which the baseline does not read."),
@@ -504,8 +541,11 @@ class _Page:
             "It counts as the agent's answer and as an abstention, and it passes the grounding checker by "
             "construction (fixed words, the tool's amount). So the grounding pass rate is read beside the fallback "
             "count: only with no fallback is every grounded proposal the model's own."),
-            ("- **The baseline is frozen and strengthened.** It was fixed before any agent run on the test split "
-            "(traps by group code, multi-class claims and unmapped codes escalate)."),
+            ("- **The baseline.** SPEC §10 says the baseline is \"strengthened before the test run\" (traps by group "
+            "code; multi-class claims and unmapped codes escalate). STATE.md records it as frozen after its own "
+            "test run and gives its figures from the reviewer's verdict on PR #82; decisions/36.md lists the same "
+            "figures, and decisions/37.md, written after them, records that no agent existed on main yet. This "
+            "report did not re-derive that history; it ran the frozen baseline again, and its figures are the same."),
             f"- **Cost.** Every dollar figure is an {self.r['pricing']['label']}.",
             ("- **Evidence labels.** `expected_evidence` in the labels is not scored here; only root cause, route, "
             "the denial flag on trap scenarios, abstention and grounding are."),
