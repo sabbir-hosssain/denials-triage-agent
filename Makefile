@@ -4,5 +4,5 @@ oracle: ; @if [ -d data/x12 ] || [ -d tests/fixtures/x12 ]; then uv run pytest -
 score:  ; @if [ -f scoring/run.py ]; then TRIAGE_MODE=replay uv run python -m scoring.run --mode replay; else echo "make score: placeholder until E5.2 adds scoring/run.py"; fi
 demo:   ; uv sync && TRIAGE_MODE=replay uv run triage demo
 traces: ; TRIAGE_MODE=replay uv run triage trace
-viewer: ; TRIAGE_MODE=replay uv run triage trace && uv run python -m http.server 8000 -d viewer
+viewer: ; uv run python -m viewer.build && uv run python -m http.server 8000 -d viewer -b 127.0.0.1
 test:   ; uv run pytest -q

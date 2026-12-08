@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-032: denials triage replay</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a href="../index.html">All scenarios</a> <a href="S-031.html">Previous (S-031)</a> <a href="S-033.html">Next (S-033)</a></nav>
+<h1>S-032</h1>
+<section id="scenario">
+<h2>1. Scenario</h2>
+<dl>
+<dt>Scenario</dt><dd><code>S-032</code></dd>
+<dt>Split</dt><dd>dev</dd>
+<dt>Payer ID</dt><dd><code>SH-PLAN-B</code></dd>
+<dt>Claim ID</dt><dd><code>TH-0032</code></dd>
+<dt>What happened</dt><dd>A new-patient telehealth visit billed with a member ID that has one digit too few.</dd>
+</dl>
+</section>
+<section id="remit">
+<h2>2. The payer's answer: 835 view</h2>
+<h3>277CA acknowledgment</h3>
+<dl>
+<dt>Front end</dt><dd>rejected</dd>
+<dt>Status category</dt><dd><code>A7</code> <span class="gist">Rejected for invalid information</span></dd>
+<dt>Status code</dt><dd><code>33</code> <span class="gist">Subscriber ID not found for this subscriber</span></dd>
+<dt>Message</dt><dd>SH Plan B rejected the claim before processing (rule B-04): the member ID is not in the format this payer issues.</dd>
+<dt>Total charge</dt><dd><span class="money">150.00</span></dd>
+<dt>Payer claim reference</dt><dd>none</dd>
+</dl>
+<h3>835 remittance</h3>
+<p class="notice">No 835 exists for this scenario: the 277CA did not accept the claim, so the payer never processed it.</p>
+</section>
+<section id="proposal">
+<h2>3. Proposal with cited evidence</h2>
+<dl>
+<dt>Proposal by</dt><dd>the model's own proposal</dd>
+<dt>Is a denial</dt><dd>no</dd>
+<dt>Root cause</dt><dd><code>frontend_rejection</code></dd>
+<dt>Route</dt><dd><code>correct_and_resubmit</code></dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Dollars at stake</dt><dd><span class="money">150.00</span> (copied from a tool result)</dd>
+<dt>Rationale</dt><dd>The payer rejected the claim at its front-end edit before processing, so this is not a denial and no remittance exists. The billed member ID does not match the format the payer issues, and no patient holds that ID. Correct the member ID from the patient&#x27;s insurance card or eligibility check, then resubmit the claim. Appeal and write-off do not apply because nothing was adjudicated.</dd>
+<dt>Checks</dt><dd><span class="right">grounding check: passed</span> <span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+<h3>Statements and their evidence</h3>
+<table>
+<thead><tr><th>Statement</th><th>Cited tool call</th></tr></thead>
+<tbody>
+<tr><td>The acknowledgment shows the claim was not accepted: SH Plan B rejected it before processing under rule B-04 because the member ID is not in the format this payer issues. Status category A7, status code 33.</td><td><a href="#tc-001">tc-001</a></td></tr>
+<tr><td>No remittance exists for this claim, so it was not processed.</td><td><a href="#tc-002">tc-002</a></td></tr>
+<tr><td>Rule B-04 requires member IDs to be the letter B and eight digits, pattern B[0-9]{8}.</td><td><a href="#tc-005">tc-005</a></td></tr>
+<tr><td>The submitted claim billed SH-PLAN-B with member ID B2000002, which is the letter B followed by only seven digits.</td><td><a href="#tc-004">tc-004</a></td></tr>
+<tr><td>Status code 33 means subscriber ID not found for this subscriber.</td><td><a href="#tc-006">tc-006</a></td></tr>
+<tr><td>No patient holds the billed member ID, so the ID cannot be matched to a coverage record.</td><td><a href="#tc-007">tc-007</a></td></tr>
+<tr><td>The amount at stake is 150.00, based on the rejected total charge.</td><td><a href="#tc-003">tc-003</a></td></tr>
+</tbody>
+</table>
+<h3>Tool calls of this run</h3>
+<div class="call" id="tc-001">
+<h4><code>tc-001</code> <code>get_acknowledgment</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-032&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;accepted&quot;: false,
+  &quot;claim_id&quot;: &quot;TH-0032&quot;,
+  &quot;message&quot;: &quot;SH Plan B rejected the claim before processing (rule B-04): the member ID is not in the format this payer issues.&quot;,
+  &quot;payer_claim_ref&quot;: null,
+  &quot;status_category&quot;: &quot;A7&quot;,
+  &quot;status_code&quot;: &quot;33&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;150.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-002">
+<h4><code>tc-002</code> <code>get_remit_claim</code> <span class="gist">(cited, returned an error)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-032&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;NOT_FOUND&quot;,
+    &quot;message&quot;: &quot;S-032 has no 835: the claim was not processed, so no remit exists&quot;
+  }
+}</pre>
+</div>
+<div class="call" id="tc-003">
+<h4><code>tc-003</code> <code>compute_dollars_at_stake</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-032&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;basis&quot;: &quot;277CA rejected: total_charge&quot;,
+  &quot;dollars_at_stake&quot;: &quot;150.00&quot;,
+  &quot;scenario_id&quot;: &quot;S-032&quot;
+}</pre>
+</div>
+<div class="call" id="tc-004">
+<h4><code>tc-004</code> <code>get_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;claim_id&quot;: &quot;TH-0032&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;billing_provider&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Fairview&quot;,
+      &quot;line1&quot;: &quot;100 Sample Row&quot;,
+      &quot;state&quot;: &quot;OH&quot;,
+      &quot;zip&quot;: &quot;44000&quot;
+    },
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;BP-001&quot;,
+    &quot;npi_like&quot;: &quot;1000000001&quot;,
+    &quot;role&quot;: &quot;billing_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: &quot;900000001&quot;
+  },
+  &quot;claim_id&quot;: &quot;TH-0032&quot;,
+  &quot;coverage&quot;: {
+    &quot;effective_from&quot;: &quot;2025-01-01&quot;,
+    &quot;effective_to&quot;: null,
+    &quot;is_primary&quot;: true,
+    &quot;member_id&quot;: &quot;B2000002&quot;,
+    &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+    &quot;plan_type&quot;: &quot;medicaid_mco&quot;,
+    &quot;synthetic&quot;: true
+  },
+  &quot;diagnoses&quot;: [
+    &quot;F41.1&quot;,
+    &quot;Z00.00&quot;
+  ],
+  &quot;frequency_code&quot;: &quot;1&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;charge&quot;: &quot;150.00&quot;,
+      &quot;diagnosis_pointers&quot;: [
+        1
+      ],
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;procedure_code&quot;: &quot;ZZ001&quot;,
+      &quot;service_date&quot;: &quot;2026-04-14&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;patient&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Marlow&quot;,
+      &quot;line1&quot;: &quot;32 Test Lane&quot;,
+      &quot;state&quot;: &quot;TX&quot;,
+      &quot;zip&quot;: &quot;75001&quot;
+    },
+    &quot;birth_date&quot;: &quot;2001-08-16&quot;,
+    &quot;id&quot;: &quot;PT-0010&quot;,
+    &quot;npi_like&quot;: null,
+    &quot;role&quot;: &quot;patient&quot;,
+    &quot;sex&quot;: &quot;M&quot;,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;prior_auth_ref&quot;: null,
+  &quot;rendering_provider&quot;: {
+    &quot;address&quot;: null,
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;RP-002&quot;,
+    &quot;npi_like&quot;: &quot;1000000003&quot;,
+    &quot;role&quot;: &quot;rendering_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;submitted_on&quot;: &quot;2026-04-18&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;150.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-005">
+<h4><code>tc-005</code> <code>get_payer_rules</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+  &quot;rule_type&quot;: null
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+  &quot;rules&quot;: [
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A6&quot;,
+        &quot;status_code&quot;: &quot;562&quot;
+      },
+      &quot;field&quot;: &quot;rendering_provider&quot;,
+      &quot;id&quot;: &quot;B-03&quot;,
+      &quot;note&quot;: &quot;Rendering provider is required.&quot;,
+      &quot;type&quot;: &quot;frontend_required_field&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A7&quot;,
+        &quot;status_code&quot;: &quot;33&quot;
+      },
+      &quot;id&quot;: &quot;B-04&quot;,
+      &quot;note&quot;: &quot;Member IDs are the letter B and eight digits.&quot;,
+      &quot;pattern&quot;: &quot;B[0-9]{8}&quot;,
+      &quot;type&quot;: &quot;frontend_member_id_format&quot;
+    },
+    {
+      &quot;emit_after&quot;: {
+        &quot;carc&quot;: &quot;27&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;emit_before&quot;: {
+        &quot;carc&quot;: &quot;26&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-05&quot;,
+      &quot;note&quot;: &quot;Coverage must be active on the service date.&quot;,
+      &quot;type&quot;: &quot;coverage_window&quot;
+    },
+    {
+      &quot;days&quot;: 3,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;18&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-06&quot;,
+      &quot;note&quot;: &quot;Same patient, procedure and service date within 3 days of an earlier claim is a duplicate.&quot;,
+      &quot;type&quot;: &quot;duplicate_window_days&quot;
+    },
+    {
+      &quot;days&quot;: 120,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;29&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-07&quot;,
+      &quot;note&quot;: &quot;Claims are due within 120 days of the service date.&quot;,
+      &quot;type&quot;: &quot;timely_filing_days&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;A1&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;MA04&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;B-08&quot;,
+      &quot;note&quot;: &quot;Medicaid pays last: denies when another coverage is primary.&quot;,
+      &quot;type&quot;: &quot;cob_secondary&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ010&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;197&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-09&quot;,
+      &quot;note&quot;: &quot;Behavioural health sessions need prior authorization.&quot;,
+      &quot;type&quot;: &quot;prior_auth_required&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ011&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;16&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;M51&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;B-10&quot;,
+      &quot;note&quot;: &quot;The interactive complexity add-on needs a modifier.&quot;,
+      &quot;requires&quot;: &quot;modifier&quot;,
+      &quot;type&quot;: &quot;requires_info&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;G0136&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;204&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-11&quot;,
+      &quot;note&quot;: &quot;Not covered by the member&#x27;s current plan.&quot;,
+      &quot;type&quot;: &quot;non_covered_codes&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;G0447&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;96&quot;,
+        &quot;group&quot;: &quot;PR&quot;,
+        &quot;rarcs&quot;: [
+          &quot;N130&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;B-12&quot;,
+      &quot;note&quot;: &quot;Obesity counselling is not covered; the member may agree in advance to pay (group PR).&quot;,
+      &quot;type&quot;: &quot;non_covered_codes&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;236&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;N20&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;B-13&quot;,
+      &quot;note&quot;: &quot;A short and a long visit on the same day are not paid together.&quot;,
+      &quot;pairs&quot;: [
+        {
+          &quot;included&quot;: &quot;ZZ003&quot;,
+          &quot;primary&quot;: &quot;ZZ004&quot;
+        },
+        {
+          &quot;included&quot;: &quot;ZZ001&quot;,
+          &quot;primary&quot;: &quot;ZZ002&quot;
+        }
+      ],
+      &quot;type&quot;: &quot;bundling_pairs&quot;
+    },
+    {
+      &quot;allowed&quot;: {
+        &quot;G0136&quot;: &quot;21.00&quot;,
+        &quot;G0442&quot;: &quot;24.00&quot;,
+        &quot;G0443&quot;: &quot;27.00&quot;,
+        &quot;G0444&quot;: &quot;27.00&quot;,
+        &quot;G0447&quot;: &quot;36.00&quot;,
+        &quot;G2211&quot;: &quot;18.00&quot;,
+        &quot;Q3014&quot;: &quot;18.00&quot;,
+        &quot;T1014&quot;: &quot;7.20&quot;,
+        &quot;ZZ001&quot;: &quot;90.00&quot;,
+        &quot;ZZ002&quot;: &quot;132.00&quot;,
+        &quot;ZZ003&quot;: &quot;66.00&quot;,
+        &quot;ZZ004&quot;: &quot;102.00&quot;,
+        &quot;ZZ010&quot;: &quot;114.00&quot;,
+        &quot;ZZ011&quot;: &quot;24.00&quot;,
+        &quot;ZZ020&quot;: &quot;51.00&quot;,
+        &quot;ZZ021&quot;: &quot;72.00&quot;,
+        &quot;ZZ030&quot;: &quot;15.00&quot;
+      },
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;45&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;B-14&quot;,
+      &quot;note&quot;: &quot;Plan B fee schedule: allowed amount per unit.&quot;,
+      &quot;type&quot;: &quot;fee_schedule&quot;
+    }
+  ]
+}</pre>
+</div>
+<div class="call" id="tc-006">
+<h4><code>tc-006</code> <code>lookup_code</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;33&quot;,
+  &quot;code_set&quot;: &quot;claim_status&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;code&quot;: &quot;33&quot;,
+  &quot;code_set&quot;: &quot;claim_status&quot;,
+  &quot;gist&quot;: &quot;Subscriber ID not found for this subscriber&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes&quot;
+}</pre>
+</div>
+<div class="call" id="tc-007">
+<h4><code>tc-007</code> <code>get_coverage</code> <span class="gist">(cited, returned an error)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;member_id&quot;: &quot;B2000002&quot;,
+  &quot;on_date&quot;: &quot;2026-04-14&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;NOT_FOUND&quot;,
+    &quot;message&quot;: &quot;no patient holds the member ID &#x27;B2000002&#x27;&quot;
+  }
+}</pre>
+</div>
+</section>
+<section id="label">
+<h2>4. Label</h2>
+<dl>
+<dt>Root cause</dt><dd><code>frontend_rejection</code></dd>
+<dt>Route</dt><dd><code>correct_and_resubmit</code></dd>
+<dt>Dollars at stake</dt><dd><span class="money">150.00</span> (computed by the generator)</dd>
+<dt>Ambiguous</dt><dd>no</dd>
+<dt>Why</dt><dd>The 277CA rejected the claim for an invalid subscriber ID (A7). The member ID on the claim does not match the 8-digit shape in Plan B&#x27;s rule or the coverage record. Correct the ID and resubmit; this is a rejection, not a denial.</dd>
+<dt>Evidence expected</dt><dd><ul><li><code>get_acknowledgment:accepted</code></li><li><code>get_acknowledgment:status_category</code></li><li><code>get_acknowledgment:status_code</code></li><li><code>get_payer_rules:rules</code></li><li><code>get_claim:coverage.member_id</code></li><li><code>get_coverage:all</code></li></ul></dd>
+<dt>Simulator rules that fired</dt><dd>B-04</dd>
+</dl>
+</section>
+<section id="baseline">
+<h2>5. Baseline</h2>
+<p class="note">The rule-based baseline: codes in, class and route out. It calls no tools.</p>
+<dl>
+<dt>Is a denial</dt><dd>no</dd>
+<dt>Root cause</dt><dd><code>frontend_rejection</code></dd>
+<dt>Route</dt><dd><code>correct_and_resubmit</code></dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Decided by</dt><dd>277CA status category A7</dd>
+<dt>Against the label</dt><dd><span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+</section>
+<footer>Synthetic data only: invented payers, patients and claims. Not for production or real claims. The agent proposes; a billing specialist decides.</footer>
+</body>
+</html>

@@ -309,10 +309,14 @@ class _Page:
             "live to see how much the answers move between runs. Nothing here is a claim about real-world "
             "remittances, payers or savings (see Limits). Every figure is written with its split and size."),
             "",
-            (f"{verdict} {GATE4_WHY} So gate 4 asks only for a root-cause score at least equal to the baseline's, "
-            f"and for a dollar-weighted route accuracy strictly above it. {self.margin()}"),
+            f"{verdict} {self.gate4()}",
             "",
         ]  # fmt: skip
+
+    def gate4(self) -> str:
+        """Why a tie on root cause is the ceiling, what gate 4 therefore asks, and the whole margin."""
+        return (f"{GATE4_WHY} So gate 4 asks only for a root-cause score at least equal to the baseline's, "
+                f"and for a dollar-weighted route accuracy strictly above it. {self.margin()}")  # fmt: skip
 
     def margin(self) -> str:
         """How much separates the two systems on the test split: said beside the gate 4 statement, same line."""
@@ -572,6 +576,12 @@ class _Page:
             lines += self.scenario_table(split)
         lines += [*self.variance(), *self.usage(), *self.limits(), *self.making()]
         return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def gate4_statement(report: dict[str, Any]) -> str:
+    """The page's gate 4 statement on its own, for the viewer: wherever agent and baseline are set side by side,
+    the same words say why the baseline is perfect on root cause and how small the margin is (Gate 2b)."""
+    return _Page(report).gate4()
 
 
 def render(report: dict[str, Any]) -> str:

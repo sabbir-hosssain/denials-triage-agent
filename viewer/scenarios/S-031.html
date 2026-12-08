@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-031: denials triage replay</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a href="../index.html">All scenarios</a> <a href="S-030.html">Previous (S-030)</a> <a href="S-032.html">Next (S-032)</a></nav>
+<h1>S-031</h1>
+<section id="scenario">
+<h2>1. Scenario</h2>
+<dl>
+<dt>Scenario</dt><dd><code>S-031</code></dd>
+<dt>Split</dt><dd>dev</dd>
+<dt>Payer ID</dt><dd><code>SH-PLAN-C</code></dd>
+<dt>Claim ID</dt><dd><code>TH-0031</code></dd>
+<dt>What happened</dt><dd>A short established-patient visit; the claim went out without a rendering provider.</dd>
+</dl>
+</section>
+<section id="remit">
+<h2>2. The payer's answer: 835 view</h2>
+<h3>277CA acknowledgment</h3>
+<dl>
+<dt>Front end</dt><dd>rejected</dd>
+<dt>Status category</dt><dd><code>A6</code> <span class="gist">Rejected for missing information</span></dd>
+<dt>Status code</dt><dd><code>562</code> <span class="gist">Provider identifier (identifies the field in error)</span></dd>
+<dt>Message</dt><dd>SH Plan C rejected the claim before processing (rule C-16): the required field rendering_provider is missing.</dd>
+<dt>Total charge</dt><dd><span class="money">110.00</span></dd>
+<dt>Payer claim reference</dt><dd>none</dd>
+</dl>
+<h3>835 remittance</h3>
+<p class="notice">No 835 exists for this scenario: the 277CA did not accept the claim, so the payer never processed it.</p>
+</section>
+<section id="proposal">
+<h2>3. Proposal with cited evidence</h2>
+<dl>
+<dt>Proposal by</dt><dd>the model's own proposal</dd>
+<dt>Is a denial</dt><dd>no</dd>
+<dt>Root cause</dt><dd><code>frontend_rejection</code></dd>
+<dt>Route</dt><dd><code>correct_and_resubmit</code></dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Dollars at stake</dt><dd><span class="money">110.00</span> (copied from a tool result)</dd>
+<dt>Rationale</dt><dd>The payer rejected the claim at its front-end edits and never processed it, so this is not a denial. The payer&#x27;s rule requires a rendering provider and the submitted claim has none. Add the rendering provider to the claim and send it again. Nothing is owed by the patient and there is no remittance to dispute.</dd>
+<dt>Checks</dt><dd><span class="right">grounding check: passed</span> <span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+<h3>Statements and their evidence</h3>
+<table>
+<thead><tr><th>Statement</th><th>Cited tool call</th></tr></thead>
+<tbody>
+<tr><td>The acknowledgment shows the claim was not accepted: SH Plan C rejected it before processing under rule C-16 because the required field rendering_provider is missing, status category A6, status code 562.</td><td><a href="#tc-001">tc-001</a></td></tr>
+<tr><td>No remittance exists for this claim, so it was never processed.</td><td><a href="#tc-002">tc-002</a></td></tr>
+<tr><td>Payer rule C-16 is a front-end required-field edit for rendering_provider and emits status code 562; the note says the rendering provider is required.</td><td><a href="#tc-005">tc-005</a></td></tr>
+<tr><td>The submitted claim TH-0031 has rendering_provider null, so the required field was absent. The claim&#x27;s one line is ZZ003 with a charge of 110.00.</td><td><a href="#tc-004">tc-004</a></td></tr>
+<tr><td>Status code 562 means provider identifier, and it identifies the field in error.</td><td><a href="#tc-006">tc-006</a></td></tr>
+<tr><td>The amount at stake is 110.00, based on the rejected claim&#x27;s total charge.</td><td><a href="#tc-003">tc-003</a></td></tr>
+</tbody>
+</table>
+<h3>Tool calls of this run</h3>
+<div class="call" id="tc-001">
+<h4><code>tc-001</code> <code>get_acknowledgment</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-031&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;accepted&quot;: false,
+  &quot;claim_id&quot;: &quot;TH-0031&quot;,
+  &quot;message&quot;: &quot;SH Plan C rejected the claim before processing (rule C-16): the required field rendering_provider is missing.&quot;,
+  &quot;payer_claim_ref&quot;: null,
+  &quot;status_category&quot;: &quot;A6&quot;,
+  &quot;status_code&quot;: &quot;562&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-002">
+<h4><code>tc-002</code> <code>get_remit_claim</code> <span class="gist">(cited, returned an error)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-031&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;NOT_FOUND&quot;,
+    &quot;message&quot;: &quot;S-031 has no 835: the claim was not processed, so no remit exists&quot;
+  }
+}</pre>
+</div>
+<div class="call" id="tc-003">
+<h4><code>tc-003</code> <code>compute_dollars_at_stake</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-031&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;basis&quot;: &quot;277CA rejected: total_charge&quot;,
+  &quot;dollars_at_stake&quot;: &quot;110.00&quot;,
+  &quot;scenario_id&quot;: &quot;S-031&quot;
+}</pre>
+</div>
+<div class="call" id="tc-004">
+<h4><code>tc-004</code> <code>get_claim</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;claim_id&quot;: &quot;TH-0031&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;billing_provider&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Fairview&quot;,
+      &quot;line1&quot;: &quot;100 Sample Row&quot;,
+      &quot;state&quot;: &quot;OH&quot;,
+      &quot;zip&quot;: &quot;44000&quot;
+    },
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;BP-001&quot;,
+    &quot;npi_like&quot;: &quot;1000000001&quot;,
+    &quot;role&quot;: &quot;billing_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: &quot;900000001&quot;
+  },
+  &quot;claim_id&quot;: &quot;TH-0031&quot;,
+  &quot;coverage&quot;: {
+    &quot;effective_from&quot;: &quot;2025-01-01&quot;,
+    &quot;effective_to&quot;: null,
+    &quot;is_primary&quot;: true,
+    &quot;member_id&quot;: &quot;C302AB0002&quot;,
+    &quot;payer_id&quot;: &quot;SH-PLAN-C&quot;,
+    &quot;plan_type&quot;: &quot;ma_like&quot;,
+    &quot;synthetic&quot;: true
+  },
+  &quot;diagnoses&quot;: [
+    &quot;F41.1&quot;,
+    &quot;Z00.00&quot;
+  ],
+  &quot;frequency_code&quot;: &quot;1&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;charge&quot;: &quot;110.00&quot;,
+      &quot;diagnosis_pointers&quot;: [
+        1
+      ],
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;procedure_code&quot;: &quot;ZZ003&quot;,
+      &quot;service_date&quot;: &quot;2026-05-19&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;patient&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Easton&quot;,
+      &quot;line1&quot;: &quot;52 Demo Court&quot;,
+      &quot;state&quot;: &quot;CA&quot;,
+      &quot;zip&quot;: &quot;90001&quot;
+    },
+    &quot;birth_date&quot;: &quot;1949-09-09&quot;,
+    &quot;id&quot;: &quot;PT-0016&quot;,
+    &quot;npi_like&quot;: null,
+    &quot;role&quot;: &quot;patient&quot;,
+    &quot;sex&quot;: &quot;M&quot;,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;prior_auth_ref&quot;: null,
+  &quot;rendering_provider&quot;: null,
+  &quot;submitted_on&quot;: &quot;2026-05-23&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</div>
+<div class="call" id="tc-005">
+<h4><code>tc-005</code> <code>get_payer_rules</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-C&quot;,
+  &quot;rule_type&quot;: null
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-C&quot;,
+  &quot;rules&quot;: [
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A6&quot;,
+        &quot;status_code&quot;: &quot;158&quot;
+      },
+      &quot;field&quot;: &quot;patient.birth_date&quot;,
+      &quot;id&quot;: &quot;C-03&quot;,
+      &quot;note&quot;: &quot;Patient date of birth is required.&quot;,
+      &quot;type&quot;: &quot;frontend_required_field&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A6&quot;,
+        &quot;status_code&quot;: &quot;562&quot;
+      },
+      &quot;field&quot;: &quot;rendering_provider&quot;,
+      &quot;id&quot;: &quot;C-16&quot;,
+      &quot;note&quot;: &quot;Rendering provider is required.&quot;,
+      &quot;type&quot;: &quot;frontend_required_field&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A7&quot;,
+        &quot;status_code&quot;: &quot;164&quot;
+      },
+      &quot;id&quot;: &quot;C-05&quot;,
+      &quot;note&quot;: &quot;Member IDs are C, three digits, two letters, four digits.&quot;,
+      &quot;pattern&quot;: &quot;C[0-9]{3}[A-Z]{2}[0-9]{4}&quot;,
+      &quot;type&quot;: &quot;frontend_member_id_format&quot;
+    },
+    {
+      &quot;emit_after&quot;: {
+        &quot;carc&quot;: &quot;27&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;emit_before&quot;: {
+        &quot;carc&quot;: &quot;26&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;C-06&quot;,
+      &quot;note&quot;: &quot;Coverage must be active on the service date.&quot;,
+      &quot;type&quot;: &quot;coverage_window&quot;
+    },
+    {
+      &quot;days&quot;: 7,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;A1&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;M86&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;C-07&quot;,
+      &quot;note&quot;: &quot;Same service already paid within 7 days is denied with a remark code.&quot;,
+      &quot;type&quot;: &quot;duplicate_window_days&quot;
+    },
+    {
+      &quot;days&quot;: 365,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;29&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;C-08&quot;,
+      &quot;note&quot;: &quot;Claims are due within 365 days of the service date.&quot;,
+      &quot;type&quot;: &quot;timely_filing_days&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;22&quot;,
+        &quot;group&quot;: &quot;OA&quot;
+      },
+      &quot;id&quot;: &quot;C-09&quot;,
+      &quot;note&quot;: &quot;Denies a claim sent to Plan C when another coverage is primary.&quot;,
+      &quot;type&quot;: &quot;cob_secondary&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ020&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;197&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;C-10&quot;,
+      &quot;note&quot;: &quot;Remote monitoring setup needs prior authorization.&quot;,
+      &quot;type&quot;: &quot;prior_auth_required&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ021&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;197&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;C-11&quot;,
+      &quot;note&quot;: &quot;Monthly remote monitoring review needs prior authorization.&quot;,
+      &quot;type&quot;: &quot;prior_auth_required&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;G0443&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;204&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;N30&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;C-12&quot;,
+      &quot;note&quot;: &quot;Brief alcohol counselling is not covered by this plan.&quot;,
+      &quot;type&quot;: &quot;non_covered_codes&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;234&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;N20&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;C-13&quot;,
+      &quot;note&quot;: &quot;Setup is not paid on the same day as the monthly review.&quot;,
+      &quot;pairs&quot;: [
+        {
+          &quot;included&quot;: &quot;ZZ020&quot;,
+          &quot;primary&quot;: &quot;ZZ021&quot;
+        }
+      ],
+      &quot;type&quot;: &quot;bundling_pairs&quot;
+    },
+    {
+      &quot;allowed&quot;: {
+        &quot;G0136&quot;: &quot;26.25&quot;,
+        &quot;G0442&quot;: &quot;30.00&quot;,
+        &quot;G0443&quot;: &quot;33.75&quot;,
+        &quot;G0444&quot;: &quot;33.75&quot;,
+        &quot;G0447&quot;: &quot;45.00&quot;,
+        &quot;G2211&quot;: &quot;22.50&quot;,
+        &quot;Q3014&quot;: &quot;22.50&quot;,
+        &quot;T1014&quot;: &quot;9.00&quot;,
+        &quot;ZZ001&quot;: &quot;112.50&quot;,
+        &quot;ZZ002&quot;: &quot;165.00&quot;,
+        &quot;ZZ003&quot;: &quot;82.50&quot;,
+        &quot;ZZ004&quot;: &quot;127.50&quot;,
+        &quot;ZZ010&quot;: &quot;142.50&quot;,
+        &quot;ZZ011&quot;: &quot;30.00&quot;,
+        &quot;ZZ020&quot;: &quot;63.75&quot;,
+        &quot;ZZ021&quot;: &quot;90.00&quot;,
+        &quot;ZZ030&quot;: &quot;18.75&quot;
+      },
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;45&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;C-14&quot;,
+      &quot;note&quot;: &quot;Plan C fee schedule: allowed amount per unit.&quot;,
+      &quot;type&quot;: &quot;fee_schedule&quot;
+    },
+    {
+      &quot;coinsurance_rate&quot;: &quot;0.20&quot;,
+      &quot;deductible&quot;: &quot;40.00&quot;,
+      &quot;emit_coinsurance&quot;: {
+        &quot;carc&quot;: &quot;2&quot;,
+        &quot;group&quot;: &quot;PR&quot;
+      },
+      &quot;emit_deductible&quot;: {
+        &quot;carc&quot;: &quot;1&quot;,
+        &quot;group&quot;: &quot;PR&quot;
+      },
+      &quot;id&quot;: &quot;C-15&quot;,
+      &quot;note&quot;: &quot;Deductible per claim, then 20% coinsurance on the rest of the allowed amount.&quot;,
+      &quot;type&quot;: &quot;cost_share&quot;
+    }
+  ]
+}</pre>
+</div>
+<div class="call" id="tc-006">
+<h4><code>tc-006</code> <code>lookup_code</code> <span class="gist">(cited)</span></h4>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;562&quot;,
+  &quot;code_set&quot;: &quot;claim_status&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;code&quot;: &quot;562&quot;,
+  &quot;code_set&quot;: &quot;claim_status&quot;,
+  &quot;gist&quot;: &quot;Provider identifier (identifies the field in error)&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes&quot;
+}</pre>
+</div>
+</section>
+<section id="label">
+<h2>4. Label</h2>
+<dl>
+<dt>Root cause</dt><dd><code>frontend_rejection</code></dd>
+<dt>Route</dt><dd><code>correct_and_resubmit</code></dd>
+<dt>Dollars at stake</dt><dd><span class="money">110.00</span> (computed by the generator)</dd>
+<dt>Ambiguous</dt><dd>no</dd>
+<dt>Why</dt><dd>The 277CA returned the claim for a missing provider identifier (A6, code 562) and Plan C&#x27;s rule C-16 requires a rendering provider. Nothing was processed. Add the rendering provider and resubmit.</dd>
+<dt>Evidence expected</dt><dd><ul><li><code>get_acknowledgment:accepted</code></li><li><code>get_acknowledgment:status_category</code></li><li><code>get_acknowledgment:status_code</code></li><li><code>get_payer_rules:rules</code></li></ul></dd>
+<dt>Simulator rules that fired</dt><dd>C-16</dd>
+</dl>
+</section>
+<section id="baseline">
+<h2>5. Baseline</h2>
+<p class="note">The rule-based baseline: codes in, class and route out. It calls no tools.</p>
+<dl>
+<dt>Is a denial</dt><dd>no</dd>
+<dt>Root cause</dt><dd><code>frontend_rejection</code></dd>
+<dt>Route</dt><dd><code>correct_and_resubmit</code></dd>
+<dt>Abstains</dt><dd>no</dd>
+<dt>Decided by</dt><dd>277CA status category A6</dd>
+<dt>Against the label</dt><dd><span class="right">root cause: right</span> <span class="right">route: right</span></dd>
+</dl>
+</section>
+<footer>Synthetic data only: invented payers, patients and claims. Not for production or real claims. The agent proposes; a billing specialist decides.</footer>
+</body>
+</html>
