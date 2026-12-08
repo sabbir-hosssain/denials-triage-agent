@@ -48,7 +48,7 @@ Conventions: records are frozen, reject unknown keys and carry `synthetic: true`
 
 *Outside project sources (INFERENCE):* these balancing rules mirror how 835 remits are reconciled. The Gate 2 spot-check confirms the rendered files obey them.
 
-**`dollars_at_stake` (definition, frozen at Gate 1):** for a claim on an 835, `charge − paid` from the `ClaimAdjudication`; for a claim rejected on a 277CA, the claim's `total_charge`. It doesn't depend on the label, so the tool, the generator and the scorer all compute the same number. INFERENCE: "denied plus at-risk amount" in the decision pack is read as "the claim's unpaid amount".
+**`dollars_at_stake` (definition, revised at Gate 2):** for a claim on an 835 that carries any denial adjustment, meaning any adjustment whose (group, CARC) is outside `schema.NON_DENIAL_ADJUSTMENTS`, the sum of those denial adjustments, claim and line level; for an 835 claim with no denial adjustment (the traps), `charge − paid`; for a claim rejected on a 277CA, the claim's `total_charge`. It doesn't depend on the label, so the tool, the generator and the scorer all compute the same number. Gate 1 had `charge − paid` for every 835 claim; on the generated corpus that counted a partly paid claim's routine write-down and patient share as at stake (decisions/gate-2.md).
 
 ## 4. X12 subset (`docs/X12_SUBSET.md`)
 | Set | Direction | Purpose | Build 3 support |
