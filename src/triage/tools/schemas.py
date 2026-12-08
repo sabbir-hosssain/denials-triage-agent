@@ -47,6 +47,16 @@ DEFINITIONS: dict[str, dict[str, Any]] = {
             scenario_id=_SCENARIO_ID,
         ),
         _tool(
+            "get_claim",
+            "Read the claim as the provider submitted it: the submission date, the coverage billed (payer and member "
+            "ID), the diagnosis codes, the prior authorization reference if one was sent, and each service line "
+            "with its procedure code, modifiers, units, charge and service date. The patient and the providers "
+            "appear as IDs, never names. Take the claim_id from get_acknowledgment or get_remit_claim. Returns "
+            "NOT_FOUND for a claim ID that is not a submitted claim on file, which includes the earlier claims "
+            "find_prior_claims lists that have no claim file of their own.",
+            claim_id={"type": "string", "description": "The claim's ID exactly as it appears, for example TH-0001."},
+        ),
+        _tool(
             "lookup_code",
             "Look up a short plain-language description of one code from this project's code subsets, with a link "
             "to the public source. Use it for adjustment group codes, CARCs, RARCs, 277CA claim status categories "
@@ -81,6 +91,28 @@ DEFINITIONS: dict[str, dict[str, Any]] = {
             "payer is primary.",
             member_id={"type": "string", "description": "The member ID from the claim or the remittance."},
             on_date={"type": "string", "description": "The date to check, as YYYY-MM-DD; usually the service date."},
+        ),
+        _tool(
+            "find_prior_claims",
+            "List a patient's earlier claims near a service date: use it to check for a duplicate, or for an earlier "
+            "submission of the same service when a claim was denied for late filing. It returns only claims that "
+            "were submitted before this scenario's own claim and that have a service date within window_days of "
+            "service_date; the scenario's own claim and anything submitted later are never listed. Each entry has "
+            "the claim ID, submission date, service dates, procedure codes, total charge and status (the status on "
+            "its remittance, or rejected when the payer turned it away before processing). The list is ordered "
+            "most recent submission first, so claims[0] is the latest earlier submission; an empty list means "
+            "there is none in the window.",
+            scenario_id=_SCENARIO_ID,
+            patient_id={"type": "string", "description": "The patient's ID, for example PT-0001."},
+            service_date={
+                "type": "string",
+                "description": "The service date to search around, as YYYY-MM-DD; usually the claim's own.",
+            },
+            window_days={
+                "type": "integer",
+                "description": "How many days before and after service_date to include, from 0 to 365. 0 matches "
+                "that exact date only.",
+            },
         ),
         _tool(
             "compute_dollars_at_stake",

@@ -1,8 +1,7 @@
 """The agent's read-only tools (docs/TOOLS.md). `run_tool` is the only entry point (convention 5).
 
-Registered: `get_remit_claim`, `get_acknowledgment`, `lookup_code`, `get_payer_rules`, `get_coverage` and
-`compute_dollars_at_stake`. `get_claim` and `find_prior_claims` are not registered yet: they wait for an architect
-ruling (decisions/29.md), and until then a call to either is an error output like any unknown tool.
+Registered, in contract order: `get_remit_claim`, `get_acknowledgment`, `get_claim`, `lookup_code`,
+`get_payer_rules`, `get_coverage`, `find_prior_claims` and `compute_dollars_at_stake`.
 
 Nothing in this package writes, opens a network connection or imports the human-decision or audit code
 (CLAUDE.md invariant 2); tests/agent/test_read_only.py checks it.

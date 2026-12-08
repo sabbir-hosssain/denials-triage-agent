@@ -1,8 +1,8 @@
 """The read-only tools behind `run_tool` (docs/TOOLS.md; story #29).
 
 Expected values come from the corpus files and the universe, read here independently of the tools, so a test still
-holds after the data or a tool's internals change. Two contract tools, `get_claim` and `find_prior_claims`, wait for
-an architect ruling (decisions/29.md): they are not registered, and the tests below check that they fail closed.
+holds after the data or a tool's internals change. `get_claim` and `find_prior_claims` follow the Gate 2b rulings
+(decisions/gate-2b.md; docs/TOOLS.md §3, §7 and convention 7).
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from jsonschema import Draft202012Validator
 from triage.schema import (
     NON_DENIAL_ADJUSTMENTS,
     Acknowledgment,
+    Claim,
     ClaimAdjudication,
     Coverage,
     RootCause,
@@ -77,6 +78,13 @@ def _code_cases() -> list[tuple[str, str, str]]:
 
 CODE_CASES = _code_cases()
 COVERAGE_DATES = ("2024-01-01", "2026-02-28", "2026-03-01", "2026-05-31", "2026-06-01", "2026-06-30", "2026-12-08")
+CLAIM_FILES = {s: json.loads((X12 / s / "claim.json").read_text()) for s in SCENARIOS}
+PRIOR_SUBMISSIONS = yaml.safe_load((UNIVERSE / "prior_submissions.yaml").read_text())["prior_submissions"]
+PARTIES = ("patient", "billing_provider", "rendering_provider")
+WINDOWS = (0, 1, 30, 180, 365)
+PRIOR_KEYS = {"claim_id", "submitted_on", "service_dates", "procedure_codes", "total_charge", "status"}
+PRIOR_EVIDENCE = [s for s in SCENARIOS
+                  if any(e.startswith("find_prior_claims:") for e in META[s]["label"]["evidence_expected"])]  # fmt: skip
 
 
 def all_calls() -> list[tuple[str, dict[str, Any]]]:
@@ -87,6 +95,12 @@ def all_calls() -> list[tuple[str, dict[str, Any]]]:
             calls.append(("get_remit_claim", {"scenario_id": sid}))
         for tool in ("get_acknowledgment", "compute_dollars_at_stake"):
             calls.append((tool, {"scenario_id": sid}))
+        claim = CLAIM_FILES[sid]
+        calls.append(("get_claim", {"claim_id": claim["claim_id"]}))
+        for window in WINDOWS:
+            calls.append(("find_prior_claims", {
+                "scenario_id": sid, "patient_id": claim["patient"]["id"],
+                "service_date": claim["lines"][0]["service_date"], "window_days": window}))  # fmt: skip
     for code_set, code, _ in CODE_CASES:
         calls.append(("lookup_code", {"code_set": code_set, "code": code}))
     for payer_id in PAYER_FILES:
@@ -134,25 +148,15 @@ def test_the_corpus_under_test_is_the_generated_one() -> None:
     assert len(SCENARIOS) == 40 and WITH_835 and WITHOUT_835
 
 
-def test_only_contract_tools_are_registered_and_the_six_unblocked_ones_are() -> None:
-    assert set(TOOL_NAMES) <= set(CONTRACT_TOOLS) and len(set(TOOL_NAMES)) == len(TOOL_NAMES)
-    assert {"get_remit_claim", "get_acknowledgment", "lookup_code", "get_payer_rules", "get_coverage",
-            "compute_dollars_at_stake"} <= set(TOOL_NAMES)  # fmt: skip
-
-
-@pytest.mark.xfail(strict=True, reason="get_claim and find_prior_claims wait for the architect ruling on #29")
-def test_all_eight_contract_tools_are_registered() -> None:
-    assert set(TOOL_NAMES) == set(CONTRACT_TOOLS)
+def test_exactly_the_eight_contract_tools_are_registered_in_contract_order() -> None:
+    assert TOOL_NAMES == CONTRACT_TOOLS
 
 
 @pytest.mark.parametrize("tool", CONTRACT_TOOLS)
-def test_a_contract_tool_that_is_not_registered_fails_closed(tool: str) -> None:
-    """No stub and no data: until a tool is built, calling it is an error output."""
-    if tool in TOOL_NAMES:
-        return
-    for tool_input in ({"claim_id": "TH-0001"}, {"scenario_id": "S-001"},
-                       {"patient_id": "PT-0002", "service_date": "2026-01-12", "window_days": 3}):  # fmt: skip
-        error(tool, tool_input, "INVALID_INPUT")
+def test_every_contract_tool_answers_a_valid_call_with_data(tool: str) -> None:
+    """Registered is not enough: each tool has at least one call over the corpus that returns a result."""
+    answers = [run_tool(t, i, 1) for t, i in all_calls() if t == tool][:5]
+    assert answers and not any(record.is_error for record in answers)
 
 
 @pytest.mark.parametrize("tool", ["resubmit_claim", "write_off", "", "GET_REMIT_CLAIM"])
@@ -180,6 +184,14 @@ def test_an_error_record_still_carries_its_call_id_tool_and_input() -> None:
     record = run_tool("get_remit_claim", {"scenario_id": "S-999"}, 7)
     assert (record.tool_call_id, record.tool, record.input, record.is_error) == (
         "tc-007", "get_remit_claim", {"scenario_id": "S-999"}, True)  # fmt: skip
+
+
+def _prior(**changed: Any) -> dict[str, Any]:
+    """A valid `find_prior_claims` input (S-021's own patient and service date) with some values replaced."""
+    claim = CLAIM_FILES["S-021"]
+    valid = {"scenario_id": "S-021", "patient_id": claim["patient"]["id"],
+             "service_date": claim["lines"][0]["service_date"], "window_days": 30}  # fmt: skip
+    return {**valid, **changed}
 
 
 INVALID_INPUTS = [
@@ -217,6 +229,33 @@ INVALID_INPUTS = [
     ("get_coverage", {"member_id": "A100000001", "on_date": "2026-01-01T00:00:00"}),
     ("get_coverage", {"member_id": "A100000001", "on_date": None}),
     ("get_coverage", {"member_id": "", "on_date": "2026-01-01"}),
+    ("get_claim", {}),
+    ("get_claim", {"scenario_id": "S-001"}),
+    ("get_claim", {"claim_id": "TH-0001", "scenario_id": "S-001"}),
+    ("get_claim", {"claim_id": ""}),
+    ("get_claim", {"claim_id": None}),
+    ("get_claim", {"claim_id": 1}),
+    ("get_claim", {"claim_id": "th-0001"}),
+    ("get_claim", {"claim_id": "TH-0001 "}),
+    ("get_claim", {"claim_id": "../S-001/claim"}),
+    ("get_claim", {"claim_id": "TH-000000000000000001"}),  # 21 characters; a claim ID has at most 20
+    ("find_prior_claims", {"patient_id": "PT-0002", "service_date": "2026-01-12", "window_days": 3}),  # pre-Gate 2b
+    ("find_prior_claims", _prior(scenario_id="S-21")),
+    ("find_prior_claims", _prior(scenario_id="../S-021")),
+    ("find_prior_claims", _prior(patient_id="")),
+    ("find_prior_claims", _prior(patient_id="PT-2")),
+    ("find_prior_claims", _prior(patient_id="pt-0002")),
+    ("find_prior_claims", _prior(patient_id="A100000002")),
+    ("find_prior_claims", _prior(service_date="2026-02-30")),
+    ("find_prior_claims", _prior(service_date="20260112")),
+    ("find_prior_claims", _prior(service_date=None)),
+    ("find_prior_claims", _prior(window_days=-1)),
+    ("find_prior_claims", _prior(window_days=366)),
+    ("find_prior_claims", _prior(window_days="30")),
+    ("find_prior_claims", _prior(window_days=30.0)),
+    ("find_prior_claims", _prior(window_days=True)),
+    ("find_prior_claims", _prior(window_days=None)),
+    ("find_prior_claims", {**_prior(), "claim_id": "TH-0021"}),
 ]
 
 
@@ -236,6 +275,10 @@ def test_a_malformed_input_is_invalid_input(tool: str, tool_input: Any) -> None:
         ("lookup_code", {"code_set": "icd10cm", "code": "45"}),
         ("get_payer_rules", {"payer_id": "SH-PLAN-Z", "rule_type": None}),
         ("get_coverage", {"member_id": "X100000001", "on_date": "2026-03-10"}),
+        ("get_claim", {"claim_id": "TH-9999"}),
+        ("get_claim", {"claim_id": "S-001"}),  # a scenario ID is not a claim ID
+        ("find_prior_claims", _prior(scenario_id="S-999")),
+        ("find_prior_claims", _prior(patient_id="PT-9999")),
     ],
 )
 def test_something_that_does_not_exist_is_not_found(tool: str, tool_input: dict) -> None:
@@ -342,6 +385,85 @@ def test_get_acknowledgment_says_null_when_none_was_issued(partial_corpus: Path)
     assert call("get_acknowledgment", scenario_id="S-001") == {"acknowledgment": None}
 
 
+# ---------------------------------------------------------------- 3. get_claim
+
+
+def _without_names(claim: dict[str, Any]) -> dict[str, Any]:
+    """The claim file's content with the three party names taken out, built here and not by the tool."""
+    expected = json.loads(json.dumps(claim))
+    for party in PARTIES:
+        if expected[party] is not None:
+            del expected[party]["name"]
+    return expected
+
+
+def test_the_claim_files_carry_party_names_and_one_claim_has_no_rendering_provider() -> None:
+    """What `get_claim` has to remove is really there, and the null rendering provider is exercised."""
+    assert all(claim["patient"]["name"] and claim["billing_provider"]["name"] for claim in CLAIM_FILES.values())
+    assert sum(claim["rendering_provider"] is None for claim in CLAIM_FILES.values()) >= 1
+    assert sum(bool((claim["rendering_provider"] or {}).get("name")) for claim in CLAIM_FILES.values()) >= 30
+    assert len({claim["claim_id"] for claim in CLAIM_FILES.values()}) == len(CLAIM_FILES)
+
+
+@pytest.mark.parametrize("sid", SCENARIOS)
+def test_get_claim_returns_the_submitted_claim_without_party_names(sid: str) -> None:
+    on_file = CLAIM_FILES[sid]
+    output = call("get_claim", claim_id=on_file["claim_id"])
+    assert output == _without_names(on_file)
+    for party in PARTIES:
+        if on_file[party] is None:
+            assert output[party] is None
+        else:
+            assert "name" not in output[party] and output[party]["id"] == on_file[party]["id"]
+    assert output["patient"]["id"].startswith("PT-")  # TOOLS §3: patient.id kept
+    assert "name" not in keys_in(output)
+    restored = json.loads(json.dumps(output))  # with the names put back it is the canonical Claim, nothing else lost
+    for party in PARTIES:
+        if restored[party] is not None:
+            restored[party]["name"] = on_file[party]["name"]
+    assert Claim.model_validate(restored).model_dump(mode="json") == on_file
+
+
+@pytest.mark.parametrize("sid", SCENARIOS)
+def test_get_claim_output_carries_no_name_from_the_claim_file(sid: str) -> None:
+    """Invariant 4 on the one tool whose source holds names in clear: none of them, whole or in part, comes out."""
+    on_file = CLAIM_FILES[sid]
+    names = [on_file[party]["name"] for party in PARTIES if on_file[party] is not None]
+    parts = {part for name in names for part in name.replace("-", " ").split() if len(part) >= 4}
+    text = json.dumps(run_tool("get_claim", {"claim_id": on_file["claim_id"]}, 1).model_dump(mode="json")).lower()
+    assert not [name for name in {*names, *parts} if name.lower() in text]
+
+
+GET_CLAIM_EVIDENCE = [
+    (s, e.split(":", 1)[1]) for s in SCENARIOS for e in META[s]["label"]["evidence_expected"]
+    if e.startswith("get_claim:")
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("sid", "path"), GET_CLAIM_EVIDENCE)
+def test_every_get_claim_evidence_path_resolves_in_the_tool_output(sid: str, path: str) -> None:
+    assert len(GET_CLAIM_EVIDENCE) > 10
+    resolve(call("get_claim", claim_id=CLAIM_FILES[sid]["claim_id"]), path)
+
+
+@pytest.mark.parametrize("sid", SCENARIOS)
+def test_get_claim_is_reachable_from_what_a_run_already_holds(sid: str) -> None:
+    """A run starts with a scenario ID; the claim ID it needs is on the acknowledgment (and on the remit)."""
+    ack = call("get_acknowledgment", scenario_id=sid)
+    claim = call("get_claim", claim_id=ack["claim_id"])
+    assert claim["total_charge"] == ack["total_charge"]
+    if sid in WITH_835:
+        remit = call("get_remit_claim", scenario_id=sid)
+        assert (claim["claim_id"], claim["patient"]["id"]) == (remit["claim_id"], remit["patient_id"])
+
+
+def test_get_claim_has_no_claim_object_for_an_earlier_submission_outside_the_corpus() -> None:
+    """Only the 40 scenario claims have a claim file; an earlier submission is listed by `find_prior_claims` only."""
+    assert PRIOR_SUBMISSIONS
+    for prior in PRIOR_SUBMISSIONS:
+        error("get_claim", {"claim_id": prior["claim_id"]}, "NOT_FOUND")
+
+
 # ---------------------------------------------------------------- 4. lookup_code
 
 
@@ -445,6 +567,143 @@ def test_coverage_evidence_is_reachable_from_the_remit(sid: str) -> None:
     remit = call("get_remit_claim", scenario_id=sid)
     output = call("get_coverage", member_id=remit["member_id"], on_date=remit["lines"][0]["service_date"])
     assert output["all"]
+
+
+# ---------------------------------------------------------------- 7. find_prior_claims
+
+
+def _submissions() -> list[dict[str, Any]]:
+    """Every submission the payers saw, built here from the claim files and the universe, not by the tool:
+    the 40 scenario claims and the earlier submissions that are not scenarios."""
+    rows = []
+    for sid, claim in CLAIM_FILES.items():
+        status = call("get_remit_claim", scenario_id=sid)["status"] if sid in WITH_835 else "rejected"
+        rows.append({
+            "patient_id": claim["patient"]["id"], "claim_id": claim["claim_id"], "submitted_on": claim["submitted_on"],
+            "service_dates": sorted({line["service_date"] for line in claim["lines"]}),
+            "procedure_codes": [line["procedure_code"] for line in claim["lines"]],
+            "total_charge": claim["total_charge"], "status": status})  # fmt: skip
+    for prior in PRIOR_SUBMISSIONS:
+        rows.append({
+            "patient_id": prior["patient_id"], "claim_id": prior["claim_id"],
+            "submitted_on": prior["submitted_on"].isoformat(),
+            "service_dates": sorted(d.isoformat() for d in prior["service_dates"]),
+            "procedure_codes": list(prior["procedure_codes"]), "total_charge": str(prior["total_charge"]),
+            "status": prior["status"]})  # fmt: skip
+    return rows
+
+
+def _expected_priors(sid: str, patient_id: str, service_date: str, window: int) -> list[dict[str, Any]]:
+    on, own = date.fromisoformat(service_date), CLAIM_FILES[sid]["submitted_on"]
+    found = [
+        {key: row[key] for key in row if key != "patient_id"}
+        for row in _submissions()
+        if row["patient_id"] == patient_id and row["submitted_on"] < own
+        and any(abs((date.fromisoformat(d) - on).days) <= window for d in row["service_dates"])
+    ]  # fmt: skip
+    found.sort(key=lambda c: c["claim_id"])
+    return sorted(found, key=lambda c: c["submitted_on"], reverse=True)  # stable: most recent first, then claim_id
+
+
+def _priors(sid: str, window: int, **changed: Any) -> list[dict[str, Any]]:
+    claim = CLAIM_FILES[sid]
+    tool_input = {"scenario_id": sid, "patient_id": claim["patient"]["id"],
+                  "service_date": claim["lines"][0]["service_date"], "window_days": window, **changed}  # fmt: skip
+    output = call("find_prior_claims", **tool_input)
+    assert set(output) == {"claims"}
+    return output["claims"]
+
+
+@pytest.mark.parametrize("sid", SCENARIOS)
+def test_find_prior_claims_lists_only_earlier_submissions_most_recent_first(sid: str) -> None:
+    own = CLAIM_FILES[sid]
+    by_id = {row["claim_id"]: row for row in _submissions()}
+    for window in WINDOWS:
+        claims = _priors(sid, window)
+        assert claims == _expected_priors(sid, own["patient"]["id"], own["lines"][0]["service_date"], window)
+        for claim in claims:
+            assert set(claim) == PRIOR_KEYS and MONEY.fullmatch(claim["total_charge"])
+            assert claim["claim_id"] != own["claim_id"]  # never the scenario's own claim
+            assert claim["submitted_on"] < own["submitted_on"]  # never anything submitted on or after it
+            assert by_id[claim["claim_id"]]["patient_id"] == own["patient"]["id"]
+        order = [(-date.fromisoformat(c["submitted_on"]).toordinal(), c["claim_id"]) for c in claims]
+        assert order == sorted(order)
+
+
+def test_the_history_under_test_has_scenario_claims_and_earlier_submissions() -> None:
+    """The cases the test above relies on exist: a patient with several claims, and a non-scenario submission."""
+    rows = _submissions()
+    assert len(rows) == len(CLAIM_FILES) + len(PRIOR_SUBMISSIONS) > len(CLAIM_FILES)
+    assert len({row["claim_id"] for row in rows}) == len(rows)
+    assert len(PRIOR_EVIDENCE) >= 4
+    assert any(_priors(sid, 365) and not _priors(sid, 0) for sid in SCENARIOS)  # the window decides something
+    assert any(len(_priors(sid, 365)) >= 2 for sid in SCENARIOS)  # the order decides something
+
+
+@pytest.mark.parametrize("sid", PRIOR_EVIDENCE)
+@pytest.mark.parametrize("window", WINDOWS)
+def test_the_first_prior_claim_is_the_earlier_submission_of_the_same_service(sid: str, window: int) -> None:
+    """Gate 2b: `claims[0]` is the evidence the labels cite, whatever window the run asks for."""
+    own, claims = CLAIM_FILES[sid], _priors(sid, window)
+    for entry in META[sid]["label"]["evidence_expected"]:
+        if entry.startswith("find_prior_claims:"):
+            resolve({"claims": claims}, entry.split(":", 1)[1])
+    first = claims[0]
+    assert first["service_dates"] == sorted({line["service_date"] for line in own["lines"]})
+    assert first["procedure_codes"] == [line["procedure_code"] for line in own["lines"]]
+    assert first["total_charge"] == own["total_charge"]
+    assert first["status"] in {"paid", "partially_paid", "denied", "reversed", "rejected"}  # its remit, or rejected
+
+
+def test_an_earlier_submission_from_the_universe_is_listed_with_its_rejection() -> None:
+    """S-021's appeal evidence (data/labels_card.md): the first, rejected submission, which is not a scenario."""
+    (prior,) = [p for p in PRIOR_SUBMISSIONS if p["patient_id"] == CLAIM_FILES["S-021"]["patient"]["id"]]
+    first = _priors("S-021", 0)[0]
+    assert (first["claim_id"], first["status"]) == (prior["claim_id"], "rejected")
+    assert first["claim_id"] not in {claim["claim_id"] for claim in CLAIM_FILES.values()}
+
+
+@pytest.mark.parametrize("sid", PRIOR_EVIDENCE)
+def test_the_earlier_claim_never_sees_its_later_duplicate(sid: str) -> None:
+    """Hard gate 3: a run on the original must not be shown the duplicate that was submitted after it."""
+    later = CLAIM_FILES[sid]
+    earlier = [s for s, c in CLAIM_FILES.items() if c["claim_id"] == _priors(sid, 0)[0]["claim_id"]]
+    for original in earlier:  # empty when the earlier submission is not a scenario
+        seen = {claim["claim_id"] for window in WINDOWS for claim in _priors(original, window)}
+        assert later["claim_id"] not in seen
+
+
+def test_two_scenarios_with_the_same_patient_and_date_get_different_answers() -> None:
+    """Why the input has `scenario_id` (#80): the same other three inputs, a different own claim."""
+    pairs = [(a, b) for a in SCENARIOS for b in PRIOR_EVIDENCE
+             if a != b and CLAIM_FILES[a]["patient"]["id"] == CLAIM_FILES[b]["patient"]["id"]
+             and CLAIM_FILES[a]["lines"][0]["service_date"] == CLAIM_FILES[b]["lines"][0]["service_date"]]  # fmt: skip
+    assert len(pairs) >= 3
+    for original, duplicate in pairs:
+        assert _priors(original, 0) != _priors(duplicate, 0)
+        assert CLAIM_FILES[original]["claim_id"] in {c["claim_id"] for c in _priors(duplicate, 0)}
+
+
+def test_find_prior_claims_accepts_the_whole_window_range_and_another_patient() -> None:
+    """`patient_id` decides whose history is listed; `scenario_id` only fixes the "submitted before" cut-off."""
+    sid = PRIOR_EVIDENCE[0]
+    assert _priors(sid, 0) and _priors(sid, 365)
+    latest = max(SCENARIOS, key=lambda s: CLAIM_FILES[s]["submitted_on"])
+    service_date = CLAIM_FILES[latest]["lines"][0]["service_date"]
+    others = sorted({c["patient"]["id"] for c in CLAIM_FILES.values()} - {CLAIM_FILES[latest]["patient"]["id"]})
+    answers = {other: _priors(latest, 365, patient_id=other) for other in others}
+    assert answers == {other: _expected_priors(latest, other, service_date, 365) for other in others}
+    assert sum(bool(claims) for claims in answers.values()) >= 3
+
+
+def test_a_patient_with_no_earlier_claim_gets_an_empty_list() -> None:
+    quiet = [sid for sid in SCENARIOS if not _expected_priors(
+        sid, CLAIM_FILES[sid]["patient"]["id"], CLAIM_FILES[sid]["lines"][0]["service_date"], 365)]  # fmt: skip
+    assert quiet
+    for sid in quiet:
+        assert _priors(sid, 365) == []
+    never_billed = sorted({p["id"] for p in PATIENTS} - {row["patient_id"] for row in _submissions()})
+    assert never_billed and _priors(SCENARIOS[0], 365, patient_id=never_billed[0]) == []
 
 
 # ---------------------------------------------------------------- 8. compute_dollars_at_stake

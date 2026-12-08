@@ -212,7 +212,9 @@ def test_the_tools_read_only_the_corpus_the_universe_the_codes_and_the_rule_sche
         assert any(path.parts[: len(ok)] == ok for ok in READABLE), f"a tool read {path}"
         assert path.name != "meta.json", "meta.json carries the label; tools never read it (convention 7)"
         assert path.name != "mapping.yaml", "lookup_code never reads the root-cause mapping"
-        assert path.name != "prior_submissions.yaml" or "find_prior_claims" in TOOL_NAMES
+    assert any(p.name == "claim.json" for p in inside), "get_claim did not read the claim sidecar (convention 7)"
+    assert any(p.name == "prior_submissions.yaml" for p in inside), "find_prior_claims skipped the earlier submissions"
+    assert not [p for p in inside if p.suffix == ".edi" and p.name != "835.edi"], "the 837P and 277CA stay render-only"
 
 
 # ---------------------------------------------------------------- no names in outputs (invariant 4)
@@ -244,6 +246,15 @@ def test_the_835_files_do_carry_names_so_the_check_above_can_fail() -> None:
     names = [name.lower() for name in _names()]
     text = "".join(p.read_text().lower() for p in sorted((ROOT / "data" / "x12").glob("S-*/835.edi")))
     assert sum(name in text for name in names) > 20
+
+
+def test_the_claim_files_do_carry_names_and_get_claim_is_checked_against_them() -> None:
+    """`claim.json` holds the canonical claim with party names (#87); `get_claim` is among the calls checked above."""
+    names = [name.lower() for name in _names()]
+    text = "".join(p.read_text().lower() for p in sorted((ROOT / "data" / "x12").glob("S-*/claim.json")))
+    assert sum(name in text for name in names) > 20
+    assert sum(tool == "get_claim" for tool, _ in all_calls()) == 40
+    assert any(tool == "find_prior_claims" for tool, _ in all_calls())
 
 
 def test_no_error_message_echoes_a_name_from_the_file() -> None:

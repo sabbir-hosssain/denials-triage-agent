@@ -1,8 +1,6 @@
-"""The tool bodies (docs/TOOLS.md §1, §2, §4, §5, §6, §8). Each takes an input `check_input` has already accepted
-and returns a JSON value, or raises `ToolError`. None writes, and none decides anything: they read, filter and, for
+"""The tool bodies (docs/TOOLS.md §1–§8). Each takes an input `check_input` has already accepted and returns a JSON
+value, or raises `ToolError`. None writes, and none decides anything: they read, filter and, for
 `compute_dollars_at_stake`, add up amounts so that the model never does (invariant 1).
-
-`get_claim` (§3) and `find_prior_claims` (§7) are not here: they wait for an architect ruling (decisions/29.md).
 """
 
 from __future__ import annotations
@@ -29,6 +27,10 @@ _SOURCE_WHEN_THE_FILE_HAS_NONE = {
     "zz_fictional": "data/codes/zz_fictional.yaml",  # invented for this demo: there is no public source
 }
 _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_CLAIM_ID = re.compile(r"[A-Z0-9-]{1,20}")  # the shape schema.Claim gives a claim ID
+_PATIENT_ID = re.compile(r"PT-[0-9]{4}")
+_PARTIES_WITH_NAMES = ("patient", "billing_provider", "rendering_provider")  # every party on a Claim
+MAX_WINDOW_DAYS = 365
 
 
 def _day(value: str, field: str) -> date:
@@ -60,6 +62,23 @@ def get_remit_claim(scenario_id: str) -> dict[str, Any]:
 def get_acknowledgment(scenario_id: str) -> dict[str, Any]:
     ack = corpus.acknowledgment(scenario_id)
     return {"acknowledgment": None} if ack is None else ack.model_dump(mode="json")
+
+
+# ---------------------------------------------------------------- 3: the claim as submitted
+
+
+def get_claim(claim_id: str) -> dict[str, Any]:
+    """The canonical claim behind the 837P, with the three parties' names removed and their IDs kept."""
+    if _CLAIM_ID.fullmatch(claim_id) is None:
+        raise ToolError("INVALID_INPUT", "claim_id must be 1 to 20 capital letters, digits or hyphens, like TH-0001")
+    claim = next((c for c in corpus.claims_by_scenario().values() if c.claim_id == claim_id), None)
+    if claim is None:
+        raise ToolError("NOT_FOUND", f"there is no submitted claim {claim_id}")
+    output = claim.model_dump(mode="json")
+    for party in _PARTIES_WITH_NAMES:
+        if output[party] is not None:
+            del output[party]["name"]  # a KeyError here means the claim shape changed: stop, do not guess
+    return output
 
 
 # ---------------------------------------------------------------- 4: codes
@@ -131,6 +150,43 @@ def get_coverage(member_id: str, on_date: str) -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------- 7: earlier claims
+
+
+def _listed(entry: corpus.Submission) -> dict[str, Any]:
+    return {
+        "claim_id": entry.claim_id,
+        "submitted_on": entry.submitted_on.isoformat(),
+        "service_dates": [day.isoformat() for day in entry.service_dates],
+        "procedure_codes": list(entry.procedure_codes),
+        "total_charge": f"{entry.total_charge:.2f}",
+        "status": entry.status,
+    }
+
+
+def find_prior_claims(scenario_id: str, patient_id: str, service_date: str, window_days: int) -> dict[str, Any]:
+    """The patient's claims with a service date within the window that were submitted before the scenario's own
+    claim, most recent first, then by claim ID (Gate 2b). "Before" is strict, so the scenario's own claim and
+    anything submitted on the same day or later are never listed."""
+    own = corpus.submitted_claim(scenario_id)
+    if _PATIENT_ID.fullmatch(patient_id) is None:
+        raise ToolError("INVALID_INPUT", "patient_id must look like PT-0001: PT, a hyphen and four digits")
+    on = _day(service_date, "service_date")
+    if not 0 <= window_days <= MAX_WINDOW_DAYS:
+        raise ToolError("INVALID_INPUT", f"window_days must be a whole number from 0 to {MAX_WINDOW_DAYS}")
+    if patient_id not in corpus.coverages_by_patient():
+        raise ToolError("NOT_FOUND", f"there is no patient {patient_id}")
+    earlier = [
+        entry
+        for entry in corpus.submissions()
+        if entry.patient_id == patient_id
+        and entry.submitted_on < own.submitted_on
+        and any(abs((day - on).days) <= window_days for day in entry.service_dates)
+    ]
+    earlier.sort(key=lambda entry: (-entry.submitted_on.toordinal(), entry.claim_id))
+    return {"claims": [_listed(entry) for entry in earlier]}
+
+
 # ---------------------------------------------------------------- 8: dollars at stake
 
 
@@ -149,11 +205,13 @@ def compute_dollars_at_stake(scenario_id: str) -> dict[str, Any]:
     return {"scenario_id": scenario_id, "dollars_at_stake": f"{amount:.2f}", "basis": basis}
 
 
-TOOLS: dict[str, Callable[..., Any]] = {
+TOOLS: dict[str, Callable[..., Any]] = {  # in docs/TOOLS.md order
     "get_remit_claim": get_remit_claim,
     "get_acknowledgment": get_acknowledgment,
+    "get_claim": get_claim,
     "lookup_code": lookup_code,
     "get_payer_rules": get_payer_rules,
     "get_coverage": get_coverage,
+    "find_prior_claims": find_prior_claims,
     "compute_dollars_at_stake": compute_dollars_at_stake,
 }
