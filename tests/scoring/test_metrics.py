@@ -9,7 +9,6 @@ exists (issue #36, task 2).
 
 from __future__ import annotations
 
-import importlib.util
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -389,23 +388,18 @@ def test_make_score_invocation_prints_the_baseline_on_both_splits(capsys: pytest
     assert "baseline, dev split" in out and "baseline, test split" in out
 
 
-def test_ci_invocation_stays_green_while_there_is_no_agent_and_says_no_gate_was_checked(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    if importlib.util.find_spec("triage.agent") is not None:
-        pytest.skip("the agent exists: gate enforcement (E5.3) decides this exit code")
-    assert scoring_run.main(["--mode", "replay", "--enforce-gates"]) == 0
-    assert "not enforced" in capsys.readouterr().out
+# The CI invocation (`--enforce-gates`) is pinned in tests/scoring/test_gates.py, in both states of the tree.
 
 
 def test_enforce_gates_never_passes_proposals_it_did_not_check(dev_fixture_file: Path) -> None:
     assert scoring_run.main(["--mode", "replay", "--enforce-gates", "--proposals", str(dev_fixture_file)]) != 0
 
 
-def test_live_mode_fails_while_there_is_no_agent_to_run() -> None:
-    if importlib.util.find_spec("triage.agent") is not None:
-        pytest.skip("the agent exists: live scoring is a later story")
-    assert scoring_run.main(["--mode", "live", "--runs", "3", "--split", "test", "--max-calls", "400"]) != 0
+def test_live_mode_runs_nothing_and_fails(capsys: pytest.CaptureFixture[str]) -> None:
+    # The scorer has no live path, with or without an agent in the tree; the story that builds one changes this test.
+    assert scoring_run.main(["--mode", "live", "--runs", "3", "--split", "test", "--max-calls", "400"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "nothing was run" in captured.err
 
 
 def test_out_writes_the_scores_as_json(tmp_path: Path) -> None:
