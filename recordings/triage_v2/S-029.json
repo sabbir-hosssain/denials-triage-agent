@@ -1,0 +1,199 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-029",
+    "sha256": "c000d1e94d89945ed626e902040fcdf5248516c89af56a673ba5dfe428ce673e",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "5e61b94f86f158f20d2f48f13f7e1ef666ebc0291ad7faab4fcedea8cbe16bd0",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Bqa1bcCzb8VrJAyRoLFryb",
+            "input": {
+              "scenario_id": "S-029"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01U9kKLJ8Bpxo11rWKHqmFe9",
+            "input": {
+              "scenario_id": "S-029"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_0164LWF2xLfCYRngvjVM54hZ",
+            "input": {
+              "scenario_id": "S-029"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3u84aj7rvqBiFW9czh",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8588
+          },
+          "cache_creation_input_tokens": 8588,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "a41953e8488ffd1521c5adf43f7422c3fa6a72307b40e33b42484b7f2c8d442d",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01CrxDcrjvMry43zH3Ai2g72",
+            "input": {
+              "code": "22",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01TXRrmBmLueaemEZH8RcZp4",
+            "input": {
+              "claim_id": "TH-0029"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_018rvTj2g5yTTGmjtqbouGXJ",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_018SHyX8napjwoitH2qzKH4w",
+            "input": {
+              "member_id": "A100000025",
+              "on_date": "2026-08-11"
+            },
+            "name": "get_coverage",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3uM2wAe3j9rBv8eKGZ",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 760
+          },
+          "cache_creation_input_tokens": 760,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 287,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "e4700aa6818ef7d1b886aa386d988220ed23dfa2d29fb9d283246f74dd7664a0",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-029\",\"is_denial\":true,\"root_cause\":\"other_payer_primary\",\"route\":\"bill_other_payer\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer denied the only line under the contractual group with a coordination-of-benefits reason. Its rule denies claims sent to it when it is the patient's secondary coverage. The coverage records show another plan active and primary on the service date, and Plan A is secondary. The claim should go to the primary payer, not be corrected, appealed or billed to the patient. Bill the primary plan, then send Plan A the secondary claim with that plan's remittance.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied with paid 0.00; the line carries group CO, reason code 22, amount 110.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 22 means another payer may be responsible first (coordination of benefits).\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Rule A-09 denies a claim sent to Plan A when Plan A is the patient's secondary coverage, emitting group CO, reason code 22.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"On 2026-08-11 SH-PLAN-C coverage is active and is_primary true; SH-PLAN-A coverage is active and is_primary false.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"The submitted claim was billed to SH-PLAN-A with is_primary false and no other payer billed.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The amount at stake is 110.00, the sum of denial adjustments.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3uW7dcCrFGKTVHMGLi",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2973
+          },
+          "cache_creation_input_tokens": 2973,
+          "cache_read_input_tokens": 9348,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 578,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 12321,
+    "cache_read_input_tokens": 17936,
+    "input_tokens": 8,
+    "output_tokens": 1035
+  }
+}

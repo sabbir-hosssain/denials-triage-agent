@@ -18,7 +18,7 @@ A recording is filed as `recordings/<prompt_id>/<scenario_id>.json` and carries 
 text, of the tool definitions, the scenario ID and the model. What is sent to the model: no sampling parameter,
 `tool_choice` auto, the same tools on every turn, history only ever appended to.
 
-    TRIAGE_MODE=replay uv run python -m triage.agent.loop S-002 --prompt loop_v0
+    TRIAGE_MODE=replay uv run python -m triage.agent.loop S-008 --prompt loop_v0
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ RECORDINGS_DIR = ROOT / "recordings"
 MODEL = "claude-sonnet-5-5"
 MAX_TOKENS = 16000  # per response; a response cut off here ends the run as not completed
 MAX_TURNS = 20  # API calls per run; a model still calling tools after this many is stopped
-DEFAULT_PROMPT_ID = "loop_v0"  # a placeholder; prompts/triage_v1.md belongs to story #34
+DEFAULT_PROMPT_ID = "triage_v2"  # the live prompt (story #34); a new version is a new file and a new value here
 RECORDING_VERSION = 1
 KEY_MARKER = "sk-ant"  # how an Anthropic key starts; never allowed under recordings/ or results/
 MODES = ("replay", "live")

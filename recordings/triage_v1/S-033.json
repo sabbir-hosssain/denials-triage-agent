@@ -1,0 +1,187 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-033",
+    "sha256": "4abee778e27c65499384c754bde720957e24c0a1e2a2198779749f6ea03a8b20",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "045fb96402c90e300efae1951444632e243a95db27654fe3095a1158a0f399d9",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012eXTyoQH3z3TPc64E7DUph",
+            "input": {
+              "scenario_id": "S-033"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UMXKuQshHRYG4Pb4Vv36am",
+            "input": {
+              "scenario_id": "S-033"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_015KS6PVH6r46ZzZy5vNczd5",
+            "input": {
+              "scenario_id": "S-033"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3YYXuQhbw6HYSiBvx1",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "d82c833d8196939f401e1b7561f4b032414ac4298d1585115ab1c2510990d8e7",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01C4NR7y44H65YexzgDraPvu",
+            "input": {
+              "claim_id": "TH-0033"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01MkVdVJiW2GbVfKZQiPdk1R",
+            "input": {
+              "code": "197",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01MmxHhXKU4xbHRATK3DYBYn",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": "prior_auth_required"
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3YfJhZhLsStTZUk7rX",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 758
+          },
+          "cache_creation_input_tokens": 758,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 214,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "a3c73ddd8e8dc1252d840c5379baeba53cf918cceb276186e424d80c1a06c054",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-033\",\"is_denial\":true,\"root_cause\":\"prior_auth_missing\",\"route\":\"appeal\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer denied the only line under the contractual group for missing required prior authorization. The payer's rule requires authorization for this service, and the submitted claim carried no authorization reference. This is a real denial, not a write-down or cost share. Route is appeal, meaning a request for retroactive authorization, since nothing shows that an appeal cannot succeed. The specialist should request the retroactive authorization from the payer.\",\"claims\":[{\"statement\":\"The remittance shows the line ZZ020 denied with group CO, reason code 197, amount 85.00; paid 0.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 197 means: Required prior authorization is missing.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"Payer rule A-10 requires prior authorization for ZZ020 (remote monitoring setup) and emits group CO, reason code 197.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The submitted claim shows line ZZ020 with no prior authorization reference (prior_auth_ref is null).\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Dollars at stake are 85.00.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"85.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3Ynu6k59XZNzhvaNVk",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 1085
+          },
+          "cache_creation_input_tokens": 1085,
+          "cache_read_input_tokens": 9133,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 477,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 10218,
+    "cache_read_input_tokens": 17508,
+    "input_tokens": 8,
+    "output_tokens": 861
+  }
+}

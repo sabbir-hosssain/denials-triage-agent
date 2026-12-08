@@ -20,7 +20,7 @@ from typing import Any
 
 import pytest
 
-from triage.agent import loop
+from triage.agent import loop, output
 from triage.schema import ToolCallRecord
 from triage.tools import run_tool, tool_definitions
 
@@ -452,11 +452,21 @@ def test_every_committed_recording_replays_with_no_key_and_no_network(
     monkeypatch.setattr(loop, "live_transport", _must_not_be_called)
     for name in ("socket", "create_connection", "getaddrinfo"):
         monkeypatch.setattr(socket, name, blocked)
-    run = loop.run(path.stem, path.parent.name)
+    # Story #34: a recording replays with the request it was made with, and only with that one. The loop_v0
+    # recordings are plain runs (story #30); the triage prompts' are structured (story #31: the proposal format is
+    # part of every request). Each committed recording must replay as exactly one of the two.
+    replayed = []
+    for output_format in (None, output.proposal_format()):
+        try:
+            replayed.append((output_format, loop.run(path.stem, path.parent.name, output_format=output_format)))
+        except loop.ReplayMismatch:
+            continue
+    assert len(replayed) == 1, f"{path.parent.name}/{path.stem} replays as {len(replayed)} kinds of run, not one"
+    ((output_format, run),) = replayed
     assert run.scenario_id == path.stem and run.prompt_id == path.parent.name
     assert run.usage.api_turns >= 1
     assert all(c.tool_call_id == f"tc-{n:03d}" for n, c in enumerate(run.tool_calls, start=1))
-    assert run == loop.replay(path.stem, path.parent.name)
+    assert run == loop.replay(path.stem, path.parent.name, output_format=output_format)
 
 
 def _keyless_replay_env() -> dict[str, str]:

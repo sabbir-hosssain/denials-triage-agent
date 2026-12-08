@@ -1,0 +1,204 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-017",
+    "sha256": "3bddd92ad1106a4c512418cfa6dfafb268595fd9aaacc22238f1e6daa5c9eec0",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "1f723c9bb06a2453b252431c7d01af6e881e7e95dc825724271b1c1b2eaed944",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PyBDtz9a4NvQsmou3JGkw3",
+            "input": {
+              "scenario_id": "S-017"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01KABoHwgL2jv3mxAykTHDpZ",
+            "input": {
+              "scenario_id": "S-017"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Y7FSDrKAPWM8Zbt976C8HF",
+            "input": {
+              "scenario_id": "S-017"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3PWXc4YjgKUCrcVNoz",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "e1864e412556dc63532b9ae9f22b9066fb0ae1075c6d774f270a47eac0b3e9c3",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01WbxDoKwY4gVVDrNUzdJVJH",
+            "input": {
+              "code": "204",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01VEXJfhTHMHhfkVfN4n9KtX",
+            "input": {
+              "code": "N30",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01RBzgw4yCi3qRbBU5RVRXSk",
+            "input": {
+              "payer_id": "SH-PLAN-C",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01J7VyRpCWeQjTaPFyywQHgr",
+            "input": {
+              "claim_id": "TH-0017"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3PdBCuGog3GyeZF6Yg",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 768
+          },
+          "cache_creation_input_tokens": 768,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 280,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "02d6e46f77b2e035c299ae7ae96151596f9707169adcf0d5d88d602eeb237ee1",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS/QUKEAgUGAI4AUIIdGhpbmtpbmcSDGQsSN7er16BLQ3bTRoMpGQEYtZfYUWzo5W2IjCNByr44ynL9vKr1ONK40e6i7lk7KiSK6VrpDw/LHB30h/AaFKkVM7Fdg26SwQ/MJ0qmgXK5274rruSFiL4Bm+Ha7Ijim6RVgT3doS8Jtg7vFX8mpubv9mfOhAc7JoTHttI1zhrf2ZSzYMzLAm6kHTug00i+8Q90XJYqSHJ/lg8henZB9Xk83jYv1a9cifpLC769R+m+ncwNOsiOOyyXZ9D8PBq2gzK8UDg//oc6NgoazUZ5xg6I4N+Fagp1NVEEJvlZRp64fA15SAv4+0LC3JXX6tpfYBgmlC0aMJGUszaP1wokXqIn4pk565zVPZahidjoOFDT9w3OKNRRMYJQM8iKj5VWLroYvGLJAVITseAnKVLpQ0r3QUDWagnbX1WUF5Fj1FzIR8WBkHCGyPvcHu8DZ7baMO5cuewVs1Swcb7onsi2nE2Fo5zWYaBE1UsycOjS6hC9LRZUH3uaW+rfItSVJymLQBfyIYyU8i9nT5iFl/CF+Ro89yXBjn49YldKZBMFqFSiNvvngBi1nfodRAwyDCTpTnqLPvCkzbmOd3137DnWQtkJ7kYOrcmGhA+xbEpXn3/sN5r+DmVoRSiygWCrsOYStZ75WE3VkAgXTatI0pRWpiJjNM3s1Uh0inY3W4DbHgh4cAIXMNkieE+6A6/7GHBgl2jYiTpJm6GNwnaEGgqUJ1xgZ4rKL1byI10QU7Z/fA0No9tyaxol4jp8XfQrhbHDJDHDrpEOccnFVb3NFqHx5j8MT36OWSV84WSIv7lYHrWy2wFKDpZWooArpUKzXBkUulpaSfW9xbdeLR1534tHRebkT0V8up64ksPWYULQphtv/AWpI4eR68hShsZDWoLXw7pUpG+TmWz0WLZ+Alj0W2aDrcuEnWFKHRKyHzxhA4k2lJWmbuMcl6/lXXyTONQwb8h8kIaETLA6fofDagyBp3avV/eWeBBNWcYAQ==",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "text": "{\"scenario_id\":\"S-017\",\"is_denial\":true,\"root_cause\":\"non_covered_service\",\"route\":\"write_off\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer processed the claim and denied the only line as not covered by the plan. The denial is under the contractual group, and the payer's rule lists this procedure code as a plan exclusion. It is not a benefit-maximum case. The provider absorbs the amount, so the route is write-off rather than billing the patient or appealing. The specialist should post the write-off.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied with paid 0.00. Line 1 (G0443) carries group CO, CARC 204, amount 45.00, with RARC N30.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"CARC 204 means the service is not covered by the patient's current plan.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"RARC N30 means the patient is not eligible for this service.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"Payer rule C-12 lists G0443 as a non-covered code and emits group CO, CARC 204 and RARC N30. Its note says brief alcohol counselling is not covered by this plan.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The submitted claim has one line, G0443, with service date 2026-06-23 and charge 45.00.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"The dollars at stake are 45.00, the sum of the denial adjustments.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"45.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3Pn7ifdXGiz6LTxQp2",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2500
+          },
+          "cache_creation_input_tokens": 2500,
+          "cache_read_input_tokens": 9143,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 583,
+          "output_tokens_details": {
+            "thinking_tokens": 43
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 11643,
+    "cache_read_input_tokens": 17518,
+    "input_tokens": 8,
+    "output_tokens": 1033
+  }
+}

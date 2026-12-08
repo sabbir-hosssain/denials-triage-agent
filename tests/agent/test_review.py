@@ -880,7 +880,9 @@ def test_the_trace_prints_one_json_run_per_recorded_scenario(capsys: Any) -> Non
     runs = [json.loads(line) for line in out.splitlines()]
     assert [r["scenario_id"] for r in runs] == default_recorded()
     for r in runs:
-        replayed = loop.replay(r["scenario_id"], loop.DEFAULT_PROMPT_ID)
+        # Story #34: the live prompt's recordings are structured runs, so the reference replay goes through the
+        # same two-kind replay the queue uses (structured first, plain for a story #30 recording).
+        replayed, _ = queue.replay_recorded(r["scenario_id"], loop.DEFAULT_PROMPT_ID)
         assert r["prompt_id"] == loop.DEFAULT_PROMPT_ID
         assert r["tool_calls"] == [c.model_dump(mode="json") for c in replayed.tool_calls]
         assert r["final_text"] == replayed.final_text and r["origin"] in ("model", "fallback", "plain_run")

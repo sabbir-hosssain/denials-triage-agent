@@ -1,0 +1,193 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-029",
+    "sha256": "a23d6052b92d30640d50aa1907c907e53180942938e2d32b73590937f2c1416d",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "5bbb879577c5aa5796697bde217f6fc9a5c7d2329603fc54ea00bfeae3005910",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01W1BqPp6ScSZR72C9GkgkiR",
+            "input": {
+              "scenario_id": "S-029"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01VZdTY15HTHmRGmc1CR2RMS",
+            "input": {
+              "scenario_id": "S-029"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01YBDZJdby2Wxmy56yCKQ1i1",
+            "input": {
+              "scenario_id": "S-029"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3VkxgahFUGMfkTHaKd",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "0b7e78e0641d964a3bc58c09650b6a4fccf55b6d8abd28b659978ee501a74b3c",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS1gUKEAgUGAI4AUIIdGhpbmtpbmcSDK1wqEzPQL7xDJwfshoMsW0r0v3TnmDiTwpZIjBtsUcgtO+XQJbswa8wDBvyklKVLOnE6sRFi0NfSLJt8/QEPxDixqCBb9jBBgTCHKUq8wTCfrJWRRW7+sAt2gSTc7jO6Ikv7/sEjEHICGwnaswiZLLzqzAWIpAqRgeYqftmE6hI7CwHQBx0DVGkU09xFe3pXldWzzAvcDNcC1ljjR1SZQWR72Rzbx6TCtRFWyZ6S2qK4e/HO0mjebBp0ES+gYW25BOUs1gRWSDQQe7MgZlcJTOIxdiZFg7LDB/Qt+wHOI9fIrD0Y9EI5HLjZgigrvEt6kCYbgoX7cVBAegSKdDN8FNqFmEmjJn2R26yvAcsyqXiIbLRffYtEUw/I6ihEcG6iTzKGzHOypFL/JzKBdntYXKxbSExwgWqpdXD6NCdB2XdGSLiXdSEZBDwgj7ZkiIwYZf41RhIm8QJwV68mrMVpJ0v4CVJGfQ3YytspxUrs21ewhgwaDW4GwsWdDFCnButtAc7thGGKxsowawaYY4Jg1Yb5QmYfGp6r6VUWJs/H/fk/Z46qHvo5n4AWCj26eiK+MwHZJlgum1hcEi/rYuOIblAxLnwUqRc9Z00c2afTd8UT+lNloLyINdrV0BVxmJW0IRItzbmaTl0ZNeOY3CWAtq2KidtHjjJYp/AkEtBRryaRBfCXaJ0wXTQw/6xPu7NOBZwOHBCWFhbNEKxLJAp5GNWky00TLeKINJ6cB6IYkGjcE2twg0p2bykhrE6CHG4/k3jn7Ajvo7xva0UeillbnMGSGFHdDYRXhFxygluRM9/g7q2yV0BuzsxQEw5PAfPxYTA0/ZLEo1GyT0DqfUdhFV/0DDVC0b/PFUdAShhVsQ+AxwTW/xPQ9ZSdLmKqsgjAGL/3iA3yvH5JOi6TTSQOI9L+edpmAg2ryECv9IEETKb/LcYAQ==",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Ff2mYFzVQvihca7zyS7jAr",
+            "input": {
+              "member_id": "A100000025",
+              "on_date": "2026-08-11"
+            },
+            "name": "get_coverage",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01KsYBe3gppF4HaZdV5nwbUk",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UxdYwSw8XBJKya39bEU4Rs",
+            "input": {
+              "code": "22",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3VscnE65djqumZqVUE",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 760
+          },
+          "cache_creation_input_tokens": 760,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 273,
+          "output_tokens_details": {
+            "thinking_tokens": 37
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "a5ca18750e3e2a4c7a85320d010be5149d6d0b19c1660fef741a2a46673e66d5",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-029\",\"is_denial\":true,\"root_cause\":\"other_payer_primary\",\"route\":\"bill_other_payer\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The remittance denied the only line under the contractual group with reason code 22, which points to coordination of benefits. SH Plan A's own rule denies claims when it is the secondary coverage. The coverage records show SH Plan C is primary on the service date and Plan A is not. The claim should go to SH Plan C first. After that, Plan A can be billed as secondary if the claim remains unpaid.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied with paid 0.00. Line 1 (ZZ003) carries a CO adjustment with CARC 22 for 110.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"CARC 22 means another payer may be responsible first (coordination of benefits).\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"Rule A-09 denies with CO CARC 22 a claim sent to Plan A when Plan A is the patient's secondary coverage.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"On 2026-08-11, SH-PLAN-C coverage is active with is_primary true. SH-PLAN-A coverage is active with is_primary false.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"The amount at stake is 110.00.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3W2ekhyCgYAGUP1x3s",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2348
+          },
+          "cache_creation_input_tokens": 2348,
+          "cache_read_input_tokens": 9135,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 505,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 11483,
+    "cache_read_input_tokens": 17510,
+    "input_tokens": 8,
+    "output_tokens": 948
+  }
+}
