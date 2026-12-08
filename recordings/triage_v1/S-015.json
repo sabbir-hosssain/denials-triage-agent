@@ -1,0 +1,199 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-015",
+    "sha256": "69e6432d94e4961b0aee9e93c3de8e211d7d012d1899c197b208f24fa41e0815",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "999d207344c5e590152f109ddd09b360cad1bd53b04340f57e0b2fd083944418",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01L7wfA9utPgePFn6XQA5KQd",
+            "input": {
+              "scenario_id": "S-015"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01QQjqbXn1p99AKkXcJ5p6iM",
+            "input": {
+              "scenario_id": "S-015"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01KGJzDnGhfSa9rqHKGmAcd7",
+            "input": {
+              "scenario_id": "S-015"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3NsBJEbLYH8FYZHapb",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "e057ac059f1a43e1aeb3342aa3f09c29505eb629e28254dbcab82fc890fbf936",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01MonqMXBcuFq7Q9zWHFjhZd",
+            "input": {
+              "code": "27",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01DR6ZArTKheK9oHsRa763SH",
+            "input": {
+              "claim_id": "TH-0015"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01CDoLjjEE7f4hVCxr7pcMMe",
+            "input": {
+              "member_id": "B20000022",
+              "on_date": "2026-04-21"
+            },
+            "name": "get_coverage",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_014VTybSPE37mT7nyE8eVWWj",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3NzBycTd2ikf9FXZYT",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 764
+          },
+          "cache_creation_input_tokens": 764,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 287,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "55011d830af245619163a8898d3cb51f8cf0d04b6fe6c3d28f4a75e95fa96852",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-015\",\"is_denial\":true,\"root_cause\":\"coverage_inactive\",\"route\":\"investigate\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer denied the only line because the service date is after coverage ended. The coverage records show the member's only coverage, with this payer, ended before the service date. No other coverage is active. The claim was not a rejection and carried no other problem. Billing the patient straight away is not supported, so the next step is to ask the patient whether other coverage exists, or whether coverage was renewed.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied, with group CO, reason code 27 and amount 110.00 on the line with service date 2026-04-21.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 27 means the service date is after coverage ended.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"The member's only coverage record, with SH-PLAN-B, has effective_to 2026-02-28. No coverage is active on 2026-04-21.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"Payer rule B-05 requires coverage to be active on the service date and emits group CO, reason code 27 for service after coverage ended.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"The dollars at stake are 110.00.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3P9S6ZoaeXcSGSD84M",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2475
+          },
+          "cache_creation_input_tokens": 2475,
+          "cache_read_input_tokens": 9139,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 474,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 11614,
+    "cache_read_input_tokens": 17514,
+    "input_tokens": 8,
+    "output_tokens": 931
+  }
+}

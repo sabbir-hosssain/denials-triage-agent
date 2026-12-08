@@ -13,15 +13,18 @@ How each metric is read from SPEC §11 (the readings marked INFERENCE are in dec
   abstention_precision, _recall    abstaining answers on ambiguous scenarios / abstaining answers, / ambiguous
   grounding_pass_rate              proposals that passed the grounding checker / scenarios in the split
   tool_calls_per_scenario          tool calls / answers that report a count
-  cost_per_scenario_usd            cost / answers that report a cost
+  cost_per_scenario_usd            cost / answers that report a cost (an estimate from list prices: scoring/cost.py)
+  fallbacks                        answers whose source is `fallback`: the model's answer was unusable and code
+                                   escalated the run (a count, read beside the grounding pass rate and the scores)
 A scenario with no answer is wrong on every accuracy, keeps its dollars in the denominator and is listed in
-`missing`. The last three are None for a system that reports none of them (the baseline).
+`missing`. The last four are None for a system that reports none of them (the baseline).
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, computed_field
 
@@ -29,6 +32,8 @@ from triage.baseline import BaselineResult
 from triage.schema import TAXONOMY, Money, RootCause, Route, TriageProposal
 
 ESCALATE = "escalate"
+FALLBACK = "fallback"
+Source = Literal["model", "fallback"]  # whose proposal it is: the model's own, or the escalation code built
 TRAP_CLASSES = frozenset(c for c in TAXONOMY if c.startswith("trap_"))
 
 
@@ -47,8 +52,9 @@ class Truth(_Frozen):
 
 
 class Answer(_Frozen):
-    """One system's answer for one scenario. The last three fields are facts about an agent run, measured by the
-    run itself (grounding checker, trajectory, token usage); they stay None for the baseline."""
+    """One system's answer for one scenario. The last four fields are facts about an agent run, measured by the
+    run itself (grounding checker, trajectory, token usage, whose proposal it is); they stay None for the
+    baseline."""
 
     scenario_id: str
     is_denial: bool
@@ -58,6 +64,7 @@ class Answer(_Frozen):
     grounding_passed: bool | None = None
     tool_calls: int | None = None
     cost_usd: Decimal | None = None
+    source: Source | None = None
 
     @classmethod
     def from_baseline(cls, result: BaselineResult) -> Answer:
@@ -72,10 +79,11 @@ class Answer(_Frozen):
         grounding_passed: bool | None = None,
         tool_calls: int | None = None,
         cost_usd: Decimal | None = None,
+        source: Source | None = None,
     ) -> Answer:
         return cls(scenario_id=proposal.scenario_id, is_denial=proposal.is_denial, root_cause=proposal.root_cause,
                    route=proposal.route, abstain=proposal.abstain, grounding_passed=grounding_passed,
-                   tool_calls=tool_calls, cost_usd=cost_usd)  # fmt: skip
+                   tool_calls=tool_calls, cost_usd=cost_usd, source=source)  # fmt: skip
 
 
 class Ratio(_Frozen):
@@ -117,6 +125,8 @@ class Scores(_Frozen):
     grounding_pass_rate: Ratio | None
     tool_calls_per_scenario: Ratio | None
     cost_per_scenario_usd: Ratio | None
+    fallbacks: int | None
+    fallback_ids: tuple[str, ...]
     per_scenario: tuple[ScenarioScore, ...]
 
 
@@ -169,6 +179,8 @@ def score(system: str, split: str, truths: Iterable[Truth], answers: Iterable[An
     dollars_right = sum((r.dollars_at_stake for r in rows if r.route_ok), Decimal(0))
     dollars = sum((r.dollars_at_stake for r in rows), Decimal(0))
     false_positives = tuple(r.scenario_id for r in rows if r.trap_false_positive)
+    sourced = [a for a in given if a.source is not None]
+    fallbacks = tuple(a.scenario_id for a in sourced if a.source == FALLBACK)
 
     return Scores(
         system=system,
@@ -186,5 +198,7 @@ def score(system: str, split: str, truths: Iterable[Truth], answers: Iterable[An
         grounding_pass_rate=_ratio(sum(verdicts), len(rows)) if verdicts else None,
         tool_calls_per_scenario=_mean([Decimal(a.tool_calls) for a in given if a.tool_calls is not None]),
         cost_per_scenario_usd=_mean([a.cost_usd for a in given if a.cost_usd is not None]),
+        fallbacks=len(fallbacks) if sourced else None,
+        fallback_ids=fallbacks,
         per_scenario=rows,
     )

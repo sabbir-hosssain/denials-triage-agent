@@ -1,0 +1,164 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-006",
+    "sha256": "2861597dc2ca42b99197c0ab5ae1c9a2103ed41e4c1d4ee8deba7b556d15125f",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "ec105bcafb1c46eefed7d009f707a91c30c25eef77420d900faed28cfa373194",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01CZgxPNmWjMDRVYEsCMrRqE",
+            "input": {
+              "scenario_id": "S-006"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01L6A33pQva7nzY8s79H9Xu4",
+            "input": {
+              "scenario_id": "S-006"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01MHnGCQzmoHWDh6iMae1yew",
+            "input": {
+              "scenario_id": "S-006"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3jYWigR1nMyidWvquH",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8588
+          },
+          "cache_creation_input_tokens": 8588,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "b924e9200a8da0c66e791e90b8d95e23f0c154ff4fdccbb5400e46358fcb70f3",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01FyqeAQJc3eaPaqJdjdovSk",
+            "input": {
+              "code": "45",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3jfJWGgpQRYQvpR44A",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 767
+          },
+          "cache_creation_input_tokens": 767,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 73,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "e4e392a5df13bd858d593c53af9d899ceaf57e459e0f6f7a3d5c56c26348abd6",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-006\",\"is_denial\":false,\"root_cause\":\"trap_contractual_adjustment\",\"route\":\"no_action\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The claim was accepted and paid. The only adjustment is a contractual write-down under the contractual group, which is the gap between the charge and the fee schedule. The remittance shows no patient share and no denial. Nothing is owed and nothing needs recovering, so no action is needed.\",\"claims\":[{\"statement\":\"The acknowledgment shows the claim was accepted for adjudication, so it was not a front-end rejection.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"The remittance status is paid: charge 110.00, allowed 66.00, paid 66.00, patient responsibility 0.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The only adjustment is group CO, CARC 45, amount 44.00, on line 1. There are no claim-level adjustments and no remark codes.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"CARC 45 means billed more than the fee schedule or contract allows, which is a contractual write-down.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"The amount shown is 44.00, computed as charge minus paid with no denial adjustment. It is the contractual write-down.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"44.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3jkfU9mQvsfriXVNFq",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 164
+          },
+          "cache_creation_input_tokens": 164,
+          "cache_read_input_tokens": 9355,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 477,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 9519,
+    "cache_read_input_tokens": 17943,
+    "input_tokens": 8,
+    "output_tokens": 720
+  }
+}

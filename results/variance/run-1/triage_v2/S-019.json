@@ -1,0 +1,193 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-019",
+    "sha256": "96b81c3a2d631b5308fca38928d1ebc1fbde1eb1311d5387054d7a742813af25",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "294d1dfaa8d0b054ef098324024f2f671cc9239caf8e907e752260ebc4296108",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01FmrFERscsVFStjHdtDcE9n",
+            "input": {
+              "scenario_id": "S-019"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_019tJ8xDT5za7dieiJFWgVMT",
+            "input": {
+              "scenario_id": "S-019"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012738AJrk6P7uKGEEPyGyyp",
+            "input": {
+              "scenario_id": "S-019"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6D5cDvnSuh2oTX7EYE",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "dee1ce6ef4d6669118eaca7d9402ead41efba3481663b461dc26c32a0998b2e4",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSpgUKEAgUGAI4AUIIdGhpbmtpbmcSDGeVRuxxFbyW2S3xNRoMwUJrTwKv7Y2A/vaqIjB3ikURTxr3cjz5xk7ApI75H2BWMVbseO9IYLkdLM6Avil+fx3gF9lpxdizr1Jq7WUqwwQy5TERU6sL/S4xfQ2vBa2d0dabcz8AiK5kEdPW1dJYamDqqbUCoRz7XyQuaXR3XCx2nNEaFmOdgfNMLZy1k298VQ9swecnFpZXcMDpp/E/k1EYdg7yy83RfMxB/oY3EKVV0N6BVskKgsorPmkFKaiPMW0JdTLqws2pQktARxPxnCF02BTXOV3Ig7y99lNPnfjGhuEtFZHAdI+Z7pYhHl/jZupeQ2oCUL9OXic0YsBU7Z/Q8secxno9CNj+tqvWuF66X71p5O0FUZuRtuXHAJqj/A1FpNiF9k70TD9/K3UVJ5QiMCuJLDIgCzmZWK4MYmDRNAS+Zh4HHbFEKNWtX4ISaVjH+hFvf4UvmGlggveUo/Xu3r2eo7RAWvo+JarbvJbJfo5zhsD/y9KJ/pi5NnSMYUB5Kw6i4J0huVBUKTaMyxm/aQD/l10Jc+2DZNX54+eeiNoFUt4/iObYf49JcjEBG4LxXRp8mJ1T/idMWuI+96AIRMqaBngk2ILyA6DQf8KHIdTSvsyNFflEQSMyppPl+NsEOEde8onKvxN4bRoedxscdQP31j6qMfHl1LB8d5OSyhEWWJ1rSXwFfAtx/iFfDRPnBixA9dnz4+XIFdJuuQHSj8bOJMrNAlh1BSVcids7jnsTQqzkMokZ0/27b/n1TQBMmOfURkwqJbVSJvQ9h/IcIWz+BAFWYETXZMXNsFxo2lgpWs0cIayKSy9U2Kxmt03QE9RDuRWmj0wh9PFuz4s0DvDcYlAt9OteU4oLMopz+TcYAQ==",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Tu4Q3TFGHYMfBAtneHrjJ7",
+            "input": {
+              "code": "45",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UwRxokkmS7sRepaYUqMrft",
+            "input": {
+              "code": "1",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012Yt2DoU2b5YXb9E9TeT8Ei",
+            "input": {
+              "code": "2",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6DCi7VE2WXzXKcdwPn",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9408,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 240,
+          "output_tokens_details": {
+            "thinking_tokens": 26
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "9f01bc22811ab6a883188b06a5fbf4fcb64b05de27d48d928bd6a7c5828c96e0",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-019\",\"is_denial\":false,\"root_cause\":\"trap_patient_responsibility\",\"route\":\"bill_patient\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The claim was accepted and paid. The only adjustments are a contractual write-down to the fee schedule and patient cost share, which is a deductible and a coinsurance amount. Nothing was denied. The write-down is not owed by anyone. After posting the payment, the specialist should bill the patient the cost share shown on the remittance.\",\"claims\":[{\"statement\":\"The remittance shows the claim as paid, with paid 34.00 and patient responsibility 48.50 against a charge of 110.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The line carries a CO adjustment with reason code 45 for 27.50, plus PR adjustments with reason code 1 for 40.00 and reason code 2 for 8.50. No denial adjustment or remark code is present.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 45 means billed more than the fee schedule or contract allows, which is a contractual write-down.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Reason code 1 is the patient's deductible share.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"Reason code 2 is the patient's coinsurance share.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The acknowledgment shows the payer accepted the claim for adjudication, so it was not rejected.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"The amount at stake is 76.00, computed as charge minus paid with no denial adjustment.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"76.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6DLqGPiNZhkfALmTxu",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 571
+          },
+          "cache_creation_input_tokens": 571,
+          "cache_read_input_tokens": 9408,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 589,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 571,
+    "cache_read_input_tokens": 27404,
+    "input_tokens": 8,
+    "output_tokens": 999
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "205bf5d78b9d73ec86c01655e4e1463e74e3d96b73f16fb03d4d1670388df3e0",
+    "scenario_id": "S-020",
+    "sha256": "a29660d3b7281c14b90c84e0dcdc183f84612755a54a3d65d0aeb6c47fe0887c",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "5ca798eaa1e7941aee0ed2cc50ec48706d28f00595ae448080d77eebfafd14b9",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016KqMwkhvMrzkiAc211nz1g",
+            "input": {
+              "scenario_id": "S-020"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Dv2AYEMmp2taV5acRJHd6Z",
+            "input": {
+              "scenario_id": "S-020"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01TCnnhXvmQRQqUFdTXNPq9t",
+            "input": {
+              "scenario_id": "S-020"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChpzQoYyFVj8LBQGiaMpz",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 3035
+          },
+          "cache_creation_input_tokens": 3035,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "a53aadfe4eff4840d3abb802968d3e05f363c7fecc9f2595c18c6bad5f6ffb2b",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_014nCNctUMVpUhmNj1RoNBjm",
+            "input": {
+              "claim_id": "TH-0020"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PEykFUn1KexBHxan4aeskT",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01JoJVJ9E7ynpes5uvZwvU45",
+            "input": {
+              "code": "164",
+              "code_set": "claim_status"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChpzQzexcSDZVGvbSZRAt",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 532
+          },
+          "cache_creation_input_tokens": 532,
+          "cache_read_input_tokens": 3035,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 210,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "a48c2b583e12be3f735e7bfcbc5d3e051a74331ffb815059295316b12a130c96",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSswUKEAgUGAI4AUIIdGhpbmtpbmcSDHL2Z3KsiEhVqvHRbhoMucfRtlAy9WpAdwsqIjDTZLRK4xSdC6bZ91w9HEpydCOCXo4ZmM0uSJmaURG/BGf2Q+QdBjzZW54fYUYy5u0q0ARvQ3lT4HWKCWcmsrxUa8TXg2nPV9PavRypvt9hSJrG6MLtwKuI9NppOO6gl0hv+nmVZvWQ874PdX6G8OBjA0A3EpGRetqodal0WVWl8do+fSi6WMUXXPP63HZV8SnWeyYcBNrbVXuzQt3hpt9zkCMu5NVzDDxGcjQU11vcuQnHnAdWMeWWPCuycL2bDnkLVRnOQ1ISsD5RFuS5C4LyZE1ttzcBvNJAmGF3mmepYEYu8UdyGuhJTjbt95e41Fl6WZo/D7StuiQEvEz/oPn20JtkFDjL8Ax6p1YL/9bFjmHQMPW/y4eUeNclgtGSWj2R0QMpawINhWY/KnREE8zOv3+TLZx6J8lI5lPPq+fk7DuLGg/M+uSv/3YzCpJeakCK1YT8oQkcLYJPkSvtdKaDbyxuC4fUu+D9gxfrXLcffd9blam5S9INDuq3qrEWa1GEJ7/1VxtBaNUb76tKzPY+vsAz3KyBiodGMPZpu/yhYnMruCcYoUeE16yX8ORIwwJEOkPO0u3++IEmBgX1kvjRYiBrcuaMOUd2Rl5/p++stz9ydqs67MPc3rEsZM4c5RMGh3n2CNEf/xoJt1T/ENC1fhjtR77oLaPkYx9zFz/DeATb2JigoS3pFeqNxA19fdYbVYN+YAjYRQSU6QG85Efa3UGBSPr6WndQ9kQl9FlBnvFfP8nPpMVKhBodr8qiolkjJxi5ANbMMcl7cVEc8618VWj/zAX3+D5QPg3aw+bdGJp98mRiflq42H4Y7ZPP7UOik+/+OYlf++yQH9dvEZqG6bEgGAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01EmjkQQjEnN4EEpEg15RJcx",
+            "input": {
+              "member_id": "X100000001",
+              "on_date": "2026-03-10"
+            },
+            "name": "get_coverage",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChpzRCV7FScWq6JEZxW1N",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2478
+          },
+          "cache_creation_input_tokens": 2478,
+          "cache_read_input_tokens": 3567,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 98,
+          "output_tokens_details": {
+            "thinking_tokens": 15
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "d8c54ef00e9ad6f2dc7bb243f594610b2e0b7f5ef12500615054701fc2cb1c95",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "**Front-end rejection, not a denial.** Plan A turned the claim away before processing, so there is no 835 (tc-002). The 277CA is status A7/164, \"Contract or member number (identifies the field in error)\" (tc-001, tc-006). Its message cites rule A-05, \"member ID is not in the format this payer issues\" (tc-001).\n\n**Likely root cause:** the member ID is in the wrong format. Claim TH-0020 was billed to SH-PLAN-A with member ID X100000001 (tc-004). Rule A-05 requires the letter A followed by nine digits (tc-005). The submitted ID starts with X, so it fails that pattern. The ID looks mistyped or taken from the wrong source. The system holds no patient under X100000001 (tc-007), so I can't confirm the correct ID from our data.\n\n**Suggested next step:**\n- Check the patient's (PT-0001) insurance card or run an eligibility check to get the correct Plan A member ID (letter A plus nine digits).\n- Correct the ID and submit the claim again.\n- Service date is 2026-03-10 and the claim was submitted 2026-03-14 (tc-004). Plan A's filing limit is 180 days from service (tc-005), so there is time, but the fix shouldn't wait.\n\n**Dollars at stake:** 110.00, the total charge of the rejected claim (tc-003).",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChpzRNZq8HZUVsnvHvaSw",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 169
+          },
+          "cache_creation_input_tokens": 169,
+          "cache_read_input_tokens": 6045,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 459,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 4,
+    "cache_creation_input_tokens": 6214,
+    "cache_read_input_tokens": 12647,
+    "input_tokens": 10,
+    "output_tokens": 937
+  }
+}

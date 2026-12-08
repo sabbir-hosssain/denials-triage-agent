@@ -1,0 +1,176 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-005",
+    "sha256": "684df99e235135fa983fc913e42f9260ffd2ca24e497e09f07ad72d41a0d5219",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "128c281b60f1e83426f423b00ad79faff9ed9acf67b963298a27c2ed1596060f",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01X29ofHLcjCzydz4SWy6QsZ",
+            "input": {
+              "scenario_id": "S-005"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01VTPj831PTPgeGn2XF9pvj1",
+            "input": {
+              "scenario_id": "S-005"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Q4LHz5BhZzRoYnW7A6DsqC",
+            "input": {
+              "scenario_id": "S-005"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq5smwKDJn6hcgo9vhdR",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8588
+          },
+          "cache_creation_input_tokens": 8588,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "dfe18807c3352f3a549b9841f29aafdd39cf2335f69582c5de107a9e0d1c5a4a",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01GaDEKFcUp5Sgic7dQsW7Y4",
+            "input": {
+              "code": "45",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01KhqYgtmf5KKht4jXFreBf3",
+            "input": {
+              "code": "CO",
+              "code_set": "group"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq5suqaB5N2s3fidmiGv",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 765
+          },
+          "cache_creation_input_tokens": 765,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 143,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "2f355a933d874dab91efa5a7c585828a72ca315edea852e5c9c9ff28e15faba0",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-005\",\"is_denial\":false,\"root_cause\":\"trap_contractual_adjustment\",\"route\":\"no_action\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The claim was accepted and paid. The only adjustment is a contractual write-down to the fee schedule under the contractual group. No patient share is on the remittance, no denial adjustment exists, and there are no remark codes. The gap between charge and payment is the agreed write-down, which nobody owes. Nothing needs to be corrected, appealed or billed, so no action is needed.\",\"claims\":[{\"statement\":\"The payer accepted the claim for adjudication.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"The remittance shows status paid, charge 110.00, paid 66.00, patient responsibility 0.00, and no claim-level adjustments.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The only line adjustment is group CO, CARC 45, amount 44.00, with no remark codes.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"CARC 45 means billed more than the fee schedule or contract allows.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Group CO means the provider absorbs the amount under its contract and it can't be billed to the patient.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The amount at stake is 44.00, with the basis given as charge minus paid with no denial adjustment.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"44.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq5t3noxns5p7xJwaHDE",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 391
+          },
+          "cache_creation_input_tokens": 391,
+          "cache_read_input_tokens": 9353,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 515,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 9744,
+    "cache_read_input_tokens": 17941,
+    "input_tokens": 8,
+    "output_tokens": 828
+  }
+}

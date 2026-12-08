@@ -1,0 +1,199 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-013",
+    "sha256": "2359f10210b45eb43996fe9f44de393451e8bc36257d2b70fc320c167b2fd8c8",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "46e1dd2ee251a8d96a744d7ec311657b87e6e31ef852097274157e7f83683b7c",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UjQF8uEPkdzqXxx6k7UuHx",
+            "input": {
+              "scenario_id": "S-013"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012ErGmz25oP78JPsGemE2NS",
+            "input": {
+              "scenario_id": "S-013"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01VRyUARy9HrBkET9a2XBq9v",
+            "input": {
+              "scenario_id": "S-013"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3km734bdjmXiozQ5Vp",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8588
+          },
+          "cache_creation_input_tokens": 8588,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "461809533b69898eb054679d194025a458044db65709d28d50bc5fdd2ba4d6d5",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01E8kbzutNB2uF4iZfudv3dT",
+            "input": {
+              "claim_id": "TH-0013"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01YT5W14neGPFkde1FPqE8u9",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_013h9rrXtavueQ5bdPieRsA6",
+            "input": {
+              "code": "16",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01M3zvcR53B1Khq4wkADnHCs",
+            "input": {
+              "code": "M51",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3ksqMAFfY8mjwtYPei",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 890
+          },
+          "cache_creation_input_tokens": 890,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 280,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "4246ab1655351ab29293c85b1cc3f26f573705ad30f402262faed8a61076b9b7",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-013\",\"is_denial\":true,\"root_cause\":\"missing_information\",\"route\":\"correct_and_resubmit\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The first line paid at the fee schedule, and its write-down is contractual, so it is not a problem. The second line, the interactive complexity add-on, was denied for missing information. The payer's rule requires a modifier on this code, and the submitted claim has none. Add the required modifier to the second line and resubmit. Appeal is wrong because the claim was coded incorrectly, not denied on its merits.\",\"claims\":[{\"statement\":\"The remittance shows the second line (ZZ011) denied under group CO, reason code 16, amount 40.00, with remark code M51. The first line (ZZ010) paid 114.00 with a CO 45 write-down of 76.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 16 means the claim is missing information or has a billing error.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"Remark code M51 means the procedure code is missing or invalid.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"Rule B-10 requires a modifier on ZZ011, the interactive complexity add-on, and emits CO 16 with remark code M51 when it is absent.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The submitted claim's line 2 (ZZ011) has an empty modifier list.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"The dollars at stake are 40.00.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"40.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3m2Jaq1Fo3QA9zwYcn",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2490
+          },
+          "cache_creation_input_tokens": 2490,
+          "cache_read_input_tokens": 9478,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 551,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 11968,
+    "cache_read_input_tokens": 18066,
+    "input_tokens": 8,
+    "output_tokens": 1001
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-031",
+    "sha256": "3e80482b0c28e96142bc29883abad6ba9a658d112ff69745a99fcef2fb9ee8ed",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "f65d8c5ff338e8374611ec87f5e77ec067ffb38a13f2343a0f51f63c6b17842e",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PCkkhGMXEQejYUbwNQ3WDv",
+            "input": {
+              "scenario_id": "S-031"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Xuoddb3xPJdGvrWVKtzf6B",
+            "input": {
+              "scenario_id": "S-031"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_0193zooZKpWKkH4CrZzjUaBU",
+            "input": {
+              "scenario_id": "S-031"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3XJSYsHZaa8RKEFADQ",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "aa7a1164834af113786ced723876a241e2274d440a2ee8661a25f547eaa38fd0",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01R6KePfKvxLGpmNNJMkR6W4",
+            "input": {
+              "claim_id": "TH-0031"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_0124PCozQy77GAq8gZTZtQN9",
+            "input": {
+              "payer_id": "SH-PLAN-C",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01THfhxJyPHsbbdA5QEwwtPn",
+            "input": {
+              "code": "562",
+              "code_set": "claim_status"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3XQxi6tagNRBhsXfcF",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 530
+          },
+          "cache_creation_input_tokens": 530,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 210,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "be1b9e0395a96bb0bed9a3068c910c504f5df71527530ab4b7955158bf3b9fc6",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-031\",\"is_denial\":false,\"root_cause\":\"frontend_rejection\",\"route\":\"correct_and_resubmit\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer rejected the claim at its front-end edit before processing, so no remittance exists and this is not a denial. The payer requires a rendering provider and the submitted claim has none. Add the rendering provider and send the claim again. Appeal, write-off and billing the patient do not apply because nothing was adjudicated.\",\"claims\":[{\"statement\":\"The acknowledgment shows the claim was not accepted: status category A6, status code 562, rule C-16, required field rendering_provider is missing.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"No remittance exists for this claim, so it was never processed.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Payer rule C-16 requires the rendering_provider field and emits status code 562 when it is absent.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The submitted claim has rendering_provider null, so the required field is absent.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Status code 562 means a provider identifier field is in error.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"Dollars at stake are 110.00, the total charge of the rejected claim.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3XYfZngBbBftJNZ4Zj",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2240
+          },
+          "cache_creation_input_tokens": 2240,
+          "cache_read_input_tokens": 8905,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 480,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 11145,
+    "cache_read_input_tokens": 17280,
+    "input_tokens": 8,
+    "output_tokens": 860
+  }
+}
