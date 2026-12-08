@@ -19,6 +19,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
+from scoring import gates
 from scoring import run as scoring_run
 from scoring.metrics import Answer, Ratio, Scores, Truth, score
 from triage import schema
@@ -402,8 +403,67 @@ def test_live_mode_runs_nothing_and_fails(capsys: pytest.CaptureFixture[str]) ->
     assert captured.out == "" and "nothing was run" in captured.err
 
 
-def test_out_writes_the_scores_as_json(tmp_path: Path) -> None:
+# `--out` in both states of the tree (decisions/37.md: an agent exists once any file is under src/triage/agent/ or
+# recordings/). Each state is pinned in a temp tree, so neither test depends on what this checkout holds; the last
+# test runs on the checkout itself with nothing injected and asserts in both states.
+
+OUT_ARGS = ["--mode", "replay", "--split", "dev", "--out"]
+AGENT_MARKERS = ("src/triage/agent/loop.py", "recordings/triage_v1/S-001.json")
+
+
+def dev_label_copies(split: str) -> tuple[Answer, ...]:
+    """An invented agent for the committed corpus: it repeats each label and grounds every proposal."""
+    return tuple(
+        answer(t.scenario_id, t.root_cause, t.route, grounding_passed=True, tool_calls=4, cost_usd=D("0.0125"))
+        for t in scoring_run.load_truths(split)
+    )
+
+
+def systems_written(target: Path) -> list[tuple[str, str]]:
+    return [(s["system"], s["split"]) for s in json.loads(target.read_text())["scores"]]
+
+
+def test_out_writes_the_baseline_scores_alone_while_no_agent_exists(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tree, target = tmp_path / "tree", tmp_path / "scores.json"
+    tree.mkdir()
+    assert scoring_run.main([*OUT_ARGS, str(target)], root=tree, agent_source=dev_label_copies) == 0
+    assert systems_written(target) == [("baseline", "dev")]  # the source is never asked while no agent exists
+    assert target.read_text() == scoring_run.to_json(scoring_run.run(("dev",)))
+    assert "agent: not scored" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("marker", AGENT_MARKERS)
+def test_out_writes_the_agents_scores_after_the_baselines_once_an_agent_exists(
+    marker: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tree, target = tmp_path / "tree", tmp_path / "scores.json"
+    (tree / marker).parent.mkdir(parents=True)
+    (tree / marker).write_text("")
+    assert scoring_run.main([*OUT_ARGS, str(target)], root=tree, agent_source=dev_label_copies) == 0
+    assert systems_written(target) == [("baseline", "dev"), ("agent", "dev")]
+    assert target.read_text() == scoring_run.to_json(scoring_run.run(("dev",), agent=dev_label_copies))
+    out = capsys.readouterr().out
+    assert "agent, dev split" in out and "agent: not scored" not in out
+
+
+def test_out_writes_an_agent_with_no_answers_as_scored_and_missing_every_scenario(tmp_path: Path) -> None:
+    tree, target = tmp_path / "tree", tmp_path / "scores.json"
+    (tree / AGENT_MARKERS[0]).parent.mkdir(parents=True)
+    (tree / AGENT_MARKERS[0]).write_text("")
+    assert scoring_run.main([*OUT_ARGS, str(target)], root=tree, agent_source=lambda split: ()) == 0
+    assert systems_written(target) == [("baseline", "dev"), ("agent", "dev")]
+    agent = json.loads(target.read_text())["scores"][1]
+    assert agent["missing"] == list(corpus.scenario_ids("dev"))  # an agent that exists is never left out of the file
+
+
+def test_out_on_this_checkout_writes_the_systems_its_tree_holds(tmp_path: Path) -> None:
+    """The real command on this checkout, nothing injected: the baseline, and the agent exactly when one exists."""
     target = tmp_path / "scores.json"
-    assert scoring_run.main(["--mode", "replay", "--split", "dev", "--out", str(target)]) == 0
-    written = json.loads(target.read_text())
-    assert [(s["system"], s["split"]) for s in written["scores"]] == [("baseline", "dev")]
+    assert scoring_run.main([*OUT_ARGS, str(target)]) == 0
+    agent_exists = gates.inspect_tree(ROOT).agent_exists
+    assert systems_written(target) == [("baseline", "dev")] + ([("agent", "dev")] if agent_exists else [])
+    source = scoring_run.agent_source_for(ROOT)
+    assert (source is not None) == agent_exists
+    assert target.read_text() == scoring_run.to_json(scoring_run.run(("dev",), agent=source))

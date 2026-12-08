@@ -12,35 +12,44 @@ dated, so two runs print the same text (hard gate 5).
 `--enforce-gates` (CI) evaluates the hard gates of scoring/gates.yaml (scoring/gates.py) and exits 1 when one
 fails. The gates are enforced on the system `agent` only, never on fixture proposals. The agent is scored as soon
 as it exists in the tree (any file under src/triage/agent/ or recordings/). Its answers come from
-`load_agent_answers`, which has nothing to read yet: until the agent lane's replay is wired in there, an agent
-that exists has no proposal for any scenario and the gates fail. That is the intended order: fail first, pass
-when the replayed run is complete and good.
+`load_agent_answers`, which replays the recordings of the agent lane's default prompt through
+`triage.agent.grounding.replay_grounded` (no model call). A scenario with no recording, a stale recording or no
+proposal has no answer: it is named on stderr with the reason, listed as missing, and the gates fail on it. That
+is the intended order: fail first, pass when the replayed run is complete and good.
 
-Not built here: live mode (needs the agent loop).
+Each answer also carries the facts of its recorded run, from `triage.agent.output.replay_run_facts`: the number
+of tool calls, whether the proposal is the model's own or the fallback escalation, and a cost worked out here
+from the recorded token counts and the list prices in scoring/cost.py (an estimate, not a billed amount).
+
+Not built here: live mode.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import subprocess
 import sys
 import tempfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from decimal import Decimal
 from pathlib import Path
+from typing import Any, get_args
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 
-from scoring import gates
-from scoring.metrics import Answer, Ratio, Scores, Truth, score
+from scoring import cost, gates
+from scoring.metrics import Answer, Ratio, Scores, Source, Truth, score
 from triage.baseline import corpus
 from triage.schema import ScenarioLabel, TriageProposal
 
 ROOT = Path(__file__).resolve().parents[1]
 SPLITS = corpus.SPLITS
 AgentSource = Callable[[str], Sequence[Answer]]  # split -> the agent's answers for that split
+ReplayFn = Callable[[str, str], tuple[TriageProposal, bool]]  # (scenario_id, prompt_id) -> proposal, grounded
+FactsFn = Callable[[str, str], Mapping[str, object]]  # (scenario_id, prompt_id) -> the run facts, in builtins
 DISPLAY_PLACES = Decimal("0.0001")  # printing only; comparisons use the exact numerators
 
 
@@ -89,15 +98,163 @@ def _fixture_by_split(answers: Sequence[Answer], truths: dict[str, tuple[Truth, 
     return {split: [a for a in answers if home[a.scenario_id] == split] for split in truths}
 
 
-def load_agent_answers(split: str) -> tuple[Answer, ...]:
-    """The agent's replayed answers for one split. Nothing to read yet, so: none.
+class Unanswered(BaseModel):
+    """A scenario the agent has no replayed answer for, and what the replay said."""
 
-    The agent loop, its recordings and the grounding checker (issues #30 to #32, lane:agent) are not on main and
-    their run record has no shape yet. When they are, this function replays every scenario of the split without a
-    model call and returns one `Answer.from_proposal(...)` per proposal, with the checker's verdict. Until then an
-    agent that exists in the tree has no proposal for any scenario, which the gates report as a failure.
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    scenario_id: str
+    reason: str  # "<error class>: <its message>", on one line
+
+
+class AgentReplay(BaseModel):
+    """One split replayed: every scenario of the split is in exactly one of `answers` and `unanswered`.
+    `without_facts` names answered scenarios whose run facts (tool calls, source, cost) could not all be read."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    prompt_id: str
+    answers: tuple[Answer, ...]
+    unanswered: tuple[Unanswered, ...]
+    without_facts: tuple[Unanswered, ...] = ()
+
+
+def agent_prompt_id() -> str:
+    """The prompt whose recordings are scored: the agent lane's default, read now. No prompt is named here."""
+    from triage.agent import loop
+
+    return loop.DEFAULT_PROMPT_ID
+
+
+def agent_model() -> str:
+    """The model the agent lane's loop calls and its recordings are keyed by, read now."""
+    from triage.agent import loop
+
+    return loop.MODEL
+
+
+def _replay_grounded(scenario_id: str, prompt_id: str, recordings_dir: Path | None = None) -> tuple[TriageProposal, bool]:
+    """The agent lane's entry point for this lane (decisions/32.md). Replay only: it never calls a model."""
+    from triage.agent import grounding
+
+    if recordings_dir is None:
+        return grounding.replay_grounded(scenario_id, prompt_id)
+    return grounding.replay_grounded(scenario_id, prompt_id, recordings_dir=recordings_dir)
+
+
+def _replay_run_facts(scenario_id: str, prompt_id: str, recordings_dir: Path | None = None) -> Mapping[str, object]:
+    """The agent lane's second entry point (decisions/34.md): tool calls, API turns, the four token counts and the
+    proposal's source, in builtins. Replay only."""
+    from triage.agent import output
+
+    if recordings_dir is None:
+        return output.replay_run_facts(scenario_id, prompt_id)
+    return output.replay_run_facts(scenario_id, prompt_id, recordings_dir=recordings_dir)
+
+
+def entry_points(recordings_dir: Path) -> tuple[ReplayFn, FactsFn]:
+    """Both entry points over another recordings folder (the variance runs of the results report)."""
+    return (functools.partial(_replay_grounded, recordings_dir=recordings_dir),
+            functools.partial(_replay_run_facts, recordings_dir=recordings_dir))  # fmt: skip
+
+
+def _why(exc: Exception) -> str:
+    return f"{type(exc).__name__}: {' '.join(str(exc).split())}"
+
+
+def _facts_for(scenario_id: str, prompt_id: str, facts: FactsFn) -> tuple[dict[str, Any], str | None]:
+    """The run facts of one answered scenario as `Answer.from_proposal` takes them, and why any is missing.
+
+    Nothing is guessed: facts that cannot be read or are not of the stated types give no figure at all, and a model
+    the price table does not name gives no cost. The answer itself stands either way; these figures gate nothing.
     """
-    return ()
+    known: dict[str, Any] = {}
+    try:
+        found = facts(scenario_id, prompt_id)
+        tool_calls, source = found["tool_calls"], found["source"]
+        if type(tool_calls) is not int or tool_calls < 0:
+            raise TypeError(f"tool_calls is {tool_calls!r}, not a count")
+        if source not in get_args(Source):
+            raise ValueError(f"source is {source!r}")
+        known = {"tool_calls": tool_calls, "source": source}
+        return {**known, "cost_usd": cost.estimate_usd(found, agent_model())}, None
+    except cost.UnknownPrice as exc:
+        return known, _why(exc)
+    except Exception as exc:  # noqa: BLE001  (as in `_replay_one`: one scenario's trouble stops nothing else)
+        return {}, _why(exc)
+
+
+def _replay_one(
+    scenario_id: str, prompt_id: str, replay: ReplayFn, facts: FactsFn | None = None
+) -> tuple[Answer | Unanswered, Unanswered | None]:
+    """One scenario's answer, or why there is none; and, for an answer, why its run facts are missing if they are.
+    Whatever stops the replay stops this scenario only."""
+    try:
+        proposal, grounded = replay(scenario_id, prompt_id)
+        if not isinstance(proposal, TriageProposal):
+            raise TypeError(f"the replay gave a {type(proposal).__name__}, not a TriageProposal")
+        if proposal.scenario_id != scenario_id:
+            raise ValueError(f"the replayed proposal is about {proposal.scenario_id}")
+        if type(grounded) is not bool:
+            raise TypeError(f"the grounding verdict is {grounded!r}, not true or false")
+    except Exception as exc:  # noqa: BLE001
+        # Blind on purpose, and the strict side: no recording, a stale one, no proposal or anything else the replay
+        # raises (an unreadable file, a missing prompt) is no answer for this scenario, which the gates fail on.
+        # A narrower list would let an unforeseen error stop the scoring and hide every other scenario.
+        return Unanswered(scenario_id=scenario_id, reason=_why(exc)), None
+    known, problem = ({}, None) if facts is None else _facts_for(scenario_id, prompt_id, facts)
+    gap = None if problem is None else Unanswered(scenario_id=scenario_id, reason=problem)
+    return Answer.from_proposal(proposal, grounding_passed=grounded, **known), gap
+
+
+def replay_split(
+    split: str,
+    *,
+    prompt_id: str | None = None,
+    replay: ReplayFn | None = None,
+    facts: FactsFn | None = None,
+    x12_dir: Path = corpus.X12_DIR,
+) -> AgentReplay:
+    """Replay every scenario of the split, with no model call. Never raises for a scenario and never skips one.
+
+    The scenarios are the corpus's, not the recordings folder's, so a scenario with no recording cannot go unseen.
+    `prompt_id` defaults to the agent lane's default prompt. With nothing injected, the answers and the run facts
+    both come from the agent lane's entry points. A caller that injects `replay` alone gets answers with no run
+    facts: facts read from this checkout's recordings would not be facts about the injected answers.
+    """
+    chosen = agent_prompt_id() if prompt_id is None else prompt_id
+    if replay is None and facts is None:
+        facts = _replay_run_facts
+    found = [_replay_one(sid, chosen, replay or _replay_grounded, facts) for sid in corpus.scenario_ids(split, x12_dir)]
+    return AgentReplay(
+        prompt_id=chosen,
+        answers=tuple(item for item, _ in found if isinstance(item, Answer)),
+        unanswered=tuple(item for item, _ in found if isinstance(item, Unanswered)),
+        without_facts=tuple(gap for _, gap in found if gap is not None),
+    )
+
+
+def load_agent_answers(
+    split: str,
+    *,
+    prompt_id: str | None = None,
+    replay: ReplayFn | None = None,
+    facts: FactsFn | None = None,
+    x12_dir: Path = corpus.X12_DIR,
+) -> tuple[Answer, ...]:
+    """The agent's replayed answers for one split: one `Answer.from_proposal(...)` per proposal, with the grounding
+    checker's verdict and the run facts of its recording (tool calls, source, estimated cost: scoring/cost.py).
+
+    A scenario with no recording, a stale recording or no proposal has no answer here. It is named on stderr with
+    the reason, the scorer lists it under `missing`, and the gates fail on it (`agent_run_complete`, gates 1 and 3).
+    An answer whose run facts cannot be read keeps its place and is named on stderr too.
+    """
+    found = replay_split(split, prompt_id=prompt_id, replay=replay, facts=facts, x12_dir=x12_dir)
+    for gap in found.unanswered:
+        print(f"agent ({found.prompt_id}): no answer for {gap.scenario_id}: {gap.reason}", file=sys.stderr)
+    for gap in found.without_facts:
+        print(f"agent ({found.prompt_id}): run facts missing for {gap.scenario_id}: {gap.reason}", file=sys.stderr)
+    return found.answers
 
 
 def agent_source_for(root: Path = ROOT) -> AgentSource | None:
@@ -152,6 +309,18 @@ def _ids(ids: Sequence[str]) -> str:
     return ", ".join(ids) or "none"
 
 
+def _fallbacks(s: Scores) -> str:
+    if s.fallbacks is None:
+        return _show(None)
+    named = f" ({_ids(s.fallback_ids)})" if s.fallbacks else ""
+    return f"{s.fallbacks} of {s.scenarios} scenarios: unusable answers that code escalated{named}"
+
+
+def _cost(s: Scores) -> str:
+    shown = _show(s.cost_per_scenario_usd)
+    return shown if s.cost_per_scenario_usd is None else f"{shown} ({cost.LABEL})"
+
+
 def _block(s: Scores) -> str:
     answered = [r for r in s.per_scenario if r.answered]
     traps = f"{s.trap_false_positives} of {s.trap_scenarios} trap scenarios"
@@ -163,8 +332,9 @@ def _block(s: Scores) -> str:
         ("abstention_precision", _show(s.abstention_precision)),
         ("abstention_recall", _show(s.abstention_recall)),
         ("grounding_pass_rate", _show(s.grounding_pass_rate)),
+        ("fallbacks", _fallbacks(s)),
         ("tool_calls_per_scenario", _show(s.tool_calls_per_scenario)),
-        ("cost_per_scenario_usd", _show(s.cost_per_scenario_usd)),
+        ("cost_per_scenario_usd", _cost(s)),
         ("missing answers", _ids(s.missing)),
         ("wrong root cause", _ids([r.scenario_id for r in answered if not r.root_cause_ok])),
         ("wrong route", _ids([r.scenario_id for r in answered if not r.route_ok])),

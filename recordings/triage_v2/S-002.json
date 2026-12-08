@@ -1,0 +1,204 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-002",
+    "sha256": "b9d75c4df364b2b2ec148d2a929ef0c34c2c28df31df4dd9830138c8dea2ef66",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "29852f14ffa092603380975676c7547014da4f36e6f4ea33d0840e03bda5ba5f",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01NdezBYm4qC1VdHhoXKRaEr",
+            "input": {
+              "scenario_id": "S-002"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01DvkaZsubiMchKsSYcUi3ND",
+            "input": {
+              "scenario_id": "S-002"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01U7xmQ5RvFYiACcFsfHikV7",
+            "input": {
+              "scenario_id": "S-002"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3e3FC64CVxSNiVSWuv",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8588
+          },
+          "cache_creation_input_tokens": 8588,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "ee2f175c514ced09bba3f7507ac7d3799304cd9bb0abec467797a467ef2c1498",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012g4xPULFuHWpuD88pSPtgQ",
+            "input": {
+              "claim_id": "TH-0002"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UBVr6Dv99QWAZpX3Dr9saK",
+            "input": {
+              "payer_id": "SH-PLAN-C",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_0118oYWTG6MyBXiCdL981uHW",
+            "input": {
+              "code": "234",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012V8waXm9iDJZSPvH5hVPWY",
+            "input": {
+              "code": "N20",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3eEzNzYDcoDYMxZHmf",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 943
+          },
+          "cache_creation_input_tokens": 943,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 280,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "5cc794393469cfaa593b8315b6f2109a72f07514409d64366150942ef23009a0",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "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",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "text": "{\"scenario_id\":\"S-002\",\"is_denial\":true,\"root_cause\":\"coding_bundling\",\"route\":\"appeal\",\"confidence\":\"medium\",\"abstain\":false,\"rationale\":\"The second line, setup, was denied as not paid separately because the monthly review was billed the same day. The payer's rule only says setup is not paid on the same day as the review. It does not say setup is part of the review. Setup is a distinct service with its own purpose, and the claim carried an authorization reference. The first line paid normally with a write-down and cost share, so it is not a second problem. I recommend an appeal with records showing both services were separate. Medium confidence because I could not confirm that the authorization covers both services.\",\"claims\":[{\"statement\":\"The second line (ZZ020) was denied under group CO with reason code 234 for 85.00, with remark code N20. The first line (ZZ021) paid normally with CO 45, PR 1 and PR 2 adjustments.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 234 means the procedure isn't paid separately.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"Remark code N20 means not payable with another service on the same day.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"Rule C-13 pairs ZZ021 as primary with ZZ020 as included, emitting CO 234 and N20. Its note says setup is not paid on the same day as the monthly review.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The submitted claim billed ZZ021 and ZZ020 on service date 2026-08-18 with prior authorization reference AUTH-C-2026-0020, so this is not a missing authorization case.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"The amount at stake is 85.00, the sum of the denial adjustments.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"85.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3eRPTa33RFYH4SduqP",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2581
+          },
+          "cache_creation_input_tokens": 2581,
+          "cache_read_input_tokens": 9531,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 1012,
+          "output_tokens_details": {
+            "thinking_tokens": 379
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 12112,
+    "cache_read_input_tokens": 18119,
+    "input_tokens": 8,
+    "output_tokens": 1462
+  }
+}

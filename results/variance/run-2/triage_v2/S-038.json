@@ -1,0 +1,204 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-038",
+    "sha256": "f6a52458c19a7ca7c056e55eff96c5c5b0e45d0f4e2daab29852547beba9055f",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "b57f33b6390790490bcab95434495a80d0b8a441e6c0c9ca63faf0e4f052e83a",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01P9tNLPc6TLJiiRedTqtBuG",
+            "input": {
+              "scenario_id": "S-038"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Q6jACjNGbAKyqQUXWj9SZ6",
+            "input": {
+              "scenario_id": "S-038"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01HJCJKYR9GA1yukkcVxmTXA",
+            "input": {
+              "scenario_id": "S-038"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6WDaBUc9aJv8LM7hyf",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "a76996526439deef76ef3a6cf3f575b342e82c235d604adf7b5f39f9974d3c99",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSgQYKEAgUGAI4AUIIdGhpbmtpbmcSDIuBxoTgr0Muu0nrMxoMbHf1cnf1pOq6zluXIjDt/Scs672nO9EiGQd6QgirJnSH7Us7TtkNpJ1ymizF9GugPuLs2neGaMdFrmOSMYkqngWPGazDL7bs7z8Ddc1TdR555cIR0ZXBHHylBP6xoHFa22gh+q23Nz8Us0s8RJBrux9gVfgzVai22wlRppq5rPlNKSSNAh/+BIPKdPo9IM1m1MsHBBS1/a49Dovs7/irp5f/qGwcxVzwCp7ILC89kisbno+Df4OagHF0oXwJML0NvgZmd+uaqbWkWhQQgUbtQGGjcl5VRnZibuOKGLy8tGxrcfG7u3kMCOjq9iYh+Ele0KZt2qrD67JgCAHncjDZpyQ1buVZkotyyTsxUZhITmB0/pxBFP1NnJ1kYiIUXKY55VzFmC1bLXdjqFsxF3HQVI6QeiiIdF85eSDa8wDo8g+zU2YtchJ7moHfKSi6tMev+jrktn+JyR4cz1neSqc9TxJ+tVcaZhzk7SLQs0SHoHCI2DhdwcyCqoiQ1Gg27A93K11+3JbH7ANMxE0hJDGWkK7EghuYsIq+rMCoUV6aqs2aHrX7YV57fcKTcksR73f9AtzAuUiCuVUHT4VAJwxlYUZH0MD09O/nuS9I+gNkrlDsdeiP3Pd2UEEpIQ1Oe7OW/Hylg0d1DzACAlEOxaP852mLz+IryJPufEeHlGAYLyhQh5KVV8uuyghZHQ++799U7t7n0/20YIOQXkTGzPlUFW1MBHMzgmEOh7GIDh9NJaQAFdwHKwnW0FITeU2d8XOLGHTa2ftBANNWnP88PO62xN2snjG2MSwJivSUMJNnCzosW+sxq6/6RaTcf3a+2NZUOkviqsH3sSctpdJ3eCUBdeLbCAsKYMRl5FAuNjSPzzojNGpvAq8f9jH8b8cWZRnv06azaOXcgQGbGf51ghN8Sa771ChVWxkP2U7sR8A1IPph6dliIoiVP3B1dfodeDhKakGTUKKW5aOehj35htBZGAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01MKD6qaLcSdP5JJjv2rqQVP",
+            "input": {
+              "claim_id": "TH-0038"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01MfsqzzmMjLW7EgPxVN91nH",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01LKQhfmXn5wNBahkkxPN5K6",
+            "input": {
+              "code": "197",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01CTfFRPFR41zuazGEWzSfyi",
+            "input": {
+              "code": "204",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6WNEaKFnF9FRgm91Ud",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9470,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 334,
+          "output_tokens_details": {
+            "thinking_tokens": 55
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "c8eb8f17eb292aa935d01dc7979c4f72b526b64b880a774f7533c319ac0a5a23",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-038\",\"is_denial\":true,\"root_cause\":\"abstain\",\"route\":\"escalate\",\"confidence\":\"low\",\"abstain\":true,\"rationale\":\"The remittance shows two denials with unrelated causes. The first line was denied because required prior authorization was missing. The claim carried no authorization reference and the payer's rule requires one for that code, so it would normally be appealed for retroactive authorization. The second line was denied as not covered by the plan under a contractual group code, which would normally be written off. These need different fixes, so no single root cause or route fits. A specialist should handle each line separately: request retroactive authorization for the first and decide on write-off for the second.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied with nothing paid. Line 1 (ZZ010) has a CO adjustment with CARC 197 for 190.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"On the remittance, line 2 (G0136) has a CO adjustment with CARC 204 for 35.00, with nothing paid.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"CARC 197 means required prior authorization is missing.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"CARC 204 means the service isn't covered by the patient's current plan.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"Payer rule B-09 requires prior authorization for ZZ010 and emits CO 197. Rule B-11 lists G0136 as not covered by the member's current plan and emits CO 204.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The submitted claim has no prior authorization reference. It bills ZZ010 and G0136 on 2026-11-10.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"The amount at stake is 225.00.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"225.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6Wa5xpZCPTfUeCykHu",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 12001,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 635,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 30059,
+    "input_tokens": 8,
+    "output_tokens": 1139
+  }
+}

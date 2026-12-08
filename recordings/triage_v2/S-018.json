@@ -1,0 +1,193 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-018",
+    "sha256": "ed3f89494f524554a6150a0658ed77a0a8fbd0adf936eb5aad2f69bf4162edb1",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "b26c6c63a2a8965764833febb9f41b1faec732301c50b599789658b8bbbd804e",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01RWH5qm23czeG11J5Hcc83U",
+            "input": {
+              "scenario_id": "S-018"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01AooayUeTa4tWkkby9azUmu",
+            "input": {
+              "scenario_id": "S-018"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_011NkLbVHs97gR6yyyCpFMpN",
+            "input": {
+              "scenario_id": "S-018"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3nqJbcUBJuQL6M33Mw",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8588
+          },
+          "cache_creation_input_tokens": 8588,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "d75e89f77519c88769bb37885c3e91e2c20af3f59eada4526822dac1a3d426d8",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS2gUKEAgUGAI4AUIIdGhpbmtpbmcSDP4aLv+BFwSDP+U2yhoM8/OhWU7qTcwmTSlIIjCSTJjhjNFTZZknJHjGH1guVmUmRStgOREbfYv04Oq+VOCqZ/GqPA7oitZwsOst94Yq9wS8NLlkptTTtpLSYuwtHER1v3bLVBXLRYwhKpJcYy75x59Trqy4IaZoGfZVL6rEuslD70N5Q8mrGv+7lDfCooeoUDTcjoEdEioPEWQswUDcMDW+/X4YmP7HMsoPWKSUmhWejyJaqt2cKcfOPVFGhdXB0iFPUXg6ynHWX7uFnS+1u9YPqDlbGWEDrYzLwXZz+9Oj/L9ZN6wqbAMkczF6osE3w9hQBI1vDJBKllUvXRi4BD3/zA5aQLTwXg5ITLiZEA4cCaKuMox4mqVoh+3f/zBQNvzM0E8S/5I0ozjUQcUhPgIAsbAdRiKxcTVSnpgs7lcpRSa9YsFwDGymeXJPF+cw8mnDhL5bb5ayBrffPZECaH+QOOJC9hBH7zRs3/xm+3oS5L8U+D/IlblVq/ll7Pk0CIVDfMLUntystp4VvtEqK3UtwIz5p+8PsSHzT3TuCzstdqI7GS78gzp/jsqrjzg9vWNQDmnjZus74s1DLm8fDbRUxv1QOc+KFUrLDjn0uupUHhxNGlgOcgNeCIpruIQ/EqhHA/sypgtqn3RSqwR4rDo8FbdORm2Ea7bv4Qc0mKGmlv1sQxUto9Ub/jQcqhmNA2iH3cssxSiWuklnJ/R3Q6Fop4Tmjs8pmW70J416GEw0wXvaESAn3QLcNok+eed8c5JQb9VMjcm5T5DpWkBWwLf2kHZu5s3CDsbP5Eqv/Phowj9NMr+Ki58Z0tOxlqefzsnOXh4asbMCYnU1eBNrIcuFRzgxVQVbP4vyg0tfWsTL0VI1Y6k1YstiglRiWWMAaVYKGZypYzYNcwcCo2fWqM4vAQd2g5iAXS18hm49qWALu3kICJHtGAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01BWxybyB2B1CSc1shE76EcE",
+            "input": {
+              "code": "119",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01LmnYaEcXnmkEU4NVSfAQZE",
+            "input": {
+              "code": "N130",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012xs9WdBKadJrCUyC4qfN2y",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3o3ByHJYMMzK4daLaj",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 938
+          },
+          "cache_creation_input_tokens": 938,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 273,
+          "output_tokens_details": {
+            "thinking_tokens": 44
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "f8b476be1e069c2ba7d6caf7970f2460a3c25a4f0c2f65423f357b54700d5f9c",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-018\",\"is_denial\":true,\"root_cause\":\"non_covered_service\",\"route\":\"escalate\",\"confidence\":\"medium\",\"abstain\":true,\"rationale\":\"The first line paid normally with a contractual write-down and patient cost share, so it is not a second problem. The second line was denied because the yearly benefit maximum for obesity counselling was reached. That is a benefit-limit denial, not an exclusion. Whether to write it off or bill the patient depends on benefit-period and consent facts that no tool shows. The specialist should check the patient's benefit period and whether the patient consented to liability before choosing.\",\"claims\":[{\"statement\":\"The second line, procedure G0447, was denied with group CO, reason code 119, amount 60.00, and remark code N130. The first line, ZZ003, paid normally.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 119 means the benefit maximum for the period has been reached.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Remark code N130 means to check the plan's benefit documents for limits.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"Payer rule A-13 covers G0447, obesity counselling. It has a yearly benefit maximum, modelled as always reached, and emits group CO, reason code 119 and remark code N130.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The amount at stake is 60.00, the sum of the denial adjustments on the remittance.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"60.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3oC1J69XBaADXnTf29",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2053
+          },
+          "cache_creation_input_tokens": 2053,
+          "cache_read_input_tokens": 9526,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 523,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 11579,
+    "cache_read_input_tokens": 18114,
+    "input_tokens": 8,
+    "output_tokens": 966
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-003",
+    "sha256": "5beead9ede72577b83147b92d68bd0d02d46e6a2b393ff18a5c4b064c7a20610",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "4fd5b7a8a423f0fcc624df968a9bd73baacc98720ea445a841703d95a97b2f3c",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Uez2xq76K1XSMB3KvQyiNc",
+            "input": {
+              "scenario_id": "S-003"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01NCSxoqguFDCqnPv4e7uDm9",
+            "input": {
+              "scenario_id": "S-003"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01KGSLm2UaejLfub3fhWVVzY",
+            "input": {
+              "scenario_id": "S-003"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6ZBP3uiFtTW4yds9Yc",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "8b0e0bd3fb8c76c8fefe6730c80a68a50c26bed2caaeba935913a8076738c55b",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01GEYqG9Z8SY2HLzrrEC88ii",
+            "input": {
+              "code": "96",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01CRPEFy9Q8X2zoaDnyLHUqg",
+            "input": {
+              "code": "N130",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_011r61cXzAu2cujDHQd7kLUo",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PuB18KLsPktRkKarcnjym5",
+            "input": {
+              "code": "G0447",
+              "code_set": "hcpcs_l2"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6ZMHrS2y69a9CoS49u",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9355,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 306,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "e3520ce45af5c2d802c5dda9c425bf7db5491f9b585cc7d98f103e08b4a7b710",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-003\",\"is_denial\":true,\"root_cause\":\"non_covered_service\",\"route\":\"bill_patient\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer processed the claim and denied the only line as not covered. The adjustment is under the patient-responsibility group, and the payer's rule for this procedure says obesity counselling is not covered and the member may agree in advance to pay. This is an exclusion, not a benefit maximum, so the patient is liable. Bill the patient. The specialist may first check whether the patient agreed in advance to pay.\",\"claims\":[{\"statement\":\"The claim was accepted for adjudication, so this is not a front-end rejection.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"The remittance shows the claim denied with paid 0.00. Line 1, procedure G0447, carries group PR, reason code 96, amount 60.00 and remark code N130.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 96 means the charge is not covered.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Remark code N130 says to check the plan's benefit documents for limits.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"Rule B-12 lists G0447 as not covered, emitting group PR, reason code 96 and remark code N130. The note says the member may agree in advance to pay.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"G0447 is behavioural counselling for obesity.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"The dollars at stake are 60.00.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"60.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6ZZHB7AGkeE5KPrJgy",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 11294,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 563,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 29237,
+    "input_tokens": 8,
+    "output_tokens": 1039
+  }
+}

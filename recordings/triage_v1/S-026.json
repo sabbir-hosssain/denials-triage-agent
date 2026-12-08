@@ -1,0 +1,125 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "63d29042ff45fdee5263fe6541e71d74fb9aa035ee841cf91bad75ecba2fe0d2",
+    "scenario_id": "S-026",
+    "sha256": "d77f46fd84fa269d871f2dde48870cb517f4f281f2d0e38ce981fdb0bf403d01",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "4a7e294a51b20213058c3ddb9e6c490589bab3d3bee5b25554f16b31376ec0e4",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_017SdjTd8SpAYu9kG5SysHsV",
+            "input": {
+              "scenario_id": "S-026"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_018nA2bTzTTLqms86LixZSKh",
+            "input": {
+              "scenario_id": "S-026"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01N4jhd35B3YwuMbA45RzeSZ",
+            "input": {
+              "scenario_id": "S-026"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3F5z1SKgJUWFhRogUi",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8375
+          },
+          "cache_creation_input_tokens": 8375,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "4755a261199012a63f3eb2bde709a1a079eb88ec301697c92517b858284b9082",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSoQYKEAgUGAI4AUIIdGhpbmtpbmcSDGxhy74DmeeosgPo9RoMd06AmDl52n4I/dlQIjBzAOYGM+jNp5SsTAs2rAL/Y2tvWVhKsxvRmn0VEfqYVxhgvI0T6iTTSv3rVSu245EqvgUhwDt7twpz5vBEI+OLP1skoNCs+cLo3sWSnQQjOyYLW7aF3UP1If/F5FrK3eRZq55zU893Jv4mD9c8MQ8Zjw5KHz07MBn7CfNGvCqU/43/oBFA8xj+WDthgkan4nhNpohtnLJbVrFQ+9YEL1kh8TmsXFMoAAkffKVtfH/0ICeqrFqzN+cEteHVrLESRC8e0DLvEGI+EfHR8WqJuwDlj8iR2WzHPe/VzMxJusDx02cAnilKsAyLvqSt8lwiax2PsslQ9ok0tp5+dw7NwJvApjw5mx8WfY90I//kC5fBE9KuaeYDonwSR2uDuIU+FQrpB3xV47iOEXpiHQBSHwz2Ag7mmxMc0DgvWcv3Du2QbHdANR1XiLZEjwDCyam573aqK9MrdwVryU+1bWv319g9SQoptVgRcmW2J0tjly5xNLB55Xh+/sJXCSvcxWWKIqqSX0bxj9tU7WOAFZLoMjE/z0IseaH9Uu3rImG0T3vmShSp2d6Bqg6RxiAi3Lo4EQuGREFYIHrhdai4R1k0C9Hc6Ll9urkTqQWAeP1k3231V+H4NFuWr/QTt4XUGENz5rSrO0hCwgSr3vhOsm4dIdeA6mcfZ/jVEMshZgXy7hz7N6Yrla9oAqzqtT+BXrK+k5wBWgAr3LDcevRMBY0QFj38TAvW5VjrpHfw5dy+2r2AJfgR0ZRsHcY9HtbgijuTNKh1zu+puT+mQW9rig9/HRBuNT4q9GacmdSfmhZ+fBsUeJZhOsrPCiWPVtNcYJvEI4asGklRWJLpv6gnikwBql2QbnlhmjG2EXNq961bGMNN4OKMGnz6JKil6/sEYGlVm5o4Se4BZ9aDKJazoZDBV8ihyTyHOEB9uB3aMHkRFqsuP7YlmgRCnEUmJlKxUw2sBa4UfxudVsMOhVNDIlRJ5UGVavNBL8880tx7NyFEThhpP+QYAQ==",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "text": "{\"scenario_id\":\"S-026\",\"is_denial\":false,\"root_cause\":\"trap_patient_responsibility\",\"route\":\"bill_patient\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The claim was accepted and paid. It is not a denial. The only adjustments are a contractual write-down under the contractual group and patient cost share under the patient-responsibility group, covering a copay and coinsurance. The payer paid its part correctly. After posting the payment, the specialist should bill the patient the cost share shown on the remittance. No appeal or resubmission is needed.\",\"claims\":[{\"statement\":\"The claim was accepted for adjudication by the payer's front-end edits.\",\"tool_call_id\":\"tc-001\"},{\"statement\":\"The remittance status is paid: charge 110.00, paid 61.20, patient responsibility 26.80, allowed 88.00, with no claim-level adjustments.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The line carries group CO reason 45 for 22.00, a contractual write-down.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The line carries group PR reason 3 for 20.00 and group PR reason 2 for 6.80, which are patient cost share.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"The dollars at stake are 48.80, with the basis given as charge minus paid and no denial adjustment.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"48.80\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3FFqaxQoTKKJ4T7JSc",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 815
+          },
+          "cache_creation_input_tokens": 815,
+          "cache_read_input_tokens": 8375,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 564,
+          "output_tokens_details": {
+            "thinking_tokens": 72
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 2,
+    "cache_creation_input_tokens": 9190,
+    "cache_read_input_tokens": 8375,
+    "input_tokens": 6,
+    "output_tokens": 734
+  }
+}

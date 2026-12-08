@@ -1,0 +1,199 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-004",
+    "sha256": "c9d57fff2cdba74205e3d26cbf243610e72379899277d7bd834b1ca4b5016706",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "12f65ccb0d699f536292748c3c9aa1feb0575e7a33e19d416e2ba6e36758bcef",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_014TDLikuY1b5jYCD2vyrckx",
+            "input": {
+              "scenario_id": "S-004"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_015Mad7bYEsjH9g4msxQnzjM",
+            "input": {
+              "scenario_id": "S-004"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01KXpXBqw43VPx4enetSqcz6",
+            "input": {
+              "scenario_id": "S-004"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3ix6X7Wu3g1T7LLXeH",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 8588
+          },
+          "cache_creation_input_tokens": 8588,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "51e0802d4342a6b98d070810a1f5fcc607670d5b94b1b448098d9a3564927d31",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_019cJeNqhLhNGrFTKA1BcF4N",
+            "input": {
+              "code": "119",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Atj6rwcby3pK4ePr3wrke8",
+            "input": {
+              "code": "N130",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PJDfQfRLKk3H4CuD6rm8SF",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Tbj6WVcQVpHHNeoLpzvzv1",
+            "input": {
+              "claim_id": "TH-0004"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3j4i9FnT2XGkUQQtd2",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 761
+          },
+          "cache_creation_input_tokens": 761,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 280,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "2a4c446653b58fcf5316a6c3831ebfa34de3f5bbe563a11584e89749810d4cc0",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-004\",\"is_denial\":true,\"root_cause\":\"non_covered_service\",\"route\":\"escalate\",\"confidence\":\"medium\",\"abstain\":true,\"rationale\":\"The payer denied the only line under the contractual group because the yearly benefit maximum for obesity counselling was reached. This is a benefit limit, not an exclusion. Writing it off or billing the patient depends on benefit-period and consent facts that no tool shows. The specialist should check the patient's benefit period and whether the patient consented to liability, then decide between write-off and billing the patient.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied, with the only line G0447 carrying a CO adjustment, reason code 119, amount 60.00, and remark code N130.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 119 means the benefit maximum for the period has been reached.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Remark code N130 says to check the plan's benefit documents for limits.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"Payer rule A-13 covers G0447 obesity counselling, which has a yearly benefit maximum modelled as always reached, and emits CO 119 with N130.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The submitted claim has no prior authorization reference and one line, G0447, service date 2026-09-02, charge 60.00.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"The dollars at stake are 60.00, the sum of denial adjustments.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"60.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq3jDWy6xAqSftNoVSqX",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2670
+          },
+          "cache_creation_input_tokens": 2670,
+          "cache_read_input_tokens": 9349,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 549,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 12019,
+    "cache_read_input_tokens": 17937,
+    "input_tokens": 8,
+    "output_tokens": 999
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-007",
+    "sha256": "d7be7a3944f272ab7ffecaf2508d49c248c6dfe658be9d2056066f9b57d83a12",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "9df1229e77f465b21c0b9a2b47c8a0281907b357f76054ebe70d8ad5982db714",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_0149BAbwRN7sTZnEqHayYCCB",
+            "input": {
+              "scenario_id": "S-007"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01LcyQYqLwwDSy5QCaoQd795",
+            "input": {
+              "scenario_id": "S-007"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01VQwK8syRArHQAvEtCP7KpQ",
+            "input": {
+              "scenario_id": "S-007"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6aXqeADdRrUefdET3B",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "1a5f4d1b2b515e8ee185bc47354c923228d2ae5729bd899439fcbd4516ecb051",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01HwBPYQ6UBiES5ttPLZtrJi",
+            "input": {
+              "code": "18",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01BCqR6vBqB2XNA9NTe9dLxQ",
+            "input": {
+              "patient_id": "PT-0011",
+              "scenario_id": "S-007",
+              "service_date": "2026-08-25",
+              "window_days": 30
+            },
+            "name": "find_prior_claims",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016gJX8pN2Rc82SVU4zFNh8X",
+            "input": {
+              "claim_id": "TH-0007"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_0113MhaAhJec8z18DMvUzMQe",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6aecg8zfz5dvyURxt2",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9350,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 341,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "87f9175e78fbdcd213e920ae1a44966e81c3c11324913bf58e93eed0b435279e",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-007\",\"is_denial\":true,\"root_cause\":\"duplicate_claim\",\"route\":\"no_action\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer denied the only line as a duplicate under its three-day duplicate window rule. An earlier claim for the same patient, procedure code and service date was already paid, so the denial is correct and the earlier payment stands. Nothing is lost, so no resubmission, appeal or investigation is needed. The specialist can close the item.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied with paid 0.00; line 1 (ZZ003, service date 2026-08-25) carries a CO adjustment with CARC 18 for 110.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"CARC 18 means the same claim or service was already submitted.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Rule B-06 treats the same patient, procedure and service date within 3 days of an earlier claim as a duplicate and emits CO with CARC 18.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"An earlier claim TH-0005 for procedure ZZ003 with service date 2026-08-25, submitted on 2026-08-26, has status paid.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The denied claim was submitted on 2026-08-28 for procedure ZZ003 with service date 2026-08-25.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The dollars at stake are 110.00, the sum of the denial adjustments.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6apU1m6BEdFkvmGeiA",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2490
+          },
+          "cache_creation_input_tokens": 2490,
+          "cache_read_input_tokens": 9350,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 559,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 2490,
+    "cache_read_input_tokens": 27288,
+    "input_tokens": 8,
+    "output_tokens": 1070
+  }
+}

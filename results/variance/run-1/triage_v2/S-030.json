@@ -1,0 +1,265 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-030",
+    "sha256": "cbbfb4a35ba1ed85daa94bb73b5b4b52ea0bde1791b4b2b5a3df7f7acd9d5c32",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "9d05c0f25169407d64d9c489ab2aae084cfaf902c3fa9fdf54e6801be79a17bd",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UJfeu4cJJZaLs9c3okewMg",
+            "input": {
+              "scenario_id": "S-030"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01RofRQVBvDnsJjPp8JQyJ3F",
+            "input": {
+              "scenario_id": "S-030"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01GNeUfWRFH2bfuthJeqN3XD",
+            "input": {
+              "scenario_id": "S-030"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6ETHyuLdQVRHsLnScR",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "1c48e8115c92826fb2d740e0eb770ce8971c2ae54d7793b7e96e21e3bbd1ce88",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01N7jv3mNZ7GMX3nfNm6DaqL",
+            "input": {
+              "claim_id": "TH-0030"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01EXm7W1qjsZBYdsAqksappg",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01MpGvCpqMPJoG7STdDy6UDk",
+            "input": {
+              "code": "236",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01JF2f8r18TCp2CP3Rs83PFG",
+            "input": {
+              "code": "N20",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6Ebc3eW8aaE3bhvKbt",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9478,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 280,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "2826c2d363a0c05e61a1fa846bd89e5c5ce6bbddeaa7ae69713243cd69000f1e",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSmQYKEAgUGAI4AUIIdGhpbmtpbmcSDHThxKag/mldx6XRuRoM8ls35LGTsmH7ksr2IjB/fkfQkAxREI/U1pXUdeJD09AHEGI05aVu6e8W4D7WzI9uSArq3r7bPSXZs7lm54gqtgW7Di9JG3p72+I4iRHnD8dp17zWnDE9pKn2QQnXCsmNi8ar7zjZQt0YHFwp4mWFgqeaiVs5Rjl0sZWRIhWPStwiJ6xsTNQvld0/mtyJ5mYoLv8AfJfzf8kzHF87YqKOeM6hh+gs0opHcP31nR9iWh/mT98IBNtSLvPClS+AuByVadY7Zk8T5QeqhM3eqMbuGtRoJ6m9tUxccXk78AyeTPW4qNd5A9HE0F4r1DLuVzDGoqynWRS8BwGz2VPXCb9kCT8oQC4cRapoFPv6xjSAaJqhss0tEtiFeX3OO+o/Mjc5K9w1UCWRggBOkH2taoELA/egRzFun+QcBbP+foIu1slFaYWrEkiLq0ZYWzz0I97C1tomJtQkduimpU7xZkaqMh39wVAdmIENvs9vxkNsjUx9AkJ2UpFJUpHxYd2XoQ0MmI/63/PgYRv5dL6sZpS2tbKoE44mPUt8fZVduEuXSc34D+1ONVB6+hO7TbNEwOLQmJ/I7B+Bz8jwjOFx0+xOZk09gPQ+od1BZ3Oixy6k4apJDISsCrXUTG6wVk96A1gLXDdp1DW8a4WI/yhhgR12VvXDTFevQnajwSFSn8f4hg4WpjMIcHrWsxAYSHW6Vm2X2IUG69iZbTJwK8MNqvAdfX96fN/AAcnQt9B/OMtmGaQXppFC+ZvEY2q5dGeA5E+YHUhcCyHx1toZJXHMjkTvtfD/QjnFsqWXg/0AemkJuSfIWg6GW+wANcNb5sHCEUug7/B7coDEh6kFHojpckAaw29kYIAz6F/fdA5JqpQ/GJAlyYzubju5MEfGez1PdO4BUHXLwLZdkO9vlsQi+dAwGZnvfiSrNCxjurKf1/4v1hdmwxWIGu3PGWR8jUQyZCTBgZqeYIlAj/vXMNeNHRQZO146+59AxizNFpGcJQffW51E4+wUGh91GAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01S2ryWGizJMpJajQTvMniFv",
+            "input": {
+              "code": "ZZ003",
+              "code_set": "hcpcs_l2"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_014UzzM68cLFuVP3hi9ZR4kv",
+            "input": {
+              "code": "ZZ004",
+              "code_set": "hcpcs_l2"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6EmpD1TPcTsCYXXuhi",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2483
+          },
+          "cache_creation_input_tokens": 2483,
+          "cache_read_input_tokens": 9478,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 216,
+          "output_tokens_details": {
+            "thinking_tokens": 52
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "981fb54700f4ffd47a535f457753e089172142ac33943061eb1392b1c64e36a4",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSuQcKEAgUGAI4AUIIdGhpbmtpbmcSDEEFBcllponuEpyr8xoMD6NhYkqh6pPXJZIAIjDIJ7BpE90IYUlDx5xZFYuvqpWLOWKk7sja+cQaFaWKZvKdegF63tGSDwC5HvfFeBYq1gaVYNsmx+E1cjV8jL7u7Ymr2CO1lgA22VvqaeWt244msrAdsP2M0CtGITupwwKdrwQId2HGFzorRDU2z6NegikEK41I88siiqW4N8cybXo/nSa7WNq1qP7PE+FHjcxENYcl3lgsj90PocQwzFeWAUzdwZ+se+wgR1hPM3YkvbdzwaJKX/pMixpww9OTqBmQlXdOsqK+QQJk2Qbu2iGw4tnZkwyOEdz/gMFbrxxB4HU1J8oCrYOtydsCbtQerbWhAw63e3GGg4usk8Q1za1M8R6uXqRViFjJdyM7/XswoA1RtoI1uCAGU7SV0J0ZW3Fvmi5xwDzwEVPgVsD4Hwh9rGitIVsrVCpl0Ena9Iwpic+S4NqD+yRYfr0MJsKssRkJ0AncfnqAGOhTYJ4yZZ/O4ycyqFeKca2AZRTqGvztXTlmdcjWjqNc3qttPMTjLW0n0w0WgTQjanYtipdMA9H7PmsP8y8wop8fVGOtITWQi8mi9LoKYsCi6vUS0o01JHW2jfS3r7w3b2Xx7DxgyjfdmmVgM7E276qfqQ4xzEkpVKgLwbq//gHFBdPjxbwsIVfW5H4zmD4EMwWFwBBHlhwjpUNuQx0Uwl9KDjP4R8SL2Dks3z6FVgtUsbjhVOqdyajqgzz3dgRLgotEIKlmo+Ks4ihG4XoX6agR10Lq1kXjVisMU7KktKu+3jxFChO69Nn/ByjkQRW/3w1v8TnynY7vaD4aw51Tkd1XGVIz+P+578uNuGLSznqv+qtqNereiIk2SW0XWxmnQn4PM8SfDVo8KMKGp4nDql1qQT3Q3NpFSshM/R1biDs4wKCQ+2d3S4vFswe+3iHldLs0CPFWWZp+c1djOYpU4VAQowkdlkgoC0Qgi1K4OUh61SzSnERMC17RNqs6PtDSX1fGpj3mUPF8YP3+GbvtKX35uxFkNVjRK3hS9dbQJQc8XtNYcjvFPe32utu6ul4CzCEkHzXBGSqt6Q2B8YY6XAy3u6Ss5WW1MraylSyww2A7hBsJdmlz/dlRzC4vOVl5jS9T0Aeq0JqYjhaN7F524VMj01ChMKKiqEDQ3eTwJPLyrad0IzTboDvL/t4/VhX1x0G3wXIGmjVPE0QFae5dCGpzODNBjW3ojsdJzJWVdfr0LxgB",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "text": "{\"scenario_id\":\"S-030\",\"is_denial\":true,\"root_cause\":\"coding_bundling\",\"route\":\"correct_and_resubmit\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The long visit paid at the fee schedule allowed amount, and its write-down is a normal contractual adjustment. The short visit billed the same day was denied under the payer's bundling rule for a short and a long visit. A short visit is a lesser version of the long visit, not a separate service, so the claim was coded wrongly. Route is correct and resubmit: remove the short visit line. Appeal does not fit because the two visits are not distinct services. The specialist should confirm from the visit record that only one visit took place.\",\"claims\":[{\"statement\":\"The remittance shows line 2, ZZ003, denied with group CO, reason 236, amount 110.00 and remark N20. Line 1, ZZ004, paid 102.00 with a CO 45 write-down of 68.00.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 236 means the procedure combination isn't allowed together on the same day.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"Remark code N20 means not payable with another service on the same day.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"Payer rule B-13 pairs primary ZZ004 with included ZZ003, emits CO 236 with N20, and says a short and a long visit on the same day are not paid together.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"The submitted claim billed ZZ004 and ZZ003 both on service date 2026-10-02, with no prior authorization reference.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"ZZ003 is a telehealth visit, established patient, short.\",\"tool_call_id\":\"tc-008\"},{\"statement\":\"ZZ004 is a telehealth visit, established patient, long.\",\"tool_call_id\":\"tc-009\"},{\"statement\":\"The dollars at stake are 110.00, the sum of the denial adjustments.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6Ex3s6CmUpad4T8qV9",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 454
+          },
+          "cache_creation_input_tokens": 454,
+          "cache_read_input_tokens": 11961,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 782,
+          "output_tokens_details": {
+            "thinking_tokens": 75
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 4,
+    "cache_creation_input_tokens": 2937,
+    "cache_read_input_tokens": 39505,
+    "input_tokens": 10,
+    "output_tokens": 1448
+  }
+}

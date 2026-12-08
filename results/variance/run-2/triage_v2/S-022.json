@@ -1,0 +1,199 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-022",
+    "sha256": "d07786ecce3bb2e80de788f106b44dbafed157e07dc225be7b6ff86103cd096a",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "5ec2a2ac1b2099eb4ebedb278dbead0c12ef4a3e90077eb06ff3c09da862bb69",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01KQm2sQKt4opB5WAid8eYwE",
+            "input": {
+              "scenario_id": "S-022"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_011z8A9kFHzqWYN5wGticD4Z",
+            "input": {
+              "scenario_id": "S-022"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Q3QWmmdJxfVh3yKf4zbu2z",
+            "input": {
+              "scenario_id": "S-022"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6SqATYGzZumfH9agBn",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "da7690b885001a89b9cb9405afc160a1b90b51f03729cc6670df8a79a4bd6e25",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PhUjyZuHsWFjFWvKPXKAvL",
+            "input": {
+              "code": "27",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01RHLx8xExxcrBXBivQppvj8",
+            "input": {
+              "claim_id": "TH-0022"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01GprPBsxuLJpacsnetEuiqU",
+            "input": {
+              "member_id": "A100000027",
+              "on_date": "2026-07-14"
+            },
+            "name": "get_coverage",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01TYecrXEYD9XvVeEgeY5BRE",
+            "input": {
+              "payer_id": "SH-PLAN-A",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6T1kwU8e9g7k8ZRbjw",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9348,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 287,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "79f9ecaaef9b3e642f7170762b988b541d75ef192e6f1663f7fb933cfb663abd",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-022\",\"is_denial\":true,\"root_cause\":\"coverage_inactive\",\"route\":\"bill_other_payer\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The payer denied the only line because the service date was after the member's coverage with it ended. The coverage records confirm that the Plan A coverage ended before the service date. They also show another payer's coverage active and primary on the service date. The next step is to bill that payer, not to appeal, write off or bill the patient. The specialist should confirm the member ID and billing details for that payer before sending the claim.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied, with the line adjusted under group CO, reason code 27, amount 110.00, and nothing paid.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code 27 means the service date is after coverage ended.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Payer rule A-06 requires coverage to be active on the service date and emits CO 27 when the service falls after the coverage window.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"The submitted claim billed SH-PLAN-A with coverage effective_to 2026-05-31, and the service date is 2026-07-14.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"On 2026-07-14 the active coverage is SH-PLAN-B, plan type medicaid_mco, effective from 2026-06-01 and primary. The SH-PLAN-A coverage ended 2026-05-31.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The amount at stake is 110.00, the sum of the denial adjustments.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6TCmELuZRL7HatrhgT",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 12247,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 584,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 30183,
+    "input_tokens": 8,
+    "output_tokens": 1041
+  }
+}
