@@ -1,0 +1,211 @@
+{
+  "key": {
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "4afc80d29106c0afc2df05f0e35606fbb60b46e0c936b8c18a16659de278f3e4",
+    "scenario_id": "S-009",
+    "sha256": "acce11c6f27b8950625f8d4af4ecdcf7b3584b9fb4c7215cca27741e5de471e8",
+    "tools_sha256": "92a1e98cd048ea26f9d25fba2d69f4129d0c040b886b40513af5b0684c28e7d4"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "543b4c83c04a4ccd9d6878133816def2889d5b866429dc2d9f7641d19867b700",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_019UGojzPP8JZ8G7m9hszFeJ",
+            "input": {
+              "scenario_id": "S-009"
+            },
+            "name": "get_acknowledgment",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_015hpeg7zRPZ3mKU6nxC9ZNa",
+            "input": {
+              "scenario_id": "S-009"
+            },
+            "name": "get_remit_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01DGxsQsz1Hp4zi9g1wWt4Pj",
+            "input": {
+              "scenario_id": "S-009"
+            },
+            "name": "compute_dollars_at_stake",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6bEeZZorTyCWyXCYjG",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 8588,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 170,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "4d0bbfcc48490d97c9bd944286b0bf9b193c4ef6974367002dc10eeb6a84c025",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Jhtv7cdaas8sLkHJgxoVpz",
+            "input": {
+              "code": "A1",
+              "code_set": "carc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01FeaFrZ5oNZGs7j93KeVCXr",
+            "input": {
+              "code": "MA04",
+              "code_set": "rarc"
+            },
+            "name": "lookup_code",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PAMQ4Jr2KFkKDXofvjmmEx",
+            "input": {
+              "claim_id": "TH-0009"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01KzZ8FFXLXUw8Vb2EcVwFMK",
+            "input": {
+              "payer_id": "SH-PLAN-B",
+              "rule_type": null
+            },
+            "name": "get_payer_rules",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01MkYX31ZjJxBqbQwR7f8hQa",
+            "input": {
+              "member_id": "B20000024",
+              "on_date": "2026-09-22"
+            },
+            "name": "get_coverage",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6bRAKpo7HowWdP6E1e",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 9359,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 361,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "10aeb47e9d01573c97e9bdd7b361dcd356707855dd1c42f0d5a1cb27a852f288",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"scenario_id\":\"S-009\",\"is_denial\":true,\"root_cause\":\"other_payer_primary\",\"route\":\"bill_other_payer\",\"confidence\":\"high\",\"abstain\":false,\"rationale\":\"The remittance shows the claim was denied under the contractual group with a reason code that points to the remark code. The remark says the plan is secondary and needs the primary payer's payment details. The payer's rule says Medicaid pays last when another coverage is primary. Coverage records show a commercial SH Plan A policy that was primary on the service date, and this plan was not primary. Bill SH Plan A first, then send this plan the primary payer's payment details if a balance remains.\",\"claims\":[{\"statement\":\"The remittance shows the claim denied with paid 0.00; the one line, ZZ003, carries group CO, reason code A1, amount 110.00 and remark code MA04.\",\"tool_call_id\":\"tc-002\"},{\"statement\":\"Reason code A1 means the claim or service was denied and the remark code gives the reason.\",\"tool_call_id\":\"tc-004\"},{\"statement\":\"Remark code MA04 means a secondary payment needs the primary payer's payment details.\",\"tool_call_id\":\"tc-005\"},{\"statement\":\"Rule B-08 says Medicaid pays last and denies with reason code A1 and remark code MA04 when another coverage is primary.\",\"tool_call_id\":\"tc-007\"},{\"statement\":\"On 2026-09-22 coverage with payer SH-PLAN-A was active and primary, and the SH-PLAN-B coverage was active and not primary.\",\"tool_call_id\":\"tc-008\"},{\"statement\":\"The submitted claim was billed to SH-PLAN-B with member ID B20000024, which is not the primary coverage.\",\"tool_call_id\":\"tc-006\"},{\"statement\":\"The amount at stake is 110.00.\",\"tool_call_id\":\"tc-003\"}],\"dollars_at_stake\":\"110.00\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Chq6bgK9aYbomf6bTiARv",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 12261,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 637,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 30208,
+    "input_tokens": 8,
+    "output_tokens": 1168
+  }
+}

@@ -481,7 +481,9 @@ class _Page:
             "beyond the codes (prior claims, coverage dates, the payer's rule), which the baseline does not read."),
             ("- **One sample.** There is one recorded run per scenario, and the scores and gates are that one run. "
             f"The variance section shows {self.r['runs']['variance_per_test_scenario']} more runs of the test split; "
-            "that is still few."),
+            "that is still few. All of those runs were made on one day against one model version, so they say "
+            "nothing about how the answers hold up when the model changes; and they compare four fields of the "
+            "proposal, not its wording."),
             ("- **Few ambiguous scenarios.** Abstention precision and recall rest on the scenarios labelled "
             f"ambiguous: {self.scores[BASELINE, 'test']['abstention_recall']['denominator']} on the test split "
             f"({self.tag('test')}) and {self.scores[BASELINE, 'dev']['abstention_recall']['denominator']} on dev "
