@@ -1,0 +1,77 @@
+{
+  "claim_id": "TH-0003",
+  "billing_provider": {
+    "id": "BP-001",
+    "name": "TeleHealthSH",
+    "role": "billing_provider",
+    "npi_like": "1000000001",
+    "tax_id_like": "900000001",
+    "address": {
+      "line1": "100 Sample Row",
+      "city": "Fairview",
+      "state": "OH",
+      "zip": "44000"
+    },
+    "birth_date": null,
+    "sex": null,
+    "synthetic": true
+  },
+  "rendering_provider": {
+    "id": "RP-002",
+    "name": "Dr. Teodor Aldwin-Pryce",
+    "role": "rendering_provider",
+    "npi_like": "1000000003",
+    "tax_id_like": null,
+    "address": null,
+    "birth_date": null,
+    "sex": null,
+    "synthetic": true
+  },
+  "patient": {
+    "id": "PT-0013",
+    "name": "Calliope Dunmore",
+    "role": "patient",
+    "npi_like": null,
+    "tax_id_like": null,
+    "address": {
+      "line1": "38 Test Lane",
+      "city": "Hollis",
+      "state": "TX",
+      "zip": "75002"
+    },
+    "birth_date": "1993-03-03",
+    "sex": "F",
+    "synthetic": true
+  },
+  "coverage": {
+    "payer_id": "SH-PLAN-B",
+    "member_id": "B20000005",
+    "plan_type": "medicaid_mco",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "is_primary": true,
+    "synthetic": true
+  },
+  "diagnoses": [
+    "E66.9",
+    "Z71.41"
+  ],
+  "lines": [
+    {
+      "line_no": 1,
+      "procedure_code": "G0447",
+      "modifiers": [],
+      "units": "1",
+      "charge": "60.00",
+      "service_date": "2026-10-13",
+      "diagnosis_pointers": [
+        1
+      ]
+    }
+  ],
+  "total_charge": "60.00",
+  "submitted_on": "2026-10-17",
+  "prior_auth_ref": null,
+  "frequency_code": "1",
+  "synthetic": true
+}
