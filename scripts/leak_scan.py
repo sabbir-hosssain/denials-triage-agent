@@ -153,10 +153,15 @@ def scan_dir(root: Path, scanner: Scanner) -> tuple[dict[str, Any], list[str]]:
     files = sorted(p for p in root.rglob("*") if p.is_file())
     hits: list[str] = []
     for path in files:
+        # File names come from job, step and artifact member names; log files are named `<n>_<job>`, and `_` is a
+        # word character, so it is read as a separator here or `\b` would never match after it.
+        name = str(path.relative_to(root)).replace("_", " ")
+        shown_name = scanner.mask(name)
+        hits += [f"{shown_name}:0: {found}: [file name]" for found in scanner.kinds(name)]
         for number, line in enumerate(path.read_text("utf-8", "replace").splitlines(), 1):
             for found in scanner.kinds(line):
                 shown = TIMESTAMP.sub("", scanner.mask(line)).strip()[:160]
-                hits.append(f"{path.relative_to(root)}:{number}: {found}: {shown}")
+                hits.append(f"{shown_name}:{number}: {found}: {shown}")
     return {"files": len(files)}, hits
 
 

@@ -23,13 +23,17 @@ Tags: FACT (with source or command) · STATED · INFERENCE · UNKNOWN. Everythin
 | GitHub records | repo record (name, description, homepage, 7 topics, settings), 105 issues and PRs (54 issues, 51 PRs: titles, bodies, head branch names, logins), 155 issue comments, 0 review comments, 0 commit comments, 2 branches, 0 tags, 0 releases, 30 labels, 5 milestones, 2 secret names, 4 workflows | **0** |
 | `github-pages` artifact (unexpired; §3 item 2) | 44 files of the old viewer | **0** terms; it does hold synthetic birth dates (31 files contain `birth_date`) |
 | Wiki | `git ls-remote <repo>.wiki.git` | no wiki repo exists |
-| Workflow run logs | 378 runs (every attempt), 2568 log files | **58 hits of term #7 in 50 runs**; 0 keys, 0 personal paths |
+| Workflow run logs | 378 runs (every attempt), 2568 log files | **58 hits of term #7 in 49 runs**; 0 keys, 0 personal paths |
 
 Controls: `TeleHealthSH` matched 716 times in the mirror; `scenario` matched 1441 times in the records and logs. The test file is the key and path control.
 
-**The 58 run-log hits (FACT).** Every one is line 9 of a job log, and in every one of the 58 files line 2 is `##[group]Runner Image Provisioner`. Line 9 reads `Cloud: [term #7]`; in the file read in full, the lines around it are GitHub's hosted-compute block (`Hosted Compute Agent`, `Version`, `Worker ID`, `Region`). It is printed by GitHub's runner before the checkout step, so **none of the 58 comes from repo content.** INFERENCE: it names the infrastructure the hosted runner ran on, and the same line appears in other repositories' logs from the same runners; it does not name you. Run 1 (about 02:30Z) found 49 in 44 runs; the 6 extra runs are later CI runs. Every future CI run can add more, including this PR's.
+**The 58 run-log hits (FACT).** Every one is line 9 of a job log, and in every one of the 58 files line 2 is `##[group]Runner Image Provisioner`. Line 9 reads `Cloud: [term #7]`; in the file read in full, the lines around it are GitHub's hosted-compute block (`Hosted Compute Agent`, `Version`, `Worker ID`, `Region`). It is printed by GitHub's runner before the checkout step, so **none of the 58 comes from repo content.** INFERENCE: it names the infrastructure the hosted runner ran on, not you. Run 1 (about 02:30Z, STATE.md at cb1f0c3) found 49 hits in 44 runs; 5 of today's 49 runs were created after 02:30Z, the first at 02:31:28Z (FACT, `created_at` in the fetched `runs.json`; `ci` and `protected-paths` runs). Every future CI run can add more, including this PR's.
 
-One slip, STATED by the orchestrator: while comparing lines it printed one hit line, unmasked, to its own session output once. It is not in any file, commit, PR or GitHub record.
+**Limits of this scan.**
+- Whole-word matching, as in `scripts/redaction_check.py`: a term joined to a word character (`_term`, `term2`) is not matched in file content.
+- File names in the fetched records (job, step and artifact member names) were not scanned by the version of the scanner that produced these counts; the review of this PR found that gap, and `scan-dir` now scans and masks them. INFERENCE: those names come from workflow files and viewer files that the mirror scan covered.
+- **The gitignored `.redaction-denylist` was deleted** after these scans, by a command slip in this PR's review (STATED by the reviewer). The scans above ran while it existed. `scripts/leak_scan.py` refuses to scan without it, and `scripts/redaction_check.py` skips locally. It has to be restored before commands 2 and 4 can be re-run (§4, step 8).
+- STATED by the orchestrator: while comparing lines it printed one hit line, unmasked, to its own session output once. It is not in any file, commit, PR or GitHub record.
 
 ## 2. Final read list
 Reading time at about 230 words a minute (INFERENCE from `wc -w`); about 70 minutes for all five.
@@ -44,7 +48,7 @@ Reading time at about 230 words a minute (INFERENCE from `wc -w`); about 70 minu
 
 ## 3. Open items (every one carried in STATE.md), each with a recommendation
 
-1. **Run-log term #7** (§1). **Recommend: accept it as GitHub runner boilerplate.** Deleting logs is not durable: any later run prints the line again. If you do want them gone: `gh api -X DELETE repos/{owner}/{repo}/actions/runs/<run id>/logs` for each of the 50 runs (`scan-dir` lists them), and repeat before each later publish.
+1. **Run-log term #7** (§1). **Recommend: accept it as GitHub runner boilerplate.** Deleting logs is not durable: any later run prints the line again. If you do want them gone: `gh api -X DELETE repos/{owner}/{repo}/actions/runs/<run id>/logs` for each of the 49 runs (`scan-dir` lists them), and repeat before each later publish.
 2. **Unexpired `github-pages` artifact** (id 16231277633, expires 23:45Z on 9 Dec 2026; FACT, `gh api repos/{owner}/{repo}/actions/artifacts`). It holds the M3 viewer with synthetic birth dates and addresses. A public repo's artifacts can be downloaded. **Recommend: delete it before going public** (`gh api -X DELETE repos/{owner}/{repo}/actions/artifacts/16231277633`), or go public after it expires.
 3. **Secrets.** `ANTHROPIC_API_KEY` was last set at 15:49Z on 7 Dec 2026 (FACT, `gh api repos/{owner}/{repo}/actions/secrets`), before the key rotation in M3 run 2 (decisions/30.md, decisions/m3-close.md). UNKNOWN whether it held the rotated-out key. **Recommend: delete it (your action 6), and disable the `live-run` workflow** (`gh workflow disable live-run`), which reads that secret and is still `active` (FACT, `gh api repos/{owner}/{repo}/actions/workflows`); it runs the spent test split live. `REDACTION_DENYLIST`: **keep** — the `redaction` CI job fails closed without it, and secret values are not exposed by a public repo.
 4. **`has_wiki` is true with no wiki repo** (FACT, §1). **Recommend: turn it off** before going public (`gh repo edit --enable-wiki=false`), so no one can start one.
@@ -67,5 +71,5 @@ Reading time at about 230 words a minute (INFERENCE from `wc -w`); about 70 minu
 5. **#43** (item 10). Go public with or without an answer.
 6. **Delete the `ANTHROPIC_API_KEY` secret and the `m1-carrier` branch:** `gh secret delete ANTHROPIC_API_KEY`; `git push origin --delete m1-carrier`. Recommended with it: `gh workflow disable live-run` (item 3); delete artifact 16231277633 (item 2); `gh repo edit --enable-wiki=false` (item 4).
 7. **Re-enable the pages workflow and Pages:** `gh workflow enable pages`; Settings → Pages, source "GitHub Actions"; then `gh workflow run pages` (no viewer change is coming to trigger a deploy). Open the site and repeat the check from action 4.
-8. **Make the repo public:** `gh repo edit --visibility public --accept-visibility-change-consequences`.
+8. **Make the repo public.** First restore `<repo-root>/.redaction-denylist` (deleted in review, §1) and re-run §1 commands 1 to 4; go ahead if they find nothing beyond the run-log line you decided on in action 2. Then `gh repo edit --visibility public --accept-visibility-change-consequences`.
 9. **Tag v0.1** on main after any records change from item 6: `git tag -a v0.1 -m "v0.1" origin/main`, then `git push origin v0.1`.
