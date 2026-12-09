@@ -9,8 +9,13 @@ Three kinds of evidence, one list each:
 * stated_in_file() a statement a named file on main records: the test checks that the file still
                    holds it;
 * NOT_REDERIVED    statements no committed record holds (session timings, hand-back reports, the prose
-                   of a verdict comment, a CI job log). Pinned here with a reason each: the test fails
-                   when the page stops matching the list, but it cannot check them against a record.
+                   of a verdict comment, a CI job log). Pinned here with a reason each and with who
+                   stated it: the test fails when the phrase changes or when its sentence or cell loses
+                   that attribution, but it cannot check them against a record.
+
+Attribution: the sentence (or table cell, or table row) around a NOT_REDERIVED phrase must carry what
+its entry records (`Why.carries`), and around a stated_in_file() phrase the file's path and whatever
+else the entry lists ("STATED by the architect", "records as FACT"). See `container`.
 
 Evidence is a phrase tied to a scope (a table cell, or a `##` section): the phrase must occur in that
 scope. Everything inside the phrase is bound by it: its numbers, its PR, issue and comment references,
@@ -41,6 +46,9 @@ Blind spots, by construction (each has a case in `BLIND_SPOTS`; decisions/41.md 
 * "first", "second" and "third" are read as an order (`ORDER_WORDS`), so one used as a count is not seen;
 * a count of exactly 835 reads as the X12 name, and a number that opens a line as "N. " as a list marker;
 * "a", "an", "no", "each", "every", "single" and "alone" are not quantities to this test;
+* a statement with no number in it is not checked at all: who did, said or checked something, a
+  STATED or FACT label on a sentence that holds no pinned or filed phrase, a new sentence with no
+  number, and the name of a section, label or source;
 * the readings in `CATCHES`, `ORCHESTRATOR_FILES` and `ORACLE_ISSUES` are held here, not derived.
 
 A digit no rule recognises fails.
@@ -409,6 +417,7 @@ class Fact:
     source: str
     file: str | None = None  # stated_in_file(): the file that records it ...
     needles: tuple[str, ...] = ()  # ... and each text the file must contain
+    markers: tuple[str, ...] = ()  # what the sentence or cell around the phrase must carry (who stated it, the file)
 
 
 def run_cells(row: Row) -> list[Fact]:
@@ -709,7 +718,9 @@ def derived() -> list[Fact]:
                f"#{labelled_[2]} and #{labelled_[3]} carried `architect-approved`; "
                f"#{bare[0]}, #{bare[1]} and #{bare[2]} carried neither label. All {len(unreviewed)} are",
         "merged PRs with no verdict comment, and their labels")  # fmt: skip
-    add(scope, f"runs of {len(RUNS)}", "the dispatched runs M1 run 1 to M3 run 2")
+    timed = [row.name for row in RUNS if any(s == f"{row.name} | Review queue (median)" for s, _, _ in NOT_REDERIVED)]
+    add(scope, f"measured in {len(timed)} runs of {len(RUNS)}",
+        "the dispatched runs whose Review queue cell holds a STATED timing, of the runs M1 run 1 to M3 run 2")  # fmt: skip
     add(scope, f"of the {len(blocked)} blocked:architect issues", "label events")
     add(scope, f"reopened for #87 at {event_clock(4, 'reopened', 2)}", "epic #4 second reopened event")
     add(scope, f"#87 closed at {event_clock(87, 'closed')}", "#87 closed event")
@@ -762,15 +773,17 @@ def derived() -> list[Fact]:
                f"{number(statistics.median(in_run_3))} for this run's verdicts alone", "both medians")  # fmt: skip
     add(scope, f"PR #74 merged at {clock(PULLS[74]['merged_at'])}", "PR #74 mergedAt")
     add(scope, f"PR #75 at {clock(PULLS[75]['merged_at'])}", "PR #75 mergedAt")
-    assert [verdict["verdict"] for verdict in PULLS[73]["verdicts"]][:1] == ["approved"], "PR #73's first verdict"
-    add(scope, "PR #73 was approved on its first review", "PR #73's first verdict comment (asserted above)")
-    cut = at(PULLS[73]["created_at"])
+    # the PR the briefs statement names is the PR the counts are split at: one constant gives both
+    assert [verdict["verdict"] for verdict in PULLS[BRIEFS_FROM]["verdicts"]][:1] == ["approved"], "its first verdict"
+    add(scope, f"PR #{BRIEFS_FROM} was approved on its first review", "that PR's first verdict comment (asserted above)")
+    cut = at(PULLS[BRIEFS_FROM]["created_at"])
     story_reviews = [verdict for row in BUILT for _, verdict in verdicts(row, True)]
     before = [verdict for verdict in story_reviews if at(verdict["at"]) < cut]
     after = [verdict for verdict in story_reviews if at(verdict["at"]) >= cut]
     blocking = [sum(v["verdict"] == "changes-requested" for v in part) for part in (before, after)]
-    add(scope, f"had {blocking[0]} changes-requested verdicts in {len(before)}, and those from then to the M3 close-out "
-               f"{blocking[1]} in {len(after)}", "verdict comments on story PRs, before and from PR #73 createdAt")  # fmt: skip
+    add(scope, f"Story reviews posted before PR #{BRIEFS_FROM} opened had {blocking[0]} changes-requested verdicts in "
+               f"{len(before)}, and those from then to the M3 close-out {blocking[1]} in {len(after)}",
+        "verdict comments on story PRs, before and from that PR's createdAt")  # fmt: skip
     for name in ("M1 run 2", "M1 run 3", "M2 label lock"):
         oracle = [n for n in raised([BY_NAME[name]], "blocked:architect", story=False) if n in ORACLE_ISSUES]
         add(f"Notes: {name}", f"{len(oracle)} raised", "blocked:architect issues of the window that ORACLE_ISSUES lists")
@@ -850,13 +863,15 @@ def stated_in_file() -> list[Fact]:
     gates = "Architect minutes and Console spend per gate"
     queue = "Review queue time and the H4 verdict"
 
-    def filed(scope: str, phrase: str, file: str, *needles: str) -> Fact:
-        return Fact(scope, phrase, f"recorded in {file}", file, needles)
+    def filed(scope: str, phrase: str, file: str, *needles: str, says: tuple[str, ...] = ()) -> Fact:
+        """The sentence or cell must name the file, and carry each of `says` (who stated it, or FACT)."""
+        return Fact(scope, phrase, f"recorded in {file}", file, needles, (file, *says))
 
+    architect, stated, fact = ("STATED by the architect",), ("STATED",), ("records as FACT",)
     assert 16 in PULLS[54]["part_of"], "PR #54 is no longer story #16's PR, whose decisions file is cited for it"
     return [
         filed("Summary", "hard gate 4 was changed", g2b, "#83, hard gate 4: option A"),
-        filed("Summary", "A single reviewer was enough (H4)", g2, "**one reviewer in M3** (H4)"),
+        filed("Summary", "A single reviewer was enough (H4", g2, "**one reviewer in M3** (H4)"),
         filed(queue, "H4 allowed up to 2 reviewers at once", design, "Two reviewers (H4).** Up to two reviewer instances at once"),
         filed(queue, 'the architect ruled it at Gate 2 (decisions/gate-2.md: "one reviewer in M3")', g2,
               "**one reviewer in M3** (H4)"),
@@ -864,25 +879,27 @@ def stated_in_file() -> list[Fact]:
               "One oracle-marked test, `test_pinned_oracle_does_not_cover_277ca`"),
         filed("Notes: M1 run 2", "82 oracle-marked fixture tests", d26, "82 earlier fixture tests"),
         filed("Notes: M1 run 3", "201 passed, 82 earlier fixture tests plus 119", d26,
-              "201 passed (82 earlier fixture tests plus 119"),
+              "FACT: `uv run pytest -q -m oracle`: 201 passed (82 earlier fixture tests plus 119", says=fact),
         filed("Notes: M1 run 3", "197 files", d26, "197 files: 196 corpus files plus `README.md`"),
         filed("Notes: M3 run 1", "6 of 8 tools", d29, "six tools", "all eight tools built"),
         filed("Notes: M3 run 1", "the 3 scenario pairs behind #80 (S-005/S-007, S-026/S-040, S-027/S-036)", d29,
-              "three scenario pairs share patient and service date (S-005/S-007", "S-026/S-040", "S-027/S-036"),
+              "FACT: three scenario pairs share patient and service date (S-005/S-007", "S-026/S-040", "S-027/S-036",
+              says=fact),
         filed("Notes: M3 run 1", "run 1 built 6 tools and stopped on the other 2", d29,
               "six tools", "stopped on `get_claim` and `find_prior_claims`"),
         filed("Notes: M3 run 1", "#83: hard gate 4 could not pass", g2b, "#83, hard gate 4"),
         filed("M0 + Gate 1 | Wall-clock", SIGN_OFF_ET, "decisions/M0.md", f"30 Nov 2026 {SIGN_OFF_ET}"),
-        filed("M0 + Gate 1 | Architect min", "45 (STATED", g1, "45 minutes, $0 Console spend"),
-        filed("M0 + Gate 1 | Spend", "$0 (STATED", g1, "45 minutes, $0 Console spend"),
-        filed("M1 total | Architect min", "75 for Gate 1b through M1", g2, "Gate 1b through M1: 75 minutes"),
-        filed("M1 total | Architect min", "120 with Gate 1", g2, "120 minutes and $0 in total so far"),
-        filed("M1 total | Spend", "$0 (STATED", g2, "75 minutes (1 h 15 min), $0 Console spend"),
-        filed("Summary", "120 minutes and $0 Console spend through Gate 2", g2, "120 minutes and $0 in total so far"),
-        filed(gates, "| 45 | $0 |", g1, "45 minutes, $0 Console spend"),
-        filed(gates, "11:04 ET", g1, "STATED by the architect, 7 Dec 2026 11:04 ET"),
-        filed(gates, "| 75 | $0 |", g2, "75 minutes (1 h 15 min), $0 Console spend"),
-        filed(gates, "15:58 ET", g2, "STATED, 7 Dec 2026 15:58 ET"),
+        filed("M0 + Gate 1 | Architect min", "45 (STATED", g1, "45 minutes, $0 Console spend", says=stated),
+        filed("M0 + Gate 1 | Spend", "$0 (STATED", g1, "45 minutes, $0 Console spend", says=stated),
+        filed("M1 total | Architect min", "75 for Gate 1b through M1", g2, "Gate 1b through M1: 75 minutes", says=stated),
+        filed("M1 total | Architect min", "120 with Gate 1", g2, "120 minutes and $0 in total so far", says=stated),
+        filed("M1 total | Spend", "$0 (STATED", g2, "75 minutes (1 h 15 min), $0 Console spend", says=stated),
+        filed("Summary", "120 minutes and $0 Console spend through Gate 2", g2, "120 minutes and $0 in total so far",
+              says=architect),
+        filed(gates, "| 45 | $0 |", g1, "45 minutes, $0 Console spend", says=architect),
+        filed(gates, "11:04 ET", g1, "STATED by the architect, 7 Dec 2026 11:04 ET", says=architect),
+        filed(gates, "| 75 | $0 |", g2, "75 minutes (1 h 15 min), $0 Console spend", says=architect),
+        filed(gates, "15:58 ET", g2, "STATED, 7 Dec 2026 15:58 ET", says=architect),
         filed(gates, "| 120 | $0 |", g2, "120 minutes and $0 in total so far"),
         filed(gates, "about 1 hour each", plan, "About 1 hour each for Phase 0, Gate 1, Gate 2 and Gate 3"),
         filed(gates, "~4 hours in all", plan, "(~4 hours)"),
@@ -895,22 +912,43 @@ def stated_in_file() -> list[Fact]:
         filed("Comparison with the earlier demos", "Demo 2 had 29 issues and demo 1 had 36", plan, "Demo 2 had 29 issues; demo 1 had 36"),
         filed("Comparison with the earlier demos", "planned 7 epics and 34 stories", plan, "7 epics, 34 stories"),
         filed("Comparison with the earlier demos", "Demo 2 took about 4 hours", plan, "Demo 2 took about 4 hours"),
-        filed("Comparison with the earlier demos", "120 minutes through Gate 2", g2, "120 minutes and $0 in total so far"),
+        filed("Comparison with the earlier demos", "120 minutes through Gate 2", g2, "120 minutes and $0 in total so far",
+              says=architect),
         filed("Comparison with the earlier demos", "the eight lessons", design, "plus the eight lessons"),
         filed("Notes: M0 and Gate 1", "6 ambiguity candidates", g1, "6 ambiguity candidates"),
-        filed("Notes: M0 and Gate 1", SIGN_OFF_ET, "decisions/M0.md", f"30 Nov 2026 {SIGN_OFF_ET}"),
+        filed("Notes: M0 and Gate 1", SIGN_OFF_ET, "decisions/M0.md", f"30 Nov 2026 {SIGN_OFF_ET}", says=stated),
     ]
 
 
-SESSION = "STATED by the orchestrator from its own session; no dispatch time, lane count or catch is on GitHub or in a file"
-HAND_BACK = "STATED in an agent's hand-back report to the orchestrator; hand-back reports are not on GitHub"
-PROSE = "from the text of a verdict comment; the snapshot stores IDs, verdicts, SHAs and the first test count, no prose"
-SUM = "a sum or restatement of STATED figures in the rows above, none of which can be re-derived"
+@dataclass(frozen=True)
+class Why:
+    """Why a statement cannot be re-derived, and the attribution its sentence must carry on the page.
 
-# (scope, phrase, reason): every number on the page that no committed record holds.
-NOT_REDERIVED: list[tuple[str, str, str]] = [
-    ("M0 + Gate 1 | Orchestrator catches", "1 (STATED)", "STATED by the bootstrap session; the correction was made before the first commit"),
-    ("M0 + Gate 1 | Tests", "86 (STATED)", "read from the CI `test` job log of PR #42; the snapshot holds conclusions, not logs"),
+    `carries` records who stated it: the test fails when the sentence that holds the pinned phrase lacks
+    any of these, so a dropped STATED marker or a swapped stater is caught. In a cell of the per-milestone
+    table the cell must carry "STATED" alone: the cells do not say who."""
+
+    reason: str
+    carries: tuple[str, ...]
+
+
+ORCHESTRATOR = ("STATED by the orchestrator",)
+SESSION = Why("STATED by the orchestrator from its own session; no dispatch time, lane count or catch is on GitHub "
+              "or in a file", ORCHESTRATOR)  # fmt: skip
+HAND_BACK = Why("STATED in an agent's hand-back report to the orchestrator; hand-back reports are not on GitHub",
+                ("STATED", "hand-back report"))  # fmt: skip
+PROSE = Why("from the text of a verdict comment; the snapshot stores IDs, verdicts, SHAs and the first test count, no prose",
+            ("STATED", "verdict comment"))  # fmt: skip
+SUM = Why("a sum or restatement of STATED figures in the rows above, none of which can be re-derived", ORCHESTRATOR)
+BOOTSTRAP = Why("STATED by the bootstrap session about its own work; no record of that session is on GitHub or in "
+                "a file", ("STATED by the bootstrap session",))  # fmt: skip
+JOB_LOG = Why("read from the CI `test` job log of PR #42; the snapshot holds conclusions, not logs", ("STATED", "job log"))
+BRIEFS_FROM = 73  # the PR from which, STATED by the orchestrator, briefs said every number must name its command
+
+# (scope, phrase, why): every statement on the page that no committed record holds.
+NOT_REDERIVED: list[tuple[str, str, Why]] = [
+    ("M0 + Gate 1 | Orchestrator catches", "1 (STATED)", BOOTSTRAP),
+    ("M0 + Gate 1 | Tests", "86 (STATED)", JOB_LOG),
     ("M1 run 1 | Orchestrator catches", "1 (STATED)", SESSION),
     ("M1 run 1 | 2+ lanes active", "3 lanes, then 1 (STATED)", SESSION),
     ("M1 run 1 | Review queue (median)", "22 s over 6 timed dispatches (STATED)", SESSION),
@@ -939,31 +977,35 @@ NOT_REDERIVED: list[tuple[str, str, str]] = [
     ("Review queue time and the H4 verdict", "1 wait of 51 s", SESSION),
     ("Review queue time and the H4 verdict", "was used once more in M1 run 2 (PRs #60 and #61 overlapped)", SESSION),
     ("Review queue time and the H4 verdict", "the only wait in M3 was PR #94's re-review, which waited for PR #95's review", SESSION),
-    ("What I'd change", "measured in 2", "the two M1 runs whose Review queue cells carry a STATED timing"),
     ("What I'd change", "4 of the 6 blocked:architect issues (#50, #53, #80, #83)",
-     "a reading of what issues #50, #53, #80 and #83 were about; the snapshot stores no issue text"),
-    ("What I'd change", "chaining on 8 stories", "sum of the hand-back reports in the notes: 5 in M1 run 1, 1 in M1 run 2, 2 in M3 run 1"),
-    ("What I'd change", "in 3 runs", "the notes of M1 run 1, M1 run 2 and (in the earlier page) M3 run 1; orchestrator session statements"),
-    ("Notes: M0 and Gate 1", "from 7 to 6", "STATED by the bootstrap session; only the corrected 6 is in decisions/gate-1.md"),
-    ("Notes: M0 and Gate 1", "86 passed", "read from the CI `test` job log of PR #42; the snapshot holds conclusions, not logs"),
-    ("Notes: M0 and Gate 1", "3 times", "STATED by the bootstrap session about its own shell"),
-    ("Notes: M0 and Gate 1", "2 empty no-ops", "STATED by the bootstrap session about its own shell"),
+     Why("a reading of what issues #50, #53, #80 and #83 were about; the snapshot stores no issue text",
+         ("this page's reading",))),
+    ("What I'd change", "chaining on 8 stories",
+     Why("sum of the hand-back reports in the notes: 5 in M1 run 1, 1 in M1 run 2, 2 in M3 run 1", HAND_BACK.carries)),
+    ("What I'd change", "in 3 runs",
+     Why("the notes of M1 run 1, M1 run 2 and (in the earlier page) M3 run 1; orchestrator session statements", ORCHESTRATOR)),
+    ("Notes: M0 and Gate 1", "from 7 to 6", BOOTSTRAP),
+    ("Notes: M0 and Gate 1", "86 passed", JOB_LOG),
+    ("Notes: M0 and Gate 1", "3 times", BOOTSTRAP),
+    ("Notes: M0 and Gate 1", "2 empty no-ops", BOOTSTRAP),
     ("Notes: M1 run 1", "3 lanes (data, x12, sim)", SESSION),
     ("Notes: M1 run 1", "the last 2 stories", SESSION),
     ("Notes: M1 run 1", "on 5 stories", HAND_BACK),
     ("Notes: M1 run 2", "2 lanes (x12, data)", SESSION),
     ("Notes: M1 run 3", "2 lanes (data, sim)", SESSION),
     ("Notes: M1 run 3", "200 written", PROSE),
-    ("Notes: M1 run 3", "payment above zero", PROSE),
-    ("Notes: M1 run 3", "from PR #73 on, briefs said",
-     "STATED by the orchestrator in the earlier version of this page; no file or GitHub record holds the text of a brief"),
+    ("Notes: M1 run 3", "payment above zero", Why(PROSE.reason, (*ORCHESTRATOR, "comment 7494779807"))),
+    ("Notes: M1 run 3", f"from PR #{BRIEFS_FROM} on, briefs said",
+     Why("STATED by the orchestrator in the earlier version of this page; no file or GitHub record holds the text of a brief",
+         ORCHESTRATOR)),
     ("Notes: M1 run 3", "3 reviewers and a data author each tried a heredoc once", HAND_BACK),
-    ("Notes: M2 label lock", "on 2 data paths", "STATED by the orchestrator: a local run before the push, described in PR #79's body"),
+    ("Notes: M2 label lock", "on 2 data paths",
+     Why("STATED by the orchestrator: a local run before the push, described in PR #79's body", ORCHESTRATOR)),
     ("Notes: M2 label lock", "1 lane (data)", SESSION),
     ("Notes: M3 run 1", "2 lanes (agent, scoring)", SESSION),
     ("Notes: M3 run 1", "6 single-line mutations", PROSE),
-    ("Notes: M3 run 2", "3 unsourced statements", PROSE),
-    ("Notes: M3 run 2", "4 STATE.md statements", PROSE),
+    ("Notes: M3 run 2", "3 unsourced statements", Why(PROSE.reason, ("comment 7534351187",))),
+    ("Notes: M3 run 2", "4 STATE.md statements", Why(PROSE.reason, ("comment 7534574419",))),
     ("Notes: M3 run 2", "All 102 of its tests", PROSE),
     ("Notes: M3 run 2", "2 lanes (agent, scoring)", SESSION),
     ("Notes: M3 run 2", "2 agent-lane builders at once", SESSION),
@@ -973,7 +1015,8 @@ NOT_REDERIVED: list[tuple[str, str, str]] = [
 
 
 def not_rederived() -> list[Fact]:
-    return [Fact(scope, phrase, reason) for scope, phrase, reason in NOT_REDERIVED]
+    return [Fact(scope, phrase, why.reason, markers=("STATED",) if " | " in scope else why.carries)
+            for scope, phrase, why in NOT_REDERIVED]  # fmt: skip
 
 
 # SHAs the page cites that are in no PR, verdict or ci record of the snapshot, with a reason each.
@@ -1154,6 +1197,10 @@ def problems(page: str, evidence: list[Fact]) -> list[str]:
             if not spans:
                 found.append(f"[{scope}] expected {fact.phrase!r} ({fact.source})")
             covered += spans
+            for start, end in spans:
+                around = container(scope, text, start, end)
+                found += [f"[{scope}] {fact.phrase!r} must stand in a sentence or cell that carries {marker!r}: {around[:120]}"
+                          for marker in fact.markers if marker not in around]  # fmt: skip
 
         def bound(start: int, end: int, covered: list[tuple[int, int]] = covered) -> bool:
             return any(left <= start and end <= right for left, right in covered)
@@ -1179,6 +1226,25 @@ def problems(page: str, evidence: list[Fact]) -> list[str]:
             if date not in dates:
                 found.append(f"[{scope}] no record in the snapshot is dated {date}")
     return found
+
+
+SENTENCE_END = re.compile(r"(?<=[.?!])[*)\"]*\s+(?=\S)")
+
+
+def container(scope: str, text: str, start: int, end: int) -> str:
+    """What must carry a phrase's attribution: the table cell or table row it is in, else its sentence
+    (the line it is on, cut at each full stop that is followed by a space)."""
+    if " | " in scope:
+        return text
+    left = text.rfind("\n", 0, start) + 1
+    right = text.find("\n", end)
+    line = text[left : len(text) if right == -1 else right]
+    if line.lstrip().startswith("|"):
+        return line
+    cuts = [0, *(match.end() for match in SENTENCE_END.finditer(line)), len(line)]
+    begin = max(cut for cut in cuts if cut <= start - left)
+    finish = min(cut for cut in cuts if cut >= end - left)
+    return line[begin:finish]
 
 
 EPICS = {issue["number"] for issue in SNAP["issues"] if "type:epic" in issue["labels"]}
@@ -1253,8 +1319,9 @@ def test_stated_numbers_are_still_in_the_files_that_record_them() -> None:
 def test_not_rederived_entries_each_carry_a_reason_and_are_listed_once() -> None:
     assert len(set(NOT_REDERIVED)) == len(NOT_REDERIVED)
     assert len({(scope, phrase) for scope, phrase, _ in NOT_REDERIVED}) == len(NOT_REDERIVED)
-    for scope, phrase, reason in NOT_REDERIVED:
-        assert len(reason) > 40, f"{scope}: {phrase!r} needs a reason"
+    for scope, phrase, why in NOT_REDERIVED:
+        assert len(why.reason) > 40, f"{scope}: {phrase!r} needs a reason"
+        assert why.carries and all(why.carries), f"{scope}: {phrase!r} must record what its sentence carries (who stated it)"
         tokens = tokenise(phrase)
         pinned = tokens.measurements or any(tokens.identifiers.get(kind) for kind in ("issue", "comment", "sha"))
         assert pinned, f"{scope}: {phrase!r} holds no number, reference or SHA, so it does not belong in this list"
@@ -1351,9 +1418,21 @@ def mutate(page: str, old: str, new: str) -> str:
         ("ruled it at Gate 2", "ruled it at Gate 1"),
         ("hard gate 4 was changed", "hard gate 3 was changed"),
         ("#83: hard gate 4 could", "#83: hard gate 3 could"),
-        ("enough (H4)", "enough (H5)"),
+        ("enough (H4;", "enough (H5;"),
         ("H4 allowed", "H5 allowed"),
         ("and the H4 verdict", "and the H5 verdict"),
+        # the re-review of PR #104 (comment 7539275841): the boundary PR, and the attribution around a pinned phrase
+        ("Story reviews posted before PR #73 opened", "Story reviews posted before PR #74 opened"),
+        ("STATED by the orchestrator in the earlier version of this page", "Said in the earlier version of this page"),
+        ("STATED by the orchestrator: the only wait in M3", "The only wait in M3"),
+        ("STATED by the orchestrator: 3 lanes (data, x12, sim)", "STATED by the architect: 3 lanes (data, x12, sim)"),
+        ("STATED by the orchestrator: 3 lanes (data, x12, sim)", "There were 3 lanes (data, x12, sim)"),
+        ("STATED by the architect, 7 Dec 2026 11:04 ET", "STATED by the orchestrator, 7 Dec 2026 11:04 ET"),
+        ("records as FACT the 3 scenario pairs", "records the 3 scenario pairs"),
+        ("records as FACT that `pytest -m oracle`", "records that `pytest -m oracle`"),
+        ("STATED in their hand-back reports); no hook", "as they said); no hook"),
+        ("(decisions/M0.md) until Gate 2b", "until Gate 2b"),
+        ("(STATED: read from the job log,", "(read from the job log,"),
     ],
 )
 def test_a_changed_number_reference_or_name_inside_an_evidence_phrase_is_caught(old: str, new: str) -> None:
@@ -1411,7 +1490,39 @@ BLIND_SPOTS = [
     ("a count of exactly 835", "## Sources", "They parsed 835 files.\n\n## Sources"),
     ("a number that opens a line as a list marker", "## Sources", "12. reviews were late.\n\n## Sources"),
     ("a quantity the word list does not hold", "## Sources", "A single review was late, and every other on time.\n\n## Sources"),
+    ("who did or checked something, in a sentence the test does not pin", "The reviewer of PR #82 recomputed",
+     "The builder of PR #82 recomputed"),
+    ("a STATED marker on a sentence the test does not pin", "STATED by the orchestrator: M3 ran that way", "M3 ran that way"),
+    ("a new claim with no number in it", "## Sources", "The architect reviewed every pull request.\n\n## Sources"),
+    ("the name of a source or of a label", "- **Architect statements:**", "- **Reviewer statements:**"),
 ]  # fmt: skip
+
+
+def test_every_pinned_or_filed_statement_fails_without_its_attribution() -> None:
+    # the re-review took STATED markers off the page one at a time and the test stayed green. For every
+    # NOT_REDERIVED and stated_in_file() entry: take what its sentence or cell must carry out of that
+    # sentence or cell, and the page must fail.
+    page = PAGE.read_text()
+    text_of = scopes(page)
+    checked = 0
+    for fact in stated_in_file() + not_rederived():
+        assert fact.markers, fact.phrase
+        ((start, end), *_) = occurrences(fact.phrase, text_of[fact.scope])
+        around = container(fact.scope, text_of[fact.scope], start, end)
+        for marker in fact.markers:
+            assert page.count(around) >= 1, around
+            assert check(page.replace(around, around.replace(marker, ""))), f"{fact.scope}: {fact.phrase!r} without {marker!r}"
+            checked += 1
+    assert checked >= len(NOT_REDERIVED) + len(stated_in_file())
+
+
+def test_a_sentence_is_cut_at_full_stops_and_a_table_row_is_kept_whole() -> None:
+    text = "- **Lanes.** STATED by X: 3 lanes (a, b) until v3.2.0 ran out; c alone. The next one. \n| a | 45 | STATED |"
+    start = text.index("3 lanes")
+    assert container("Notes", text, start, start + 7) == "STATED by X: 3 lanes (a, b) until v3.2.0 ran out; c alone. "
+    start = text.index("45")
+    assert container("Notes", text, start, start + 2) == "| a | 45 | STATED |"
+    assert container("M1 run 1 | Tests", "450 passed (STATED)", 0, 3) == "450 passed (STATED)"
 
 
 @pytest.mark.parametrize(("blind_spot", "old", "new"), BLIND_SPOTS)
@@ -1429,7 +1540,8 @@ def test_every_blind_spot_case_is_listed_in_the_decisions_file() -> None:
 def test_the_page_says_what_the_test_does_not_check() -> None:
     how = scopes(PAGE.read_text())["How to read this page"]
     assert "Every number" not in how and "every number" not in how
-    for said in ("What the test does not check", "free prose", "part of a name", "decisions/41.md"):
+    for said in ("What the test does not check", "free prose", "part of a name", "decisions/41.md",
+                 "A statement with no number in it is not checked", "who did, said or checked"):  # fmt: skip
         assert said in how, said
 
 
