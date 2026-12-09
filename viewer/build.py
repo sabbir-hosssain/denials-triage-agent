@@ -58,6 +58,7 @@ from scoring.metrics import FALLBACK, Answer, Ratio, ScenarioScore, Scores, Sour
 from triage import codes
 from triage.baseline import BaselineResult, corpus
 from triage.schema import Acknowledgment, Adjustment, ClaimAdjudication, ToolCallRecord, TriageProposal
+from viewer import how_it_works
 
 VIEWER_DIR = Path(__file__).resolve().parent
 REPORT_MD = scoring_report.REPORT_MD
@@ -539,6 +540,7 @@ def _index_page(scenarios: Sequence[_Scenario], results: Sequence[Scores], shown
     table = _table(["Scenario", "Split", "Payer ID", "Label: root cause", "Label: route", "Dollars at stake",
                     "Baseline", "Proposal"], rows)  # fmt: skip
     body = (
+        f'<nav><a href="{how_it_works.PAGE}">{esc(how_it_works.LINK)}</a></nav>\n'
         "<h1>Denials triage replay</h1>\n"
         '<p class="note">A synthetic claims sandbox: each scenario is a claim, the payer\'s answer and a label that '
         "says why it was rejected, denied or adjusted. Open a scenario to read it top to bottom.</p>\n"
@@ -722,6 +724,7 @@ def render(
         shown = _Shown(system=system, runs=len(runs), prompt_id=prompt_id, model=model, gate4=statement)
         pages[REPORT_PAGE] = _report_page()
     pages["index.html"] = _index_page(scenarios, results, shown)
+    pages[how_it_works.PAGE] = _document(how_it_works.TITLE, how_it_works.BODY, depth=0)  # fixed text, no result
     for at, s in enumerate(scenarios):
         before = ids[at - 1] if at else None
         after = ids[at + 1] if at + 1 < len(ids) else None
