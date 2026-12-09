@@ -1,30 +1,54 @@
-"""docs/HARNESS.md: every number on the page is re-derived here, or listed as not re-derivable (story #41).
+"""docs/HARNESS.md: the counts, times, durations and amounts on the page are re-derived here, or pinned
+with a reason (story #41). What the test cannot check is listed at the end of this docstring.
 
 Three kinds of evidence, one list each:
 
 * derived()        recomputed from results/harness-records.json (the snapshot of GitHub records that
-                   scripts/harness_records.py writes), from results/*.json, or from both;
-* stated_in_file() a number the architect or an agent STATED, which a named file on main records:
-                   the test checks that the file still holds it;
-* NOT_REDERIVED    numbers no committed record holds (session timings, hand-back reports, the prose of
-                   a verdict comment, a CI job log). Named here with a reason each; never skipped.
-
-How a number is recognised (see `tokenise`): every run of digits, every `HH:MM` time and every
-spelled-out number from two to twelve is a measurement and needs evidence, unless it is an identifier:
-a path, a commit SHA, a ten-digit comment ID, `#N`, a date, a version triple, a name with digits in it
-(M3, H4, E5.3, S-001, m1-carrier), an X12 transaction name (837P, 835, 277CA), an ordinal (40th), the
-marker of a numbered list, or a number that names a thing (Gate 2, run 1, stop condition 4, §9,
-demo 2). Issue and PR numbers, comment IDs, SHAs and dates are checked for existence in the snapshot
-instead. "one", "once", "both", "a" and "no" are not recognised as numbers: the page writes counts in
-digits. Known blind spots, by construction: a count that happens to be written straight after one of
-the naming words ("run 3"), a count of exactly 835, and a number that opens a line as "N. ".
+                   scripts/harness_records.py writes), from results/*.json, from a decisions file, or
+                   from several of them;
+* stated_in_file() a statement a named file on main records: the test checks that the file still
+                   holds it;
+* NOT_REDERIVED    statements no committed record holds (session timings, hand-back reports, the prose
+                   of a verdict comment, a CI job log). Pinned here with a reason each: the test fails
+                   when the page stops matching the list, but it cannot check them against a record.
 
 Evidence is a phrase tied to a scope (a table cell, or a `##` section): the phrase must occur in that
-scope, and a measurement is covered only inside such a phrase. A digit no rule recognises fails.
+scope. Everything inside the phrase is bound by it: its numbers, its PR, issue and comment references,
+its SHAs and its names (Gate 2, H4).
+
+What must be inside an evidence phrase (see `tokenise` and `problems`):
+
+* a measurement: every run of digits, every `HH:MM` time and every quantity word (`COUNT_WORDS`: one
+  to ninety, hundred, dozen, once, twice, both, half, several, few, most and the rest of the range
+  tests/test_readme.py refuses), unless it is an identifier (below);
+* a commit SHA.
+
+What is an identifier, and what is checked about it outside an evidence phrase:
+
+* `#N`: it must be a PR or an issue of the snapshot; after "PR" or "PRs" it must be a PR, after "epic"
+  an epic;
+* a ten-digit comment ID: it must be a verdict comment of the snapshot, on the PR named last before it;
+* a date: some record of the snapshot must carry it;
+* a path, a version triple, a name with digits in it (M3, H4, E5.3, S-001, m1-carrier), an X12
+  transaction name (837P, 835, 277CA), an ordinal (40th), the marker of a numbered list, and a number
+  that names a thing (Gate 2, run 1, stop condition 4, hard gate 4, §9, demo 2): not checked.
+
+Blind spots, by construction (each has a case in `BLIND_SPOTS`; decisions/41.md lists them):
+
+* a PR or issue reference in free prose can be swapped for another of the same kind;
+* a number that is part of a name (Gate 2, stop condition 4, hard gate 4, H4, §9) is not checked
+  outside an evidence phrase, so a count written straight after a naming word ("run 3") is not seen;
+* "first", "second" and "third" are read as an order (`ORDER_WORDS`), so one used as a count is not seen;
+* a count of exactly 835 reads as the X12 name, and a number that opens a line as "N. " as a list marker;
+* "a", "an", "no", "each", "every", "single" and "alone" are not quantities to this test;
+* the readings in `CATCHES`, `ORCHESTRATOR_FILES` and `ORACLE_ISSUES` are held here, not derived.
+
+A digit no rule recognises fails.
 """
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import re
@@ -313,6 +337,9 @@ assert _sign_off, "decisions/M0.md no longer states the Phase 0 sign-off time"
 SIGN_OFF_ET = f"{_sign_off.group(1)}:{_sign_off.group(2)} ET"
 SIGN_OFF = datetime(2026, 11, 30, int(_sign_off.group(1)), int(_sign_off.group(2)), tzinfo=UTC) - ET
 RUN_2_START = "18:08Z"  # STATED by the orchestrator (NOT_REDERIVED); the 45 min below is computed from it
+# runs of #30 that its decisions file marks as never having sent a request
+FAILED_BEFORE_REQUEST = len(re.findall(r"(?m)^\| \d+ \| S-\d+ \| failed before any request", read("decisions/30.md")))
+assert FAILED_BEFORE_REQUEST, "decisions/30.md no longer marks a run as failed before any request"
 
 # ====================================================================== readings the snapshot cannot hold
 
@@ -381,7 +408,7 @@ class Fact:
     phrase: str  # must occur in the scope; measurements inside it are covered
     source: str
     file: str | None = None  # stated_in_file(): the file that records it ...
-    needle: str | None = None  # ... and the text the file must contain
+    needles: tuple[str, ...] = ()  # ... and each text the file must contain
 
 
 def run_cells(row: Row) -> list[Fact]:
@@ -479,17 +506,35 @@ def total_cells(name: str, rows: tuple[Row, ...]) -> list[Fact]:
     return facts
 
 
+def wall_bounds() -> dict[str, tuple[datetime, datetime]]:
+    """Per run, the two records the row's Wall-clock cell names. This span is shorter than the row's window."""
+    stated_start = at(PULLS[66]["merged_at"]).replace(hour=int(RUN_2_START[:2]), minute=int(RUN_2_START[3:5]), second=0)
+    return {
+        "M1 run 1": (at(PULLS[45]["created_at"]), at(PULLS[56]["merged_at"])),
+        "M1 run 2": (stated_start, at(PULLS[66]["merged_at"])),
+        "M1 run 3": (at(PULLS[69]["merged_at"]), at(PULLS[52]["merged_at"])),
+        "M2 label lock": (at(PULLS[77]["merged_at"]), at(PULLS[79]["merged_at"])),
+        "M3 run 1": (at(PULLS[79]["merged_at"]), at(PULLS[85]["verdicts"][0]["at"])),
+        "M3 run 2": (at(PULLS[88]["merged_at"]), at(PULLS[85]["merged_at"])),
+    }
+
+
 def wall_clocks() -> dict[str, int]:
     """Minutes per run, between the two records the row's Wall-clock cell names."""
-    stated_start = at(PULLS[66]["merged_at"]).replace(hour=int(RUN_2_START[:2]), minute=int(RUN_2_START[3:5]))
-    return {
-        "M1 run 1": minutes(PULLS[45]["created_at"], PULLS[56]["merged_at"]),
-        "M1 run 2": minutes(stated_start, PULLS[66]["merged_at"]),
-        "M1 run 3": minutes(PULLS[69]["merged_at"], PULLS[52]["merged_at"]),
-        "M2 label lock": minutes(PULLS[77]["merged_at"], PULLS[79]["merged_at"]),
-        "M3 run 1": minutes(PULLS[79]["merged_at"], PULLS[85]["verdicts"][0]["at"]),
-        "M3 run 2": minutes(PULLS[88]["merged_at"], PULLS[85]["merged_at"]),
-    }
+    return {name: minutes(start, end) for name, (start, end) in wall_bounds().items()}
+
+
+def verdicts_in_wall_clock(name: str) -> list[dict[str, Any]]:
+    """Verdict comments posted between the two records that bound the run's wall-clock: the interval a
+    sentence names when it puts a count beside that span. Not the row's window, which ends later."""
+    start, end = wall_bounds()[name]
+    return [verdict for pull in SNAP["pulls"] for verdict in pull["verdicts"] if start <= at(verdict["at"]) <= end]
+
+
+def catch_on(pull: int, category: str) -> str:
+    """`(PR #94)`, once a changes-requested verdict on that PR is in the category the sentence gives it."""
+    assert any(category in CATCHES[verdict["id"]] for verdict in changes(PULLS[pull])), f"PR #{pull}: no {category} catch"
+    return f"(PR #{pull})"
 
 
 def moved_after_review() -> list[dict[str, Any]]:
@@ -563,6 +608,10 @@ def derived() -> list[Fact]:
     add("M3 total | Wall-clock",
         f"{span(m3)} ({' + '.join(str(walls[row.name]) for row in TOTALS['M3 total'])} min)", "sum of the two runs")  # fmt: skip
 
+    # ---- How to read this page
+    add("How to read this page", f"(PRs {', '.join(f'#{row.last_pr}' for row in BUILT)})",
+        "the PR whose merge ends each window, from ROWS")  # fmt: skip
+
     # ---- Summary
     scope = "Summary"
     corpus = REPORT["corpus"]
@@ -593,6 +642,13 @@ def derived() -> list[Fact]:
         "label events")  # fmt: skip
     conclusions = [conclusion for row in BUILT for conclusion in ci_conclusions(row)]
     add(scope, f"{sum(c != 'success' for c in conclusions)} failures in {len(conclusions)} `ci` runs", "ci on main")
+    add(scope, "one per merge to main", "ci_conclusions() fails unless each merge commit to main has exactly one ci run")
+    for number_ in (59, 88):
+        assert "architect-approved" in PULLS[number_]["labels"], f"PR #{number_} no longer carries architect-approved"
+    add(scope, "`architect-approved` PRs (#59, #88)", "labels of PRs #59 and #88 (asserted above)")
+    add(scope, catch_on(94, PRODUCT), "CATCHES: a product defect caught on PR #94")
+    add(scope, catch_on(48, TEST_GAP), "CATCHES: a test gap caught on PR #48")
+    add(scope, catch_on(85, TEST_GAP), "CATCHES: a test gap caught on PR #85")
     add(scope, f"{LIVE_USED} scenario runs counted of {LIVE_ALLOWED} allowed", "LIVE")
     add(scope, f"{dollars(DEV_COST + TEST_COST)} at list prices for the {LOGGED_RUNS} runs logged", "results/")
     add(scope, f"{span(m1 + walls['M2 label lock'] + m3)} over {len(RUNS)} runs "
@@ -617,9 +673,10 @@ def derived() -> list[Fact]:
 
     # ---- Review queue time and the H4 verdict
     scope = "Review queue time and the H4 verdict"
-    add(scope, f"{len(verdicts(BY_NAME['M3 run 2']))} verdict comments in the {span(walls['M3 run 2'])} of M3 run 2",
-        "verdict comments in the window; wall_clocks()")  # fmt: skip
-    add(scope, f"{len(verdicts(BY_NAME['M1 run 1']))} in the {span(walls['M1 run 1'])} of M1 run 1", "the same, run 1")
+    # a count beside a wall-clock span is counted over that span, not over the row's window
+    add(scope, f"{len(verdicts_in_wall_clock('M3 run 2'))} verdict comments in the {span(walls['M3 run 2'])} of M3 run 2, "
+               f"against {len(verdicts_in_wall_clock('M1 run 1'))} in the {span(walls['M1 run 1'])} of M1 run 1",
+        "verdict comments posted between the two records that bound each run's wall-clock")  # fmt: skip
     add(scope, f"{clock(PULLS[95]['verdicts'][-1]['at'])} (PR #95)", "PR #95 verdict comment createdAt")
     add(scope, f"{clock(PULLS[94]['verdicts'][-1]['at'])} (PR #94)", "PR #94 last verdict comment createdAt")
 
@@ -670,9 +727,13 @@ def derived() -> list[Fact]:
     # ---- Notes per run
     scope = "Notes: M0 and Gate 1"
     add(scope, f"PR #42 opened at {clock(PULLS[42]['created_at'])}", "PR #42 createdAt")
+    add(scope, f"PR #42 (merged {at(PULLS[42]['merged_at']):%-d %b %Y} as {PULLS[42]['merge_commit_sha'][:7]}",
+        "PR #42 mergedAt and merge commit")  # fmt: skip
     scope = "Notes: M1 run 1"
     add(scope, f"Epic #3 closed at {event_clock(3, 'closed')}", "epic #3 first closed event")
     add(scope, ", ".join(f"{len(changes(PULLS[n]))} on PR #{n}" for n in (45, 48, 49, 51)), "rounds per PR")
+    assert {verdict["id"] for verdict in changes(PULLS[45])} <= ORCHESTRATOR_FILES, "PR #45's rounds are no longer all listed"
+    add(scope, f"The {len(changes(PULLS[45]))} on PR #45 were on the orchestrator's STATE.md", "ORCHESTRATOR_FILES, PR #45")
     add(scope, f"had {len(changes(PULLS[57]))} of its own", "PR #57 changes-requested verdicts")
     add(scope, f"PR #45 took {len(PULLS[45]['verdicts'])} reviews", "PR #45 verdict comments")
     scope = "Notes: M1 run 2"
@@ -701,6 +762,18 @@ def derived() -> list[Fact]:
                f"{number(statistics.median(in_run_3))} for this run's verdicts alone", "both medians")  # fmt: skip
     add(scope, f"PR #74 merged at {clock(PULLS[74]['merged_at'])}", "PR #74 mergedAt")
     add(scope, f"PR #75 at {clock(PULLS[75]['merged_at'])}", "PR #75 mergedAt")
+    assert [verdict["verdict"] for verdict in PULLS[73]["verdicts"]][:1] == ["approved"], "PR #73's first verdict"
+    add(scope, "PR #73 was approved on its first review", "PR #73's first verdict comment (asserted above)")
+    cut = at(PULLS[73]["created_at"])
+    story_reviews = [verdict for row in BUILT for _, verdict in verdicts(row, True)]
+    before = [verdict for verdict in story_reviews if at(verdict["at"]) < cut]
+    after = [verdict for verdict in story_reviews if at(verdict["at"]) >= cut]
+    blocking = [sum(v["verdict"] == "changes-requested" for v in part) for part in (before, after)]
+    add(scope, f"had {blocking[0]} changes-requested verdicts in {len(before)}, and those from then to the M3 close-out "
+               f"{blocking[1]} in {len(after)}", "verdict comments on story PRs, before and from PR #73 createdAt")  # fmt: skip
+    for name in ("M1 run 2", "M1 run 3", "M2 label lock"):
+        oracle = [n for n in raised([BY_NAME[name]], "blocked:architect", story=False) if n in ORACLE_ISSUES]
+        add(f"Notes: {name}", f"{len(oracle)} raised", "blocked:architect issues of the window that ORACLE_ISSUES lists")
     scope = "Notes: M2 label lock"
     add(scope, f"closed again at {event_clock(4, 'closed', 2)}", "epic #4 second closed event")
     add(scope, f"opened {clock(PULLS[79]['created_at'])}, labelled {label_clock(79, 'architect-approved')}, "
@@ -715,11 +788,22 @@ def derived() -> list[Fact]:
     add(scope, f"all {corpus['scenarios']} scenarios", "results/report.json corpus")
     add(scope, f"None on the {len(verdicts(BY_NAME['M3 run 1'], True))} story reviews", "story reviews in the window")
     add(scope, f"had {len(changes(PULLS[86]))} (comment", "PR #86 changes-requested verdicts")
+    first_85 = PULLS[85]["verdicts"][0]
+    assert first_85["verdict"] == "approved", "PR #85's first verdict"
+    add(scope, f"PR #85, approved at {first_85['sha'][:7]}", "PR #85 first verdict comment")
     quiet = len(verdicts(BY_NAME["M2 label lock"], True)) + len(verdicts(BY_NAME["M3 run 1"], True))
     add(scope, f"{quiet} story reviews is a small sample", "story reviews in the M2 and M3 run 1 windows")
     scope = "Notes: M3 run 2"
-    add(scope, f"at {clock(PULLS[99]['merged_at'])}, {span(to_gates)} into the run", "PR #88 to PR #99 mergedAt")
-    add(scope, f"merged at {clock(PULLS[85]['merged_at'])}", "PR #85 mergedAt")
+    carrier_merge = PULLS[99]["merge_commit_sha"][:7]
+    add(scope, f"on main at {carrier_merge}, the merge of the carrier PR #99 at {clock(PULLS[99]['merged_at'])}, "
+               f"{span(to_gates)} into the run", "PR #99 merge commit; PR #88 to PR #99 mergedAt")  # fmt: skip
+    add(scope, f"merged at {clock(PULLS[85]['merged_at'])} as {PULLS[85]['merge_commit_sha'][:7]}",
+        "PR #85 mergedAt and merge commit")  # fmt: skip
+    add(scope, f"From {carrier_merge} the agent gates", "PR #99 merge commit")
+    final_85 = PULLS[85]["verdicts"][-1]
+    assert final_85["verdict"] == "approved" and final_85["sha"] == PULLS[85]["head_sha"]
+    add(scope, f"PR #85's final head {final_85['sha'][:7]} was approved in comment {final_85['id']}",
+        "PR #85 last verdict comment, on the merged head")  # fmt: skip
     add(scope, f"M3 has {planned(BY_NAME['M3 run 2'])} stories", "M3 stories")
     add(scope, f"Epic #5 closed at {event_clock(5, 'closed')} and epic #6 at {event_clock(6, 'closed')}", "close events")
     add(scope, f"was closed at {event_clock(4, 'closed', 3)}", "epic #4 third closed event")
@@ -728,7 +812,8 @@ def derived() -> list[Fact]:
         assert len(changes(PULLS[n])) == 1, f"the page says 1 fix round each on PRs #94, #98, #85; PR #{n} differs"
     add(scope, "1 each on PR #94, PR #98 and PR #85", "rounds per PR (asserted above)")
     add(scope, f"#30 {LIVE[30][0]}, #34 {LIVE[34][0]}, #38 {LIVE[38][0]}", "LIVE")
-    add(scope, f"of the {LIVE_USED} reached", "LIVE")
+    add(scope, f"{LIVE_USED - FAILED_BEFORE_REQUEST} of the {LIVE_USED} reached the API",
+        "LIVE less the runs decisions/30.md marks 'failed before any request'")  # fmt: skip
     add(scope, f"the {TEST_USAGE['runs_used'] // REPORT['variance']['runs_per_scenario']} reference recordings",
         "results/test-usage.json runs over results/report.json runs per scenario")  # fmt: skip
     add(scope, f"{REPORT['usage']['passes'][-1]['recordings']} distinct recordings", "results/report.json usage, total pass")
@@ -758,15 +843,35 @@ def m4_row() -> str:
 
 
 def stated_in_file() -> list[Fact]:
-    """STATED numbers that a file on main records. The test checks the file, not the statement."""
+    """Statements that a file on main records. The test checks the file, not the statement."""
     g1, g2, g2b = "decisions/gate-1.md", "decisions/gate-2.md", "decisions/gate-2b.md"
+    d16, d26, d29 = "decisions/16.md", "decisions/26.md", "decisions/29.md"
     plan, design = "docs/PLAN.md", "docs/HARNESS_DESIGN.md"
     gates = "Architect minutes and Console spend per gate"
+    queue = "Review queue time and the H4 verdict"
 
-    def filed(scope: str, phrase: str, file: str, needle: str) -> Fact:
-        return Fact(scope, phrase, f"STATED; recorded in {file}", file, needle)
+    def filed(scope: str, phrase: str, file: str, *needles: str) -> Fact:
+        return Fact(scope, phrase, f"recorded in {file}", file, needles)
 
+    assert 16 in PULLS[54]["part_of"], "PR #54 is no longer story #16's PR, whose decisions file is cited for it"
     return [
+        filed("Summary", "hard gate 4 was changed", g2b, "#83, hard gate 4: option A"),
+        filed("Summary", "A single reviewer was enough (H4)", g2, "**one reviewer in M3** (H4)"),
+        filed(queue, "H4 allowed up to 2 reviewers at once", design, "Two reviewers (H4).** Up to two reviewer instances at once"),
+        filed(queue, 'the architect ruled it at Gate 2 (decisions/gate-2.md: "one reviewer in M3")', g2,
+              "**one reviewer in M3** (H4)"),
+        filed("Notes: M1 run 1", "PR #54 added 1 oracle-marked test so the job could run (decisions/16.md", d16,
+              "One oracle-marked test, `test_pinned_oracle_does_not_cover_277ca`"),
+        filed("Notes: M1 run 2", "82 oracle-marked fixture tests", d26, "82 earlier fixture tests"),
+        filed("Notes: M1 run 3", "201 passed, 82 earlier fixture tests plus 119", d26,
+              "201 passed (82 earlier fixture tests plus 119"),
+        filed("Notes: M1 run 3", "197 files", d26, "197 files: 196 corpus files plus `README.md`"),
+        filed("Notes: M3 run 1", "6 of 8 tools", d29, "six tools", "all eight tools built"),
+        filed("Notes: M3 run 1", "the 3 scenario pairs behind #80 (S-005/S-007, S-026/S-040, S-027/S-036)", d29,
+              "three scenario pairs share patient and service date (S-005/S-007", "S-026/S-040", "S-027/S-036"),
+        filed("Notes: M3 run 1", "run 1 built 6 tools and stopped on the other 2", d29,
+              "six tools", "stopped on `get_claim` and `find_prior_claims`"),
+        filed("Notes: M3 run 1", "#83: hard gate 4 could not pass", g2b, "#83, hard gate 4"),
         filed("M0 + Gate 1 | Wall-clock", SIGN_OFF_ET, "decisions/M0.md", f"30 Nov 2026 {SIGN_OFF_ET}"),
         filed("M0 + Gate 1 | Architect min", "45 (STATED", g1, "45 minutes, $0 Console spend"),
         filed("M0 + Gate 1 | Spend", "$0 (STATED", g1, "45 minutes, $0 Console spend"),
@@ -785,8 +890,7 @@ def stated_in_file() -> list[Fact]:
         filed(gates, "about $3.33 for all 111", "decisions/38.md", "about $3.33 for all 111 scenario runs"),
         filed(gates, "the $30 tripwire", g2b, "stop and ask at an estimated $30"),
         filed(gates, "the $40 cap", "decisions/M0.md", "$40 Console cap"),
-        filed("Review queue time and the H4 verdict", "up to 2 reviewers at once", design, "Up to two reviewer instances at once"),
-        filed("Review queue time and the H4 verdict", "1 reviewer for M3", g2, "**one reviewer in M3** (H4)"),
+        filed(queue, "1 reviewer for M3", g2, "**one reviewer in M3** (H4)"),
         filed("What I'd change", "the $40 total", "decisions/M0.md", "$40 Console cap"),
         filed("Comparison with the earlier demos", "Demo 2 had 29 issues and demo 1 had 36", plan, "Demo 2 had 29 issues; demo 1 had 36"),
         filed("Comparison with the earlier demos", "planned 7 epics and 34 stories", plan, "7 epics, 34 stories"),
@@ -833,8 +937,11 @@ NOT_REDERIVED: list[tuple[str, str, str]] = [
     ("Review queue time and the H4 verdict", "19 s median over 7 timed dispatches (7 to 26 s); 1 more", SESSION),
     ("Review queue time and the H4 verdict", "34 min after its CI finished", SESSION),
     ("Review queue time and the H4 verdict", "1 wait of 51 s", SESSION),
+    ("Review queue time and the H4 verdict", "was used once more in M1 run 2 (PRs #60 and #61 overlapped)", SESSION),
+    ("Review queue time and the H4 verdict", "the only wait in M3 was PR #94's re-review, which waited for PR #95's review", SESSION),
     ("What I'd change", "measured in 2", "the two M1 runs whose Review queue cells carry a STATED timing"),
-    ("What I'd change", "4 of the 6", "a reading of what issues #50, #53, #80 and #83 were about; the snapshot stores no issue text"),
+    ("What I'd change", "4 of the 6 blocked:architect issues (#50, #53, #80, #83)",
+     "a reading of what issues #50, #53, #80 and #83 were about; the snapshot stores no issue text"),
     ("What I'd change", "chaining on 8 stories", "sum of the hand-back reports in the notes: 5 in M1 run 1, 1 in M1 run 2, 2 in M3 run 1"),
     ("What I'd change", "in 3 runs", "the notes of M1 run 1, M1 run 2 and (in the earlier page) M3 run 1; orchestrator session statements"),
     ("Notes: M0 and Gate 1", "from 7 to 6", "STATED by the bootstrap session; only the corrected 6 is in decisions/gate-1.md"),
@@ -843,30 +950,25 @@ NOT_REDERIVED: list[tuple[str, str, str]] = [
     ("Notes: M0 and Gate 1", "2 empty no-ops", "STATED by the bootstrap session about its own shell"),
     ("Notes: M1 run 1", "3 lanes (data, x12, sim)", SESSION),
     ("Notes: M1 run 1", "the last 2 stories", SESSION),
-    ("Notes: M1 run 1", "added 1 oracle-marked test", "from PR #54's verdict comment text and decisions/16.md; test names are not in the snapshot"),
     ("Notes: M1 run 1", "on 5 stories", HAND_BACK),
     ("Notes: M1 run 2", "2 lanes (x12, data)", SESSION),
-    ("Notes: M1 run 2", "0 raised", "no blocked:architect issue of the window is in ORACLE_ISSUES; 'raised' is the orchestrator's word"),
-    ("Notes: M1 run 2", "82 of the 795 tests", PROSE),
     ("Notes: M1 run 3", "2 lanes (data, sim)", SESSION),
-    ("Notes: M1 run 3", "0 raised", "no blocked:architect issue of the window is in ORACLE_ISSUES; 'raised' is the orchestrator's word"),
-    ("Notes: M1 run 3", "201 of the tests are oracle-marked, and 119 of them", PROSE),
-    ("Notes: M1 run 3", "200 written, 197 in the tree", PROSE),
-    ("Notes: M1 run 3", "3 reviewers", HAND_BACK),
+    ("Notes: M1 run 3", "200 written", PROSE),
+    ("Notes: M1 run 3", "payment above zero", PROSE),
+    ("Notes: M1 run 3", "from PR #73 on, briefs said",
+     "STATED by the orchestrator in the earlier version of this page; no file or GitHub record holds the text of a brief"),
+    ("Notes: M1 run 3", "3 reviewers and a data author each tried a heredoc once", HAND_BACK),
     ("Notes: M2 label lock", "on 2 data paths", "STATED by the orchestrator: a local run before the push, described in PR #79's body"),
     ("Notes: M2 label lock", "1 lane (data)", SESSION),
-    ("Notes: M2 label lock", "0 raised", "no blocked:architect issue of the window is in ORACLE_ISSUES; 'raised' is the orchestrator's word"),
     ("Notes: M3 run 1", "2 lanes (agent, scoring)", SESSION),
-    ("Notes: M3 run 1", "6 of 8 tools", HAND_BACK),
-    ("Notes: M3 run 1", "3 scenario pairs", SESSION),
-    ("Notes: M3 run 1", "the 6 tools", SESSION),
     ("Notes: M3 run 1", "6 single-line mutations", PROSE),
     ("Notes: M3 run 2", "3 unsourced statements", PROSE),
     ("Notes: M3 run 2", "4 STATE.md statements", PROSE),
     ("Notes: M3 run 2", "All 102 of its tests", PROSE),
     ("Notes: M3 run 2", "2 lanes (agent, scoring)", SESSION),
     ("Notes: M3 run 2", "2 agent-lane builders at once", SESSION),
-    ("Notes: M3 run 2", "110 of the", "STATED by the orchestrator in STATE.md at de35da4; STATE.md is rewritten at every merge, so it is not a stable record"),
+    ("Notes: M3 run 2", "The test split was run once", PROSE),
+    ("Notes: M3 run 2", "commit order 884f5b7, 60236e5, e52c6f4", PROSE),
 ]
 
 
@@ -910,8 +1012,36 @@ def scopes(page: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in found.items()}
 
 
-WORDS = ("two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-         "twice", "thrice", "dozen", "hundred", "thousand")  # fmt: skip
+# Quantity words: the range tests/test_readme.py refuses on the README (story #40), written out again here
+# because that module reads its own pages at import; `test_the_quantity_words_cover_the_readme_s_range`
+# reads that file's lists and its refused phrases as text and compares.
+_CARDINALS = (
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+    "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty",
+    "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million", "billion", "dozen",
+)  # fmt: skip
+_ORDINALS = (
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh",
+    "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth",
+    "twentieth", "thirtieth", "fortieth", "fiftieth", "sixtieth", "seventieth", "eightieth", "ninetieth",
+    "hundredth", "thousandth", "millionth", "billionth",
+)  # fmt: skip
+QUANTITY_WORDS = (
+    *_CARDINALS, *_ORDINALS,
+    *(f"{word}s" for word in (*_CARDINALS[-5:], *_ORDINALS[1:])),
+    *(f"{word}fold" for word in _CARDINALS), "fold", "manifold",
+    "once", "twice", "thrice", "half", "halves", "quarter", "quarters", "double", "doubled", "triple", "tripled",
+    "quadruple", "quadrupled",
+    "both", "couple", "pair", "several", "few", "most", "majority", "percent", "percentage",
+)  # fmt: skip
+# Quantity words the page may use outside an evidence phrase, each with the reason. A blind spot: one of
+# these used as a count ("a second failure") is not seen.
+ORDER_WORDS = {
+    "first": "an order, not a count (the first review, the first dispatch, red-first)",
+    "second": "an order, not a count: the second reviewer slot is the page's name for the slot H4 added",
+    "third": "an order, not a count (the third run of the harness, in the page's opening line)",
+}
+COUNT_WORDS = frozenset(QUANTITY_WORDS) - frozenset(ORDER_WORDS)
 NAMED = (r"Gates?|gates?|[Rr]uns?|stop conditions?|[Ii]nvariants?|[Oo]ptions?|Changes?|lessons?|Phase|Build|"
          r"[Dd]emos?|fix rounds?|[Cc]onventions?")  # fmt: skip
 IDENTIFIERS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -929,22 +1059,23 @@ IDENTIFIERS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("named", re.compile(rf"\b(?:{NAMED})\s\d+[a-z]?(?:\.\d+)*\b|§\s?\d+(?:\.\d+)*")),
 )
 NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?!\w|\.\d)")
-WORD = re.compile(rf"\b(?:{'|'.join(WORDS)})\b", re.IGNORECASE)
+WORD = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*")  # a word with its hyphenated parts
+Span = tuple[int, int, str]  # start, end, text
 
 
 @dataclass
 class Tokens:
-    identifiers: dict[str, list[str]]
-    measurements: list[tuple[int, int, str]]  # start, end, text
+    identifiers: dict[str, list[Span]]
+    measurements: list[Span]
     stray: list[str]  # digits no rule recognised
 
 
 def tokenise(text: str) -> Tokens:
     chars = list(text)
-    identifiers: dict[str, list[str]] = {}
-    measurements: list[tuple[int, int, str]] = []
+    identifiers: dict[str, list[Span]] = {}
+    measurements: list[Span] = []
 
-    def take(pattern: re.Pattern[str]) -> list[tuple[int, int, str]]:
+    def take(pattern: re.Pattern[str]) -> list[Span]:
         taken = [(m.start(), m.end(), m.group(0)) for m in pattern.finditer("".join(chars))]
         for start, end, _ in taken:
             chars[start:end] = " " * (end - start)
@@ -955,8 +1086,11 @@ def tokenise(text: str) -> Tokens:
         if kind == "time":
             measurements += taken
         else:
-            identifiers[kind] = [found for _, _, found in taken]
-    measurements += take(NUMBER) + take(WORD)
+            identifiers[kind] = taken
+    measurements += take(NUMBER)
+    # a hyphenated word counts when any part of it is a quantity word, so a hyphen hides nothing
+    measurements += [(m.start(), m.end(), m.group(0)) for m in WORD.finditer("".join(chars))
+                     if COUNT_WORDS & set(m.group(0).lower().split("-"))]  # fmt: skip
     stray = re.findall(r"\S*\d\S*", "".join(chars))
     return Tokens(identifiers, sorted(measurements), stray)
 
@@ -1013,7 +1147,6 @@ def problems(page: str, evidence: list[Fact]) -> list[str]:
         if scope not in text_of:
             found.append(f"[{scope}] the page has no such row, column or section")
     shas, dates = known_shas(), known_dates()
-    comments = {verdict["id"] for pull in SNAP["pulls"] for verdict in pull["verdicts"]}
     for scope, text in text_of.items():
         covered: list[tuple[int, int]] = []
         for fact in by_scope.get(scope, []):
@@ -1021,25 +1154,70 @@ def problems(page: str, evidence: list[Fact]) -> list[str]:
             if not spans:
                 found.append(f"[{scope}] expected {fact.phrase!r} ({fact.source})")
             covered += spans
+
+        def bound(start: int, end: int, covered: list[tuple[int, int]] = covered) -> bool:
+            return any(left <= start and end <= right for left, right in covered)
+
+        def near(start: int, end: int, text: str = text) -> str:
+            return text[max(0, start - 40) : end + 25].replace("\n", " ")
+
         tokens = tokenise(text)
         for start, end, token in tokens.measurements:
-            if not any(left <= start and end <= right for left, right in covered):
-                context = text[max(0, start - 40) : end + 25].replace("\n", " ")
-                found.append(f"[{scope}] number {token!r} has no derivation: ...{context}...")
+            if not bound(start, end):
+                found.append(f"[{scope}] number {token!r} has no derivation: ...{near(start, end)}...")
         found += [f"[{scope}] unrecognised token with a digit: {token!r}" for token in tokens.stray]
-        for reference in tokens.identifiers.get("issue", []):
-            if int(reference[1:]) not in PULLS and int(reference[1:]) not in ISSUES:
-                found.append(f"[{scope}] {reference} is neither an issue nor a PR in the snapshot")
-        for comment in tokens.identifiers.get("comment", []):
-            if int(comment) not in comments:
-                found.append(f"[{scope}] {comment} is not a verdict comment in the snapshot")
-        for sha in tokens.identifiers.get("sha", []):
+        references = tokens.identifiers.get("issue", [])
+        found += [f"[{scope}] {problem}" for problem in reference_problems(text, references)]
+        for start, _, comment in tokens.identifiers.get("comment", []):
+            found += [f"[{scope}] {problem}" for problem in comment_problems(comment, start, references)]
+        for start, end, sha in tokens.identifiers.get("sha", []):
             if not any(full.startswith(sha) for full in shas) and sha not in UNLISTED_SHAS:
                 found.append(f"[{scope}] SHA {sha} is in no PR, verdict or ci record of the snapshot")
-        for date in tokens.identifiers.get("date", []):
+            elif not bound(start, end):
+                found.append(f"[{scope}] SHA {sha} has no derivation: ...{near(start, end)}...")
+        for _, _, date in tokens.identifiers.get("date", []):
             if date not in dates:
                 found.append(f"[{scope}] no record in the snapshot is dated {date}")
     return found
+
+
+EPICS = {issue["number"] for issue in SNAP["issues"] if "type:epic" in issue["labels"]}
+LIST_JOIN = re.compile(r"(?: \(\d+\))?(?:, | and )")  # between two references of one list: `#45 (2), #49 and #51`
+
+
+def reference_problems(text: str, references: list[Span]) -> list[str]:
+    """`#N` must be in the snapshot; after "PR"/"PRs" it must be a PR, after "epic" an epic. The kind
+    carries along a list (`PRs #54, #55 and #56`). Which PR or issue the sentence should name is not checked."""
+    found: list[str] = []
+    kind, last_end = None, 0
+    for start, end, reference in sorted(references):
+        number_ = int(reference[1:])
+        lead = text[max(0, start - 8) : start]
+        if re.search(r"\bPRs? \(?$", lead):
+            kind = "PR"
+        elif re.search(r"\b[Ee]pic $", lead):
+            kind = "epic"
+        elif not LIST_JOIN.fullmatch(text[last_end:start]):
+            kind = None
+        last_end = end
+        if number_ not in PULLS and number_ not in ISSUES:
+            found.append(f"{reference} is neither an issue nor a PR in the snapshot")
+        elif kind == "PR" and number_ not in PULLS:
+            found.append(f"{reference} is called a PR and is an issue in the snapshot")
+        elif kind == "epic" and number_ not in EPICS:
+            found.append(f"{reference} is called an epic and is not one in the snapshot")
+    return found
+
+
+def comment_problems(comment: str, start: int, references: list[Span]) -> list[str]:
+    """A comment ID must be a verdict comment of the snapshot, on the PR the text names last before it."""
+    owners = [pull["number"] for pull in SNAP["pulls"] for verdict in pull["verdicts"] if verdict["id"] == int(comment)]
+    if not owners:
+        return [f"{comment} is not a verdict comment in the snapshot"]
+    before = [reference for _, end, reference in sorted(references) if end <= start]
+    if not before or int(before[-1][1:]) != owners[0]:
+        return [f"comment {comment} is on PR #{owners[0]}, and the text names {before[-1] if before else 'no PR'} before it"]
+    return []
 
 
 # ====================================================================== the page against the records
@@ -1067,7 +1245,9 @@ def test_stated_numbers_are_still_in_the_files_that_record_them() -> None:
     facts = stated_in_file()
     assert facts
     for fact in facts:
-        assert fact.file and fact.needle and fact.needle in read(fact.file), f"{fact.file} no longer holds {fact.needle!r}"
+        assert fact.file and fact.needles
+        for needle in fact.needles:
+            assert needle in read(fact.file), f"{fact.file} no longer holds {needle!r}"
 
 
 def test_not_rederived_entries_each_carry_a_reason_and_are_listed_once() -> None:
@@ -1075,7 +1255,32 @@ def test_not_rederived_entries_each_carry_a_reason_and_are_listed_once() -> None
     assert len({(scope, phrase) for scope, phrase, _ in NOT_REDERIVED}) == len(NOT_REDERIVED)
     for scope, phrase, reason in NOT_REDERIVED:
         assert len(reason) > 40, f"{scope}: {phrase!r} needs a reason"
-        assert tokenise(phrase).measurements, f"{scope}: {phrase!r} holds no number, so it does not belong in this list"
+        tokens = tokenise(phrase)
+        pinned = tokens.measurements or any(tokens.identifiers.get(kind) for kind in ("issue", "comment", "sha"))
+        assert pinned, f"{scope}: {phrase!r} holds no number, reference or SHA, so it does not belong in this list"
+
+
+def committed(pattern: str) -> list[str]:
+    """Lines under decisions/ and of results/report.md that match, for the check below."""
+    files = sorted((ROOT / "decisions").glob("*.md")) + [ROOT / "results" / "report.md"]
+    return [f"{path.name}: {line[:160]}" for path in files if path.name != "41.md"
+            for line in path.read_text().splitlines() if re.search(pattern, line)]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "pattern",
+    [
+        r"\b86 (passed|tests)", r"\b200 (files|written)", r"\b102 (passed|tests|of)\b", r"single-line mutations?",
+        r"\b(22|19|51) s\b|\b34 min\b", r"timed dispatch", r"\b18:08", r"\b[23] lanes\b|\b(two|three) lanes (at|then|\()",
+        r"(7|seven) ambiguity", r"(5|five|8|eight) stories.*chain|chain.*(5|five|8|eight) stories",
+        r"(3|three) reviewers", r"(3|three) unsourced", r"(4|four) STATE\.md statements", r"\b2 data paths",
+        r"briefs? said|every number (must )?names? the command",
+    ],
+)  # fmt: skip
+def test_no_committed_file_records_what_the_page_lists_as_not_rederivable(pattern: str) -> None:
+    # the reviewer found figures in NOT_REDERIVED that decisions/16.md, 26.md and 29.md do record; those
+    # moved to stated_in_file(). This holds the rest: when a file starts recording one, move it too.
+    assert committed(pattern) == []
 
 
 def test_no_gate_record_since_gate_2_holds_minutes_or_spend() -> None:
@@ -1132,9 +1337,26 @@ def mutate(page: str, old: str, new: str) -> str:
         ("56 min: PR #45 opened 16:32Z", "56 min: PR #45 opened 16:23Z"),
         ("111 scenario runs counted of 139 allowed |", "112 scenario runs counted of 139 allowed |"),
         ("22 s over 6 timed dispatches (STATED)", "21 s over 6 timed dispatches (STATED)"),
+        # a count beside a wall-clock span is counted over that span: the row's window count (21) is refused
+        ("against 19 in the 56 min of M1 run 1", "against 21 in the 56 min of M1 run 1"),
+        # a reference inside an evidence phrase is bound by the phrase
+        ("9 of 16 (#13, #16", "9 of 16 (#13, #17"),
+        ("PR #45 opened 16:32Z", "PR #46 opened 16:32Z"),
+        # the mutations the reviewer of PR #104 ran (comment 7538880616), each now caught
+        ("from PR #73 on, briefs said", "from PR #75 on, briefs said"),
+        ("was grounded by the model's own input (PR #94)", "was grounded by the model's own input (PR #95)"),
+        ("PR #94 (comment 7532872267", "PR #95 (comment 7532872267"),
+        ("PR #94's re-review, which waited", "PR #95's re-review, which waited"),
+        ("#86, #101). A story", "#86, #99). A story"),
+        ("ruled it at Gate 2", "ruled it at Gate 1"),
+        ("hard gate 4 was changed", "hard gate 3 was changed"),
+        ("#83: hard gate 4 could", "#83: hard gate 3 could"),
+        ("enough (H4)", "enough (H5)"),
+        ("H4 allowed", "H5 allowed"),
+        ("and the H4 verdict", "and the H5 verdict"),
     ],
 )
-def test_a_changed_number_is_caught(old: str, new: str) -> None:
+def test_a_changed_number_reference_or_name_inside_an_evidence_phrase_is_caught(old: str, new: str) -> None:
     page = PAGE.read_text()
     assert check(page) == []
     assert check(mutate(page, old, new))
@@ -1151,12 +1373,78 @@ def test_a_changed_number_is_caught(old: str, new: str) -> None:
         "As comment 7000000000 says.",
         "It closed at 03:33Z.",
         "That was on 25 Dec 2026.",
+        # number words: the range of tests/test_readme.py, "fifteen" and "one" being the reviewer's two
+        "Reviewers also ran fifteen mutations.",
+        "It took one more attempt.",
+        "It failed ninety times.",
+        "A few reviews were late.",
+        "Both reviews were late.",
+        "Half of the reviews were late.",
+        "It was the twenty-first review.",
+        "It happened once.",
+        "Most reviews were late.",
+        # references and SHAs
+        "Main was at 45655c7 then.",
+        "See PR #43.",
+        "See epic #43.",
+        "PR #45 comment 7489118336 said so.",
     ],
 )
 def test_a_planted_number_or_unknown_identifier_is_caught(planted: str) -> None:
     page = PAGE.read_text().replace("## Sources", f"{planted}\n\n## Sources", 1)
     found = check(page)
     assert len(found) == 1, found
+
+
+# What the test cannot see, one case per blind spot the module docstring and decisions/41.md list. Each
+# is a change to the page that leaves the test green. When a case here starts failing, a blind spot has
+# closed: move it to the tests above and correct the page's "How to read this page" and decisions/41.md.
+BLIND_SPOTS = [
+    ("a reference in free prose swapped for another issue", "and #27 tightened it", "and #28 tightened it"),
+    ("a reference in free prose swapped for another PR", "had to be corrected first (PR #91)",
+     "had to be corrected first (PR #92)"),
+    ("a number that is part of a name, in free prose", "(7 Dec 2026; stopped on stop condition 4, exit not met)",
+     "(7 Dec 2026; stopped on stop condition 1, exit not met)"),
+    ("a gate named in free prose", "raised in #53; Gate 1b changed", "raised in #53; Gate 2b changed"),
+    ("a count written straight after a naming word", "## Sources", "It failed in run 7.\n\n## Sources"),
+    ("an order word used as a count", "## Sources", "A second reviewer failed.\n\n## Sources"),
+    ("a count of exactly 835", "## Sources", "They parsed 835 files.\n\n## Sources"),
+    ("a number that opens a line as a list marker", "## Sources", "12. reviews were late.\n\n## Sources"),
+    ("a quantity the word list does not hold", "## Sources", "A single review was late, and every other on time.\n\n## Sources"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("blind_spot", "old", "new"), BLIND_SPOTS)
+def test_a_documented_blind_spot_is_still_one(blind_spot: str, old: str, new: str) -> None:
+    page = PAGE.read_text()
+    assert check(mutate(page, old, new)) == [], f"{blind_spot}: now caught, so it is no longer a blind spot"
+
+
+def test_every_blind_spot_case_is_listed_in_the_decisions_file() -> None:
+    listed = read("decisions/41.md")
+    for blind_spot, _, _ in BLIND_SPOTS:
+        assert blind_spot in listed, f"decisions/41.md does not list the blind spot {blind_spot!r}"
+
+
+def test_the_page_says_what_the_test_does_not_check() -> None:
+    how = scopes(PAGE.read_text())["How to read this page"]
+    assert "Every number" not in how and "every number" not in how
+    for said in ("What the test does not check", "free prose", "part of a name", "decisions/41.md"):
+        assert said in how, said
+
+
+def test_the_quantity_words_cover_the_readme_s_range() -> None:
+    # story #40's check (tests/test_readme.py) refuses these words on the README; here the same words are
+    # measurements that need a derivation. Read as text: that module reads its own pages when imported.
+    theirs: dict[str, tuple[str, ...]] = {}
+    for node in ast.parse(read("tests/test_readme.py")).body:
+        target = node.targets[0] if isinstance(node, ast.Assign) else None
+        if isinstance(target, ast.Name) and target.id in ("_CARDINALS", "_ORDINALS", "SPELLED_OUT"):
+            theirs[target.id] = ast.literal_eval(node.value)
+    assert set(theirs["_CARDINALS"]) <= set(QUANTITY_WORDS) and set(theirs["_ORDINALS"]) <= set(QUANTITY_WORDS)
+    unseen = [phrase for phrase in theirs["SPELLED_OUT"] if not tokenise(phrase).measurements]
+    assert unseen == ["a third"], "only the order words are let through, and each has a reason"
+    assert all(len(reason) > 20 for reason in ORDER_WORDS.values()) and set(ORDER_WORDS) <= set(QUANTITY_WORDS)
 
 
 def test_identifiers_are_not_mistaken_for_measurements() -> None:
@@ -1168,6 +1456,23 @@ def test_identifiers_are_not_mistaken_for_measurements() -> None:
     assert [token for _, _, token in measured.measurements] == [
         "9", "16", "16:32Z", "0.5", "3.28", "14", "14", "two", "15:19 ET", "0", "0", "1",
     ]  # fmt: skip
+    worded = tokenise("one run, fifteen more, a denied-plus-zero-pay case, both slots, at once, red-first, the second slot")
+    assert [token for _, _, token in worded.measurements] == ["one", "fifteen", "denied-plus-zero-pay", "both", "once"]
+
+
+def test_a_reference_is_checked_for_its_kind_and_a_comment_for_its_pr() -> None:
+    def refs(text: str) -> list[str]:
+        return reference_problems(text, tokenise(text).identifiers["issue"])
+
+    assert refs("PRs #45 (2), #49 and #51, then issue #50 and epic #3") == []
+    assert len(refs("PRs #45, #50 and #51")) == 1, "#50 is an issue, and the list is of PRs"
+    assert len(refs("epic #8")) == 1 and len(refs("PR #3")) == 1 and len(refs("#999")) == 1
+    assert refs("PR #45 and then #50") == [], "the kind does not carry past the end of a list"
+    text = "PR #48 (comment 7489118336), not PR #45"
+    tokens = tokenise(text)
+    ((start, _, comment),) = tokens.identifiers["comment"]
+    assert comment_problems(comment, start, tokens.identifiers["issue"]) == []
+    assert comment_problems(comment, start, [span for span in tokens.identifiers["issue"] if span[2] != "#48"])
 
 
 def test_a_phrase_covers_only_whole_tokens() -> None:
@@ -1199,6 +1504,21 @@ def test_every_reviewed_pr_of_the_build_ends_on_an_approval_and_carries_the_labe
         assert "reviewer-approved" in pull["labels"], pull["number"]
     for pull in merged_unreviewed():
         assert "reviewer-approved" not in pull["labels"], pull["number"]
+
+
+def test_every_merged_story_pr_has_a_reviewer_verdict_and_the_setup_stories_had_none() -> None:
+    # what README.md's "Who checked what" says about code review, and item 2 of "What I'd change"
+    story_prs = [pull for pull in SNAP["pulls"] if is_story_pull(pull) and pull["merged_at"]]
+    assert len(story_prs) >= 31
+    for pull in story_prs:
+        assert pull["verdicts"] and pull["verdicts"][-1]["verdict"] == "approved", pull["number"]
+    unreviewed = merged_unreviewed()
+    assert not [pull["number"] for pull in unreviewed if is_story_pull(pull)]
+    setup = PULLS[BOOTSTRAP_PR]
+    assert setup in unreviewed and "architect-approved" in setup["labels"]
+    assert {issue["number"] for issue in stories(ROWS[0])} == {8, 9, 10, 11, 12}
+    row = next(line for line in read("README.md").splitlines() if line.startswith("| Code review |"))
+    assert "docs/HARNESS.md" in row and "with no reviewer verdict" in row and "each story's pull request" in row
 
 
 def test_every_closed_story_is_counted_in_exactly_one_row() -> None:
