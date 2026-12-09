@@ -58,7 +58,7 @@ from scoring.metrics import FALLBACK, Answer, Ratio, ScenarioScore, Scores, Sour
 from triage import codes
 from triage.baseline import BaselineResult, corpus
 from triage.schema import Acknowledgment, Adjustment, ClaimAdjudication, ToolCallRecord, TriageProposal
-from viewer import how_it_works
+from viewer import explainer, how_it_works
 
 VIEWER_DIR = Path(__file__).resolve().parent
 REPORT_MD = scoring_report.REPORT_MD
@@ -187,17 +187,19 @@ def _marks(row: ScenarioScore) -> str:
     return f"{_mark('root cause', row.root_cause_ok)} {_mark('route', row.route_ok)}"
 
 
-def _document(title: str, body: str, *, depth: int) -> str:
+def _document(title: str, body: str, *, depth: int, styles: Sequence[str] = (), credit: str = "") -> str:
     up = "../" * depth
+    links = "".join(f'<link rel="stylesheet" href="{up}{name}">\n' for name in (STYLE, *styles))
+    credit_line = f"<p>{esc(credit)}</p>" if credit else ""
     return (
         "<!DOCTYPE html>\n"
         '<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{esc(title)}</title>\n"
-        f'<link rel="stylesheet" href="{up}{STYLE}">\n</head>\n<body>\n'
+        f"{links}</head>\n<body>\n"
         f"{body}"
         "<footer>Synthetic data only: invented payers, patients and claims. Not for production or real claims. "
-        "The agent proposes; a billing specialist decides.</footer>\n"
+        f"The agent proposes; a billing specialist decides.{credit_line}</footer>\n"
         "</body>\n</html>\n"
     )
 
@@ -540,7 +542,8 @@ def _index_page(scenarios: Sequence[_Scenario], results: Sequence[Scores], shown
     table = _table(["Scenario", "Split", "Payer ID", "Label: root cause", "Label: route", "Dollars at stake",
                     "Baseline", "Proposal"], rows)  # fmt: skip
     body = (
-        f'<nav><a href="{how_it_works.PAGE}">{esc(how_it_works.LINK)}</a></nav>\n'
+        f'<nav><a href="{explainer.PAGE}">{esc(explainer.LINK)}</a> '
+        f'<a href="{how_it_works.PAGE}">{esc(how_it_works.LINK)}</a></nav>\n'
         "<h1>Denials triage replay</h1>\n"
         '<p class="note">A synthetic claims sandbox: each scenario is a claim, the payer\'s answer and a label that '
         "says why it was rejected, denied or adjusted. Open a scenario to read it top to bottom.</p>\n"
@@ -550,6 +553,46 @@ def _index_page(scenarios: Sequence[_Scenario], results: Sequence[Scores], shown
         + f'<section id="scenarios">\n<h2>Scenarios</h2>\n{table}</section>\n'
     )
     return _document("Denials triage replay", body, depth=0)
+
+
+# ---------------------------------------------------------------- the explainer page (issue #108)
+
+
+def _example(s: _Scenario) -> explainer.Example | None:
+    """The worked example: the recorded run of one scenario, each tool call as the scenario page shows it."""
+    if s.run is None or s.run_row is None:
+        return None
+    proposal = s.run.proposal
+    steps = []
+    for call in s.run.trajectory:
+        shown_in, shown_out = _json_block(_minimum_necessary(call.input)), _json_block(_minimum_necessary(call.output))
+        left_out = (shown_in, shown_out) != (_json_block(call.input), _json_block(call.output))
+        steps.append(explainer.Step(
+            tool=call.tool, call_id=call.tool_call_id, input_html=shown_in, output_html=shown_out,
+            cited_by=tuple(c.statement for c in proposal.claims if c.tool_call_id == call.tool_call_id),
+            errored=call.is_error, note_html=HIDDEN_NOTE if left_out else "",
+        ))  # fmt: skip
+    label = s.meta["label"]
+    return explainer.Example(
+        narrative=s.meta["narrative"], steps=tuple(steps), root_cause=proposal.root_cause, route=proposal.route,
+        confidence=proposal.confidence, rationale=proposal.rationale, dollars=str(proposal.dollars_at_stake),
+        grounded=s.run.grounding_passed, label_root_cause=label["root_cause"], label_route=label["route"],
+        baseline_root_cause=s.baseline.root_cause, baseline_route=s.baseline.route,
+        baseline_route_ok=s.baseline_row.route_ok, route_ok=s.run_row.route_ok,
+    )  # fmt: skip
+
+
+def _explainer_page(scenarios: Sequence[_Scenario]) -> str:
+    """The page. With no agent run (or fixture runs) its worked example says so, and shows nothing of a run."""
+    from triage import tools
+
+    chosen = next((s for s in scenarios if s.meta["scenario_id"] == explainer.EXAMPLE_ID), None)
+    counts, _ = explainer.load_corpus()
+    body = explainer.render_body(
+        explainer.load_result(), counts, explainer.load_gates(), explainer.load_records(), tools.TOOL_NAMES,
+        _example(chosen) if chosen else None,
+    )  # fmt: skip
+    return _document(explainer.TITLE, body, depth=0, styles=(explainer.CSS,), credit=explainer.CREDIT)
 
 
 # ---------------------------------------------------------------- the results report, as a page of the site
@@ -725,6 +768,7 @@ def render(
         pages[REPORT_PAGE] = _report_page()
     pages["index.html"] = _index_page(scenarios, results, shown)
     pages[how_it_works.PAGE] = _document(how_it_works.TITLE, how_it_works.BODY, depth=0)  # fixed text, no result
+    pages[explainer.PAGE] = _explainer_page(scenarios if runs and system == AGENT else ())
     for at, s in enumerate(scenarios):
         before = ids[at - 1] if at else None
         after = ids[at + 1] if at + 1 < len(ids) else None
@@ -745,6 +789,7 @@ def build(
     """Write the site into `out_dir` and return the files written. Every page is made before any is written."""
     pages = render(runs, system=system, x12_dir=x12_dir, universe_dir=universe_dir)
     pages[STYLE] = (VIEWER_DIR / STYLE).read_text()
+    pages[explainer.CSS] = (VIEWER_DIR / explainer.CSS).read_text()
     (out_dir / "scenarios").mkdir(parents=True, exist_ok=True)
     for stale in (*(out_dir / "scenarios").glob("*.html"), out_dir / REPORT_PAGE):
         if stale.relative_to(out_dir).as_posix() not in pages and stale.exists():

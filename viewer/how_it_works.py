@@ -12,7 +12,7 @@ PAGE = "how-it-works.html"
 TITLE = "How it works: denials triage replay"
 LINK = "How it works"
 
-BODY = """<nav><a href="index.html">All scenarios</a></nav>
+BODY = """<nav><a href="index.html">All scenarios</a> <a href="explainer.html">Explainer</a></nav>
 <h1>How it works</h1>
 <p class="note">A synthetic claims sandbox and a denials triage agent. The claim says what was done; the remit says
 what was paid; the agent explains the gap and a person decides what to do about it.</p>
