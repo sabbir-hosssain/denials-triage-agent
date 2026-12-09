@@ -156,6 +156,7 @@ def figures() -> dict[str, str]:
         "dev size": f"n={n_dev}",
         "corpus": f"{n_test + n_dev} synthetic scenarios",
         "corpus, in the walk-through": f"all {n_test + n_dev} scenarios",
+        "labels, one per scenario": f"all {n_test + n_dev} labels",
         "margin routes": f"{len(margin_ids())} routes",
         "margin dollars": f"{gained} of the {total} dollars at stake",
         "traps": f"{agent_test['trap_false_positives']} of {agent_test['trap_scenarios']}",
@@ -203,16 +204,26 @@ NAMES = ("X12", "x12sdk", "837P", "277CA", "835", "TR3")  # the standard, its gu
 PATH = re.compile(r"(?<![\w/.<>-])[A-Za-z.][\w.-]*/(?:[\w.-]+/)*[\w.-]*")
 FILE = re.compile(r"(?<![\w/.<>-])[A-Za-z][\w-]*\.(?:md|json|jsonl|py|yaml|yml|html|css|txt)\b")
 TOKEN = re.compile(r"[A-Za-z_]*\d\w*(?:\.\d+)*")
-_UNITS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
-_TENS = ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+_CARDINALS = (
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+    "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty",
+    "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million", "billion", "dozen",
+)  # fmt: skip
+_ORDINALS = (
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh",
+    "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth",
+    "twentieth", "thirtieth", "fortieth", "fiftieth", "sixtieth", "seventieth", "eightieth", "ninetieth",
+    "hundredth", "thousandth", "millionth", "billionth",
+)  # fmt: skip
+# One word each: `spelled_counts` reads every part of a hyphenated word, so "twenty-one", "three-quarters",
+# "ten-fold" and "triple-digit" are found through their parts.
 QUANTITY_WORDS = (
-    "zero", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
-    "nineteen", *_UNITS, *_TENS, *(f"{tens}-{unit}" for tens in _TENS for unit in _UNITS),
-    "hundred", "hundreds", "thousand", "thousands", "million", "millions", "billion", "billions", "dozen", "dozens",
+    *_CARDINALS, *_ORDINALS,
+    *(f"{word}s" for word in (*_CARDINALS[-5:], *_ORDINALS[1:])),  # hundreds, dozens; thirds, eighths (fractions)
+    *(f"{word}fold" for word in _CARDINALS), "fold", "manifold",
     "once", "twice", "thrice", "half", "halves", "quarter", "quarters", "double", "doubled", "triple", "tripled",
-    "twofold", "threefold",
-    "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "thirds", "fifths",
-    "both", "couple", "pair", "several", "most", "majority", "percent", "percentage",
+    "quadruple", "quadrupled",
+    "both", "couple", "pair", "several", "few", "most", "majority", "percent", "percentage",
 )  # fmt: skip
 # Quantity words the pages may use, each with the reason it is not an unchecked count.
 ALLOWED_QUANTITY_WORDS = {
@@ -221,21 +232,30 @@ ALLOWED_QUANTITY_WORDS = {
     "first": "an order, not a count (\"the first route its table allows\")",
     "both": "points back at things the page has just named (the margin routes, the dev and test splits)",
 }  # fmt: skip
-NUMBER_WORDS = re.compile(
-    r"(?<![\w-])(" + "|".join(sorted((w for w in QUANTITY_WORDS if w not in ALLOWED_QUANTITY_WORDS), key=len,
-                                     reverse=True)) + r")(?![\w-])|%|per cent",
-    re.IGNORECASE,
-)  # fmt: skip
+REFUSED_WORDS = frozenset(QUANTITY_WORDS) - frozenset(ALLOWED_QUANTITY_WORDS)
+WORD = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*")  # a word with its hyphenated parts
+SHARE = re.compile(r"%|\bper cent\b", re.IGNORECASE)
 SPELLED_OUT = ("The agent is ninety percent accurate.", "It was right in seventy cases.", "It is twice as fast.",
                "It runs at half the cost.", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
                "a hundred runs", "a thousand claims", "a dozen payers", "once", "twice", "thrice", "half", "a third",
                "a quarter", "double the margin", "triple the margin", "90 percent", "90%", "ninety-nine",
-               "two", "most of them")  # fmt: skip
+               "two", "most of them",
+               "one-in-three", "three-quarters of runs", "a ten-fold gain", "three-way tie", "triple-digit",
+               "seven-eighths", "sixteenth", "a few", "seventeenth", "eighteenth", "nineteenth", "twentieth",
+               "a hundredth", "two-thirds", "tenfold", "eighths", "a twenty-first run")  # fmt: skip
+NOT_QUANTITIES = ("hash-chained", "read-only", "dollar-weighted", "held-out", "rule-based", "how-it-works",
+                  "one-line", "first-party", "dollars-at-stake", "one recorded run", "the first route", "on both splits",
+                  "often", "tension", "fewer")  # fmt: skip
 
 
 def spelled_counts(text: str) -> list[str]:
-    """Quantities written as words, or as a share, that the digit check cannot read."""
-    return [m.group(0) for m in NUMBER_WORDS.finditer(text)]
+    """Quantities written as words, or as a share, that the digit check cannot read.
+
+    A hyphenated word is refused when any of its parts is a refused word, so joining words with hyphens hides
+    nothing; a term none of whose parts is refused ("hash-chained", "read-only") passes."""
+    words = [m.group(0) for m in WORD.finditer(text)]
+    found = [word for word in words if REFUSED_WORDS & set(word.lower().split("-"))]
+    return found + SHARE.findall(text)
 
 
 @pytest.mark.parametrize("phrase", SPELLED_OUT)
@@ -245,6 +265,12 @@ def test_a_quantity_written_in_words_is_refused(phrase: str) -> None:
     assert spelled_counts(clean) == []
     assert spelled_counts(f"{clean}\n{phrase}\n") != []
     assert spelled_counts(f"{clean}\n{phrase.upper()}\n") != []
+
+
+@pytest.mark.parametrize("phrase", NOT_QUANTITIES)
+def test_a_hyphenated_term_or_an_allowed_word_is_not_taken_for_a_quantity(phrase: str) -> None:
+    """The check reads each part of a hyphenated word; a term with no refused part passes."""
+    assert spelled_counts(phrase) == []
 
 
 def test_every_allowed_quantity_word_has_a_reason() -> None:
@@ -707,9 +733,14 @@ def test_the_x12_rows_say_what_their_sources_say_about_the_gate_2_spot_check() -
             assert phrase in source, (path, phrase)
     record = (ROOT / "decisions" / "gate-2.md").read_text().lower()
     assert "spot-check" not in record and "spot check" not in record  # so "no record says it was done" is true
+    # The record does name one check that read the X12 files, and does not say who made it.
+    label_check = f"from a check of {figures()['labels, one per scenario']} against data/scenarios/ and data/x12/"
+    assert label_check in record
     rows = [" ".join(row) for row in who_checked_what() if "X12" in row[0]]
     assert len(rows) >= 2
     for row in rows:
+        assert f"a check of {figures()['labels, one per scenario']} against" in row, row
+        assert "`data/scenarios/` and `data/x12/`" in row and "does not say who made that check: UNKNOWN" in row, row
         assert "spot-check" in row and "planned" in row, row
         assert "docs/gate-2-packet.md" in row and "decisions/gate-2.md" in row, row
         assert "No record" in row and "X12 or billing experience" in row, row
