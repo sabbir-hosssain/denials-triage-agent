@@ -1,0 +1,116 @@
+/* Explainer page (issue 108): added to style.css. No imports, no images, no fonts fetched, no script. */
+:root {
+  --bar-a: #1f5fa8;
+  --bar-b: #8a5a00;
+  --focus: #1c2530;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bar-a: #8ab8f0;
+    --bar-b: #e6b85c;
+    --focus: #e6eaf0;
+  }
+}
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* layout and contents: the contents stay at the top on a narrow screen and move to the side on a wide one */
+.layout { display: block; }
+.toc {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 0.4rem 0;
+  margin-bottom: 1rem;
+}
+.toc-title { display: none; margin: 0 0 0.4rem; color: var(--soft); font-weight: 600; }
+.toc ol { display: flex; gap: 1rem; overflow-x: auto; list-style: none; margin: 0; padding: 0 0 0.2rem; white-space: nowrap; }
+.article { min-width: 0; }
+.article section { scroll-margin-top: 3.5rem; }
+@media (min-width: 60rem) {
+  .layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.5rem; }
+  .toc { top: 1rem; align-self: start; border-bottom: 0; padding: 0; margin: 0; }
+  .toc-title { display: block; }
+  .toc ol { display: block; overflow: visible; white-space: normal; }
+  .toc li { margin: 0 0 0.4rem; }
+}
+.lead { font-size: 1.05rem; font-weight: 500; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+.columns > div { min-width: 0; }
+@media (max-width: 40rem) {
+  .columns { grid-template-columns: 1fr; }
+}
+figure { margin: 1rem 0; }
+figcaption { color: var(--soft); font-size: 0.9rem; text-align: center; margin-top: 0.3rem; }
+figure table { margin-top: 0.75rem; }
+ol.alt { color: var(--soft); font-size: 0.9rem; }
+
+/* diagrams: text sizes hold on a 390 px screen because each is drawn 360 units wide */
+.diagram { display: block; width: 100%; max-width: 30rem; height: auto; margin: 0 auto; }
+.diagram .box { fill: var(--wash); stroke: var(--line); stroke-width: 1.5; }
+.diagram .card { fill: var(--paper); stroke: var(--link); stroke-width: 2; }
+.diagram .stage { fill: var(--wash); stroke: var(--link); stroke-width: 2; }
+.diagram .ring { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 4; }
+.diagram .node, .diagram .tool, .diagram .gate-text, .diagram .chart-title { fill: var(--ink); font-size: 13px; }
+.diagram .tool { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+.diagram .strong, .diagram .chart-title { font-weight: 600; }
+.diagram .reject { fill: var(--wrong); }
+.diagram .remit { fill: var(--right); }
+.diagram .locked { fill: var(--soft); }
+.diagram .gate-line { stroke: var(--wrong); stroke-width: 3; }
+.diagram .gate-mark { fill: var(--notice); stroke: var(--notice-line); stroke-width: 1.5; }
+.diagram .gate-text { font-size: 12px; }
+.diagram .flow { stroke: var(--link); stroke-width: 2; stroke-dasharray: 6 6; }
+.diagram .token { fill: var(--link); }
+.diagram .tick { stroke: var(--soft); stroke-width: 1; }
+.diagram .track { fill: var(--wash); stroke: var(--line); }
+.diagram .bar { fill: var(--bar-a); }
+.diagram .bar.baseline, .diagram .bar.test { fill: var(--bar-b); }
+.diagram .bar.milestone { fill: var(--bar-a); }
+
+/* animation: slow, and off under reduced motion; the labels carry the same information still */
+.diagram .flow { animation: flow 1.2s linear infinite; }
+.diagram.journey .token { animation: drop 7s ease-in-out infinite; }
+.diagram .orbit { transform-origin: 180px 150px; animation: spin 12s linear infinite; }
+.diagram .proposal { animation: hold 5s ease-in-out infinite; }
+@keyframes flow { to { stroke-dashoffset: -12; } }
+@keyframes drop { 0% { transform: translateY(0); } 100% { transform: translateY(360px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes hold {
+  0%, 10% { transform: translateY(0); }
+  50%, 70% { transform: translateY(30px); }
+  100% { transform: translateY(0); }
+}
+
+/* the worked-example stepper: radio inputs and CSS; the arrow keys move between the steps */
+.stepper { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); gap: 0.4rem; position: relative; }
+.stepper > .step { display: contents; }
+.step-radio { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.step-tab {
+  order: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.35rem 0.2rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--wash);
+  font-size: 0.85rem;
+}
+.step-radio:checked + .step-tab { background: var(--link); border-color: var(--link); color: var(--paper); font-weight: 700; }
+.step-radio:focus-visible + .step-tab { outline: 3px solid var(--focus); outline-offset: 2px; }
+.step-body { order: 2; grid-column: 1 / -1; display: none; min-width: 0; margin-top: 0.6rem; }
+.step-radio:checked ~ .step-body { display: block; }
+.step-body pre { max-height: 18rem; overflow: auto; }
+.step-body h3 { margin-top: 0; }
+.step-nav { margin-top: 0.75rem; }
+.nav { display: inline-block; margin-right: 0.5rem; padding: 0.3rem 0.9rem; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; background: var(--wash); }
+.cites li { margin-bottom: 0.3rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram .flow, .diagram.journey .token, .diagram .orbit, .diagram .proposal { animation: none; }
+  .stepper { display: block; list-style: decimal; padding-left: 1.5rem; }
+  .stepper > .step { display: list-item; margin-bottom: 1.25rem; }
+  .step-body, .step-radio:checked ~ .step-body { display: block; }
+  .step-radio, .step-tab, .step-nav { display: none; }
+}

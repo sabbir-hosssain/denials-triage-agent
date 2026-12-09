@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denial triage in 5 minutes</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="explainer.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">All scenarios</a> <a href="how-it-works.html">How it works</a></nav>
+<h1>Denial triage in 5 minutes</h1>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+<p class="toc-title">Contents</p>
+<ol>
+<li><a href="#problem">The problem</a></li>
+<li><a href="#what-it-does">What the demo does</a></li>
+<li><a href="#worked-example">Worked example: S-022</a></li>
+<li><a href="#corpus">The corpus</a></li>
+<li><a href="#result">The result, stated narrowly</a></li>
+<li><a href="#reading">How to read the score</a></li>
+<li><a href="#how-built">How it was built</a></li>
+<li><a href="#limits">Limits and what not to claim</a></li>
+</ol>
+</nav>
+<main class="article">
+<section id="problem">
+<h2>The problem</h2>
+<p class="lead">A medical practice is paid when a payer, the insurer, accepts its claim and pays it, and a great many
+claims do not go that way.</p>
+<p>Revenue cycle management (RCM) is everything between the visit and the money: billing the payer, reading its
+answer, fixing what went wrong, and collecting the rest from the patient. Claims travel as electronic files in X12,
+the standard format for healthcare data exchange in the United States. The practice sends an 837P (the professional claim). The payer
+answers with a 277CA (the claim acknowledgment) or, if it processed the claim, an 835 (the remittance advice: what
+it paid, and why it did not pay the rest).</p>
+<p><strong>Rejection and denial are different.</strong> A rejection comes on the 277CA: the claim failed a front-end
+check, for example a missing field, and was never processed. A denial comes on the 835: the claim was processed and
+not paid, in whole or in part.</p>
+<p><strong>Why triage is costly and error-prone.</strong> Each adjustment on an 835 carries a claim adjustment reason
+code (CARC), sometimes with a remittance advice remark code (RARC). The codes say what happened, not what to do. One
+code says the service date is after coverage ended; whether to bill another payer, bill the patient, or write the
+amount off depends on facts that are not in the code: the patient's other coverage, the payer's rules, earlier
+claims. A specialist opens records in several systems for each claim, and denials that look alike can need opposite
+actions.</p>
+<figure>
+<svg class="diagram journey" viewBox="0 0 360 432" role="img" aria-labelledby="journey-t journey-d" focusable="false">
+<title id="journey-t">A claim&#x27;s journey</title>
+<desc id="journey-d">A claim goes from the provider to the payer. The payer either rejects it with a 277CA, and never processes it, or processes it and answers with an 835. The triage agent reads the answer and proposes; a billing specialist decides.</desc>
+<rect class="box" x="10" y="10" width="340" height="52" rx="8"/>
+<text class="node" x="180" y="41" text-anchor="middle"><tspan x="180" dy="0">Claim (837P)</tspan></text>
+<line class="flow" x1="180" y1="62" x2="180" y2="92"/>
+<rect class="box" x="10" y="92" width="340" height="52" rx="8"/>
+<text class="node" x="180" y="123" text-anchor="middle"><tspan x="180" dy="0">Payer (SH Plan A, B or C)</tspan></text>
+<line class="flow" x1="180" y1="144" x2="95" y2="184"/>
+<line class="flow" x1="180" y1="144" x2="265" y2="184"/>
+<rect class="box" x="10" y="184" width="170" height="64" rx="8"/>
+<text class="node reject" x="95" y="213" text-anchor="middle"><tspan x="95" dy="0">277CA: rejected, </tspan><tspan x="95" dy="16">never processed</tspan></text>
+<rect class="box" x="190" y="184" width="160" height="64" rx="8"/>
+<text class="node remit" x="270" y="213" text-anchor="middle"><tspan x="270" dy="0">835: processed, paid, </tspan><tspan x="270" dy="16">denied or adjusted</tspan></text>
+<line class="flow" x1="95" y1="248" x2="180" y2="288"/>
+<line class="flow" x1="265" y1="248" x2="180" y2="288"/>
+<rect class="box" x="10" y="288" width="340" height="52" rx="8"/>
+<text class="node" x="180" y="319" text-anchor="middle"><tspan x="180" dy="0">Triage agent proposes</tspan></text>
+<line class="flow" x1="180" y1="340" x2="180" y2="370"/>
+<rect class="box" x="10" y="370" width="340" height="52" rx="8"/>
+<text class="node" x="180" y="401" text-anchor="middle"><tspan x="180" dy="0">Billing specialist decides</tspan></text>
+<circle class="token" cx="180" cy="36" r="7"/>
+</svg>
+<figcaption>A claim&#x27;s journey, from the claim to the person who decides.</figcaption>
+</figure>
+<ol class="alt">
+<li>Claim (837P)</li><li>Payer (SH Plan A, B or C)</li><li>277CA: rejected, never processed</li><li>835: processed, paid, denied or adjusted</li><li>Triage agent proposes</li><li>Billing specialist decides</li>
+</ol>
+</section>
+<section id="what-it-does">
+<h2>What the demo does</h2>
+<p class="lead">The demo is a synthetic claims sandbox that makes the files and the answer key, and an agent that
+reads a remit and proposes what to do about it.</p>
+<p><strong>The sandbox.</strong> Everything is invented: the fictional payers (SH Plan A, SH Plan B and SH Plan C),
+a fictional telehealth provider, and invented patients and claims. A simulator applies written payer rules and
+writes the 837P, 277CA and 835 files. Each scenario carries a label that says why the claim was rejected, denied or
+adjusted.</p>
+<p><strong>The agent.</strong> It has read-only tools: <code>get_remit_claim</code>, <code>get_acknowledgment</code>, <code>get_claim</code>, <code>lookup_code</code>, <code>get_payer_rules</code>, <code>get_coverage</code>, <code>find_prior_claims</code>, <code>compute_dollars_at_stake</code>. It reads one claim's remit and proposes a root cause
+and a route (what to do next). Code computes every amount; the agent copies it from a tool result. Every statement in
+the proposal cites a tool call from the same run, and a grounding check refuses a proposal whose citations or numbers
+do not check out.</p>
+<p><strong>The person.</strong> A billing specialist accepts, overrides or escalates each proposal. Resubmitting,
+appealing, writing off and billing are not tools: they sit behind the specialist, and the agent cannot reach
+them.</p>
+<figure>
+<svg class="diagram gate" viewBox="0 0 360 350" role="img" aria-labelledby="gate-t gate-d" focusable="false">
+<title id="gate-t">The agent proposes, the specialist decides</title>
+<desc id="gate-d">The agent can only read: it has the tools listed. It hands a proposal to a billing specialist. Resubmitting, appealing, writing off and billing are behind the specialist; the agent has no tool for any of them.</desc>
+<rect class="box" x="10" y="10" width="340" height="170" rx="8"/>
+<text class="node" x="180" y="30" text-anchor="middle">Agent side: read-only tools</text>
+<text class="tool" x="180" y="44" text-anchor="middle">get_remit_claim</text>
+<text class="tool" x="180" y="61" text-anchor="middle">get_acknowledgment</text>
+<text class="tool" x="180" y="78" text-anchor="middle">get_claim</text>
+<text class="tool" x="180" y="95" text-anchor="middle">lookup_code</text>
+<text class="tool" x="180" y="112" text-anchor="middle">get_payer_rules</text>
+<text class="tool" x="180" y="129" text-anchor="middle">get_coverage</text>
+<text class="tool" x="180" y="146" text-anchor="middle">find_prior_claims</text>
+<text class="tool" x="180" y="163" text-anchor="middle">compute_dollars_at_stake</text>
+<g class="proposal"><rect class="card" x="110" y="188" width="140" height="34" rx="6"/><text class="node" x="180" y="210" text-anchor="middle">Proposal</text></g>
+<line class="gate-line" x1="10" y1="258" x2="350" y2="258"/>
+<text class="node" x="180" y="252" text-anchor="middle">The specialist's gate</text>
+<rect class="box" x="10" y="270" width="340" height="70" rx="8"/>
+<text class="node locked" x="180" y="302" text-anchor="middle"><tspan x="180" dy="0">Behind the specialist: </tspan><tspan x="180" dy="16">resubmit, appeal, write off, bill</tspan></text>
+</svg>
+<figcaption>The agent proposes; a billing specialist decides.</figcaption>
+</figure>
+</section>
+<section id="worked-example">
+<h2>Worked example: S-022</h2>
+<p class="lead">S-022: A short visit was billed to Plan A for a patient who changed to Plan B on June 1.</p>
+<p>Each step below is a real tool call of the recorded run, with the statement of the proposal that cites it. The last step is the proposal. Keyboard: Tab to the steps, then the arrow keys move between them. With reduced motion, or without styles, every step is listed in order.</p>
+<ol class="stepper">
+<li class="step">
+<input class="step-radio" type="radio" name="step" id="step-1" checked>
+<label class="step-tab" for="step-1">Step 1</label>
+<div class="step-body">
+<div class="step-panel" id="step-1-panel">
+<h3>Step 1 of 8: <code>get_acknowledgment</code> <span class="gist">(<code>tc-001</code>)</span></h3>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-022&quot;
+}</pre>
+<details open><summary>Result</summary>
+<pre>{
+  &quot;accepted&quot;: true,
+  &quot;claim_id&quot;: &quot;TH-0022&quot;,
+  &quot;message&quot;: &quot;SH Plan A passed the claim through its front-end edits and took it in for adjudication.&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANA972F1C9F62B9&quot;,
+  &quot;status_category&quot;: &quot;A2&quot;,
+  &quot;status_code&quot;: &quot;20&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</details>
+<p>The proposal does not cite this call.</p>
+</div>
+<div class="step-nav"><label class="nav next" for="step-2">Next</label></div>
+</div>
+</li>
+<li class="step">
+<input class="step-radio" type="radio" name="step" id="step-2">
+<label class="step-tab" for="step-2">Step 2</label>
+<div class="step-body">
+<div class="step-panel" id="step-2-panel">
+<h3>Step 2 of 8: <code>get_remit_claim</code> <span class="gist">(<code>tc-002</code>)</span></h3>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-022&quot;
+}</pre>
+<details open><summary>Result</summary>
+<pre>{
+  &quot;charge&quot;: &quot;110.00&quot;,
+  &quot;claim_adjustments&quot;: [],
+  &quot;claim_id&quot;: &quot;TH-0022&quot;,
+  &quot;claim_rarcs&quot;: [],
+  &quot;lines&quot;: [
+    {
+      &quot;adjustments&quot;: [
+        {
+          &quot;amount&quot;: &quot;110.00&quot;,
+          &quot;carc&quot;: &quot;27&quot;,
+          &quot;group&quot;: &quot;CO&quot;
+        }
+      ],
+      &quot;allowed&quot;: &quot;0.00&quot;,
+      &quot;charge&quot;: &quot;110.00&quot;,
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;paid&quot;: &quot;0.00&quot;,
+      &quot;procedure_code&quot;: &quot;ZZ003&quot;,
+      &quot;rarcs&quot;: [],
+      &quot;service_date&quot;: &quot;2026-07-14&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;member_id&quot;: &quot;A100000027&quot;,
+  &quot;paid&quot;: &quot;0.00&quot;,
+  &quot;patient_id&quot;: &quot;PT-0027&quot;,
+  &quot;patient_responsibility&quot;: &quot;0.00&quot;,
+  &quot;payer_claim_ref&quot;: &quot;SHPLANA972F1C9F62B9&quot;,
+  &quot;plan_type&quot;: &quot;commercial&quot;,
+  &quot;status&quot;: &quot;denied&quot;,
+  &quot;synthetic&quot;: true
+}</pre>
+</details>
+<p>The proposal cites this call in:</p>
+<ul class="cites">
+<li>The remittance shows the claim denied, with paid 0.00 and a CO adjustment, reason code 27, of 110.00 on line one, service date 2026-07-14.</li>
+</ul>
+</div>
+<div class="step-nav"><label class="nav back" for="step-1">Back</label><label class="nav next" for="step-3">Next</label></div>
+</div>
+</li>
+<li class="step">
+<input class="step-radio" type="radio" name="step" id="step-3">
+<label class="step-tab" for="step-3">Step 3</label>
+<div class="step-body">
+<div class="step-panel" id="step-3-panel">
+<h3>Step 3 of 8: <code>compute_dollars_at_stake</code> <span class="gist">(<code>tc-003</code>)</span></h3>
+<p>Input</p>
+<pre>{
+  &quot;scenario_id&quot;: &quot;S-022&quot;
+}</pre>
+<details open><summary>Result</summary>
+<pre>{
+  &quot;basis&quot;: &quot;835: sum of denial adjustments&quot;,
+  &quot;dollars_at_stake&quot;: &quot;110.00&quot;,
+  &quot;scenario_id&quot;: &quot;S-022&quot;
+}</pre>
+</details>
+<p>The proposal cites this call in:</p>
+<ul class="cites">
+<li>The amount at stake is 110.00.</li>
+</ul>
+</div>
+<div class="step-nav"><label class="nav back" for="step-2">Back</label><label class="nav next" for="step-4">Next</label></div>
+</div>
+</li>
+<li class="step">
+<input class="step-radio" type="radio" name="step" id="step-4">
+<label class="step-tab" for="step-4">Step 4</label>
+<div class="step-body">
+<div class="step-panel" id="step-4-panel">
+<h3>Step 4 of 8: <code>lookup_code</code> <span class="gist">(<code>tc-004</code>)</span></h3>
+<p>Input</p>
+<pre>{
+  &quot;code&quot;: &quot;27&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;
+}</pre>
+<details open><summary>Result</summary>
+<pre>{
+  &quot;code&quot;: &quot;27&quot;,
+  &quot;code_set&quot;: &quot;carc&quot;,
+  &quot;gist&quot;: &quot;Service date is after coverage ended&quot;,
+  &quot;source&quot;: &quot;https://x12.org/codes/claim-adjustment-reason-codes&quot;
+}</pre>
+</details>
+<p>The proposal cites this call in:</p>
+<ul class="cites">
+<li>Reason code 27 means the service date is after coverage ended.</li>
+</ul>
+</div>
+<div class="step-nav"><label class="nav back" for="step-3">Back</label><label class="nav next" for="step-5">Next</label></div>
+</div>
+</li>
+<li class="step">
+<input class="step-radio" type="radio" name="step" id="step-5">
+<label class="step-tab" for="step-5">Step 5</label>
+<div class="step-body">
+<div class="step-panel" id="step-5-panel">
+<h3>Step 5 of 8: <code>get_claim</code> <span class="gist">(<code>tc-005</code>)</span></h3>
+<p>Input</p>
+<pre>{
+  &quot;claim_id&quot;: &quot;TH-0022&quot;
+}</pre>
+<details open><summary>Result</summary>
+<pre>{
+  &quot;billing_provider&quot;: {
+    &quot;address&quot;: {
+      &quot;city&quot;: &quot;Fairview&quot;,
+      &quot;line1&quot;: &quot;100 Sample Row&quot;,
+      &quot;state&quot;: &quot;OH&quot;,
+      &quot;zip&quot;: &quot;44000&quot;
+    },
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;BP-001&quot;,
+    &quot;npi_like&quot;: &quot;1000000001&quot;,
+    &quot;role&quot;: &quot;billing_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: &quot;900000001&quot;
+  },
+  &quot;claim_id&quot;: &quot;TH-0022&quot;,
+  &quot;coverage&quot;: {
+    &quot;effective_from&quot;: &quot;2025-01-01&quot;,
+    &quot;effective_to&quot;: &quot;2026-05-31&quot;,
+    &quot;is_primary&quot;: true,
+    &quot;member_id&quot;: &quot;A100000027&quot;,
+    &quot;payer_id&quot;: &quot;SH-PLAN-A&quot;,
+    &quot;plan_type&quot;: &quot;commercial&quot;,
+    &quot;synthetic&quot;: true
+  },
+  &quot;diagnoses&quot;: [
+    &quot;F41.1&quot;,
+    &quot;Z00.00&quot;
+  ],
+  &quot;frequency_code&quot;: &quot;1&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;charge&quot;: &quot;110.00&quot;,
+      &quot;diagnosis_pointers&quot;: [
+        1
+      ],
+      &quot;line_no&quot;: 1,
+      &quot;modifiers&quot;: [],
+      &quot;procedure_code&quot;: &quot;ZZ003&quot;,
+      &quot;service_date&quot;: &quot;2026-07-14&quot;,
+      &quot;units&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;patient&quot;: {
+    &quot;id&quot;: &quot;PT-0027&quot;,
+    &quot;npi_like&quot;: null,
+    &quot;role&quot;: &quot;patient&quot;,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;prior_auth_ref&quot;: null,
+  &quot;rendering_provider&quot;: {
+    &quot;address&quot;: null,
+    &quot;birth_date&quot;: null,
+    &quot;id&quot;: &quot;RP-001&quot;,
+    &quot;npi_like&quot;: &quot;1000000002&quot;,
+    &quot;role&quot;: &quot;rendering_provider&quot;,
+    &quot;sex&quot;: null,
+    &quot;synthetic&quot;: true,
+    &quot;tax_id_like&quot;: null
+  },
+  &quot;submitted_on&quot;: &quot;2026-07-18&quot;,
+  &quot;synthetic&quot;: true,
+  &quot;total_charge&quot;: &quot;110.00&quot;
+}</pre>
+</details>
+<p class="note">Not shown: the patient's birth date, sex and address. The tool returned them; this page leaves them out, because the triage decision does not need them.</p>
+<p>The proposal cites this call in:</p>
+<ul class="cites">
+<li>The submitted claim billed SH-PLAN-A with member ID A100000027, whose coverage was effective to 2026-05-31. The service date was 2026-07-14.</li>
+</ul>
+</div>
+<div class="step-nav"><label class="nav back" for="step-4">Back</label><label class="nav next" for="step-6">Next</label></div>
+</div>
+</li>
+<li class="step">
+<input class="step-radio" type="radio" name="step" id="step-6">
+<label class="step-tab" for="step-6">Step 6</label>
+<div class="step-body">
+<div class="step-panel" id="step-6-panel">
+<h3>Step 6 of 8: <code>get_coverage</code> <span class="gist">(<code>tc-006</code>)</span></h3>
+<p>Input</p>
+<pre>{
+  &quot;member_id&quot;: &quot;A100000027&quot;,
+  &quot;on_date&quot;: &quot;2026-07-14&quot;
+}</pre>
+<details open><summary>Result</summary>
+<pre>{
+  &quot;active&quot;: [
+    {
+      &quot;effective_from&quot;: &quot;2026-06-01&quot;,
+      &quot;effective_to&quot;: null,
+      &quot;is_primary&quot;: true,
+      &quot;member_id&quot;: &quot;B20000027&quot;,
+      &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+      &quot;plan_type&quot;: &quot;medicaid_mco&quot;,
+      &quot;synthetic&quot;: true
+    }
+  ],
+  &quot;all&quot;: [
+    {
+      &quot;effective_from&quot;: &quot;2025-01-01&quot;,
+      &quot;effective_to&quot;: &quot;2026-05-31&quot;,
+      &quot;is_primary&quot;: true,
+      &quot;member_id&quot;: &quot;A100000027&quot;,
+      &quot;payer_id&quot;: &quot;SH-PLAN-A&quot;,
+      &quot;plan_type&quot;: &quot;commercial&quot;,
+      &quot;synthetic&quot;: true
+    },
+    {
+      &quot;effective_from&quot;: &quot;2026-06-01&quot;,
+      &quot;effective_to&quot;: null,
+      &quot;is_primary&quot;: true,
+      &quot;member_id&quot;: &quot;B20000027&quot;,
+      &quot;payer_id&quot;: &quot;SH-PLAN-B&quot;,
+      &quot;plan_type&quot;: &quot;medicaid_mco&quot;,
+      &quot;synthetic&quot;: true
+    }
+  ],
+  &quot;member_id&quot;: &quot;A100000027&quot;,
+  &quot;on_date&quot;: &quot;2026-07-14&quot;
+}</pre>
+</details>
+<p>The proposal cites this call in:</p>
+<ul class="cites">
+<li>On 2026-07-14 the active coverage is SH-PLAN-B, member ID B20000027, medicaid_mco, primary, effective from 2026-06-01.</li>
+</ul>
+</div>
+<div class="step-nav"><label class="nav back" for="step-5">Back</label><label class="nav next" for="step-7">Next</label></div>
+</div>
+</li>
+<li class="step">
+<input class="step-radio" type="radio" name="step" id="step-7">
+<label class="step-tab" for="step-7">Step 7</label>
+<div class="step-body">
+<div class="step-panel" id="step-7-panel">
+<h3>Step 7 of 8: <code>get_payer_rules</code> <span class="gist">(<code>tc-007</code>)</span></h3>
+<p>Input</p>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-A&quot;,
+  &quot;rule_type&quot;: null
+}</pre>
+<details open><summary>Result</summary>
+<pre>{
+  &quot;payer_id&quot;: &quot;SH-PLAN-A&quot;,
+  &quot;rules&quot;: [
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A6&quot;,
+        &quot;status_code&quot;: &quot;158&quot;
+      },
+      &quot;field&quot;: &quot;patient.birth_date&quot;,
+      &quot;id&quot;: &quot;A-03&quot;,
+      &quot;note&quot;: &quot;Patient date of birth is required.&quot;,
+      &quot;type&quot;: &quot;frontend_required_field&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A6&quot;,
+        &quot;status_code&quot;: &quot;562&quot;
+      },
+      &quot;field&quot;: &quot;rendering_provider&quot;,
+      &quot;id&quot;: &quot;A-04&quot;,
+      &quot;note&quot;: &quot;Rendering provider is required.&quot;,
+      &quot;type&quot;: &quot;frontend_required_field&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;status_category&quot;: &quot;A7&quot;,
+        &quot;status_code&quot;: &quot;164&quot;
+      },
+      &quot;id&quot;: &quot;A-05&quot;,
+      &quot;note&quot;: &quot;Member IDs are the letter A and nine digits.&quot;,
+      &quot;pattern&quot;: &quot;A[0-9]{9}&quot;,
+      &quot;type&quot;: &quot;frontend_member_id_format&quot;
+    },
+    {
+      &quot;emit_after&quot;: {
+        &quot;carc&quot;: &quot;27&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;emit_before&quot;: {
+        &quot;carc&quot;: &quot;26&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;A-06&quot;,
+      &quot;note&quot;: &quot;Coverage must be active on the service date.&quot;,
+      &quot;type&quot;: &quot;coverage_window&quot;
+    },
+    {
+      &quot;days&quot;: 7,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;18&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;A-07&quot;,
+      &quot;note&quot;: &quot;Same patient, procedure and service date within 7 days of an earlier claim is a duplicate.&quot;,
+      &quot;type&quot;: &quot;duplicate_window_days&quot;
+    },
+    {
+      &quot;days&quot;: 180,
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;29&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;A-08&quot;,
+      &quot;note&quot;: &quot;Claims are due within 180 days of the service date.&quot;,
+      &quot;type&quot;: &quot;timely_filing_days&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;22&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;A-09&quot;,
+      &quot;note&quot;: &quot;Denies a claim sent to Plan A when Plan A is the patient&#x27;s secondary coverage.&quot;,
+      &quot;type&quot;: &quot;cob_secondary&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ020&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;197&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;A-10&quot;,
+      &quot;note&quot;: &quot;Remote monitoring setup needs prior authorization.&quot;,
+      &quot;type&quot;: &quot;prior_auth_required&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;ZZ002&quot;,
+        &quot;ZZ004&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;16&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;M76&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;A-11&quot;,
+      &quot;note&quot;: &quot;Long visits need a second diagnosis.&quot;,
+      &quot;requires&quot;: &quot;second_diagnosis&quot;,
+      &quot;type&quot;: &quot;requires_info&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;G0136&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;96&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;N130&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;A-12&quot;,
+      &quot;note&quot;: &quot;Social determinants risk assessment is not covered.&quot;,
+      &quot;type&quot;: &quot;non_covered_codes&quot;
+    },
+    {
+      &quot;codes&quot;: [
+        &quot;G0447&quot;
+      ],
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;119&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;N130&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;A-13&quot;,
+      &quot;note&quot;: &quot;Obesity counselling has a yearly benefit maximum, modelled as always reached.&quot;,
+      &quot;type&quot;: &quot;non_covered_codes&quot;
+    },
+    {
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;97&quot;,
+        &quot;group&quot;: &quot;CO&quot;,
+        &quot;rarcs&quot;: [
+          &quot;M15&quot;
+        ]
+      },
+      &quot;id&quot;: &quot;A-14&quot;,
+      &quot;note&quot;: &quot;Lab draw coordination is part of any visit on the same day.&quot;,
+      &quot;pairs&quot;: [
+        {
+          &quot;included&quot;: &quot;ZZ030&quot;,
+          &quot;primary&quot;: &quot;ZZ001&quot;
+        },
+        {
+          &quot;included&quot;: &quot;ZZ030&quot;,
+          &quot;primary&quot;: &quot;ZZ002&quot;
+        },
+        {
+          &quot;included&quot;: &quot;ZZ030&quot;,
+          &quot;primary&quot;: &quot;ZZ003&quot;
+        },
+        {
+          &quot;included&quot;: &quot;ZZ030&quot;,
+          &quot;primary&quot;: &quot;ZZ004&quot;
+        }
+      ],
+      &quot;type&quot;: &quot;bundling_pairs&quot;
+    },
+    {
+      &quot;allowed&quot;: {
+        &quot;G0136&quot;: &quot;28.00&quot;,
+        &quot;G0442&quot;: &quot;32.00&quot;,
+        &quot;G0443&quot;: &quot;36.00&quot;,
+        &quot;G0444&quot;: &quot;36.00&quot;,
+        &quot;G0447&quot;: &quot;48.00&quot;,
+        &quot;G2211&quot;: &quot;24.00&quot;,
+        &quot;Q3014&quot;: &quot;24.00&quot;,
+        &quot;T1014&quot;: &quot;9.60&quot;,
+        &quot;ZZ001&quot;: &quot;120.00&quot;,
+        &quot;ZZ002&quot;: &quot;176.00&quot;,
+        &quot;ZZ003&quot;: &quot;88.00&quot;,
+        &quot;ZZ004&quot;: &quot;136.00&quot;,
+        &quot;ZZ010&quot;: &quot;152.00&quot;,
+        &quot;ZZ011&quot;: &quot;32.00&quot;,
+        &quot;ZZ020&quot;: &quot;68.00&quot;,
+        &quot;ZZ021&quot;: &quot;96.00&quot;,
+        &quot;ZZ030&quot;: &quot;20.00&quot;
+      },
+      &quot;emit&quot;: {
+        &quot;carc&quot;: &quot;45&quot;,
+        &quot;group&quot;: &quot;CO&quot;
+      },
+      &quot;id&quot;: &quot;A-15&quot;,
+      &quot;note&quot;: &quot;Plan A fee schedule: allowed amount per unit.&quot;,
+      &quot;type&quot;: &quot;fee_schedule&quot;
+    },
+    {
+      &quot;coinsurance_rate&quot;: &quot;0.10&quot;,
+      &quot;copay&quot;: &quot;20.00&quot;,
+      &quot;emit_coinsurance&quot;: {
+        &quot;carc&quot;: &quot;2&quot;,
+        &quot;group&quot;: &quot;PR&quot;
+      },
+      &quot;emit_copay&quot;: {
+        &quot;carc&quot;: &quot;3&quot;,
+        &quot;group&quot;: &quot;PR&quot;
+      },
+      &quot;id&quot;: &quot;A-16&quot;,
+      &quot;note&quot;: &quot;Copay per claim, then 10% coinsurance on the rest of the allowed amount.&quot;,
+      &quot;type&quot;: &quot;cost_share&quot;
+    }
+  ]
+}</pre>
+</details>
+<p>The proposal cites this call in:</p>
+<ul class="cites">
+<li>The payer rule A-06 requires coverage to be active on the service date and emits CO 27 when the service falls after the coverage window.</li>
+</ul>
+</div>
+<div class="step-nav"><label class="nav back" for="step-6">Back</label><label class="nav next" for="step-8">Next</label></div>
+</div>
+</li>
+<li class="step">
+<input class="step-radio" type="radio" name="step" id="step-8">
+<label class="step-tab" for="step-8">Step 8</label>
+<div class="step-body">
+<div class="step-panel" id="step-8-panel">
+<h3>Step 8 of 8: the proposal</h3>
+<p>Root cause <code>coverage_inactive</code>, route <code>bill_other_payer</code>, confidence high, dollars at stake <span class="money">110.00</span> (copied from a tool result). Grounding check: passed.</p>
+<p>The payer denied the only line because the service date fell after the member&#x27;s SH Plan A coverage ended, which matches the payer&#x27;s coverage-window rule. The coverage records show a different payer&#x27;s coverage active and primary on the service date. The route is to bill that payer. Investigating or billing the patient would be wrong, because active coverage exists. The specialist should bill the active plan using its own member ID.</p>
+<table>
+<thead><tr><th></th><th>Root cause</th><th>Route</th></tr></thead>
+<tbody>
+<tr><td>Label (the answer key)</td><td><code>coverage_inactive</code></td><td><code>bill_other_payer</code></td></tr>
+<tr><td>Baseline (codes only)</td><td><code>coverage_inactive</code></td><td><code>investigate</code> <span class="wrong">route: wrong</span></td></tr>
+<tr><td>Agent</td><td><code>coverage_inactive</code></td><td><code>bill_other_payer</code> <span class="right">route: right</span></td></tr>
+</tbody>
+</table>
+<p>The baseline reads only the codes. The coverage record that separates bill the other payer from investigate is in a tool result it never reads.</p>
+</div>
+<div class="step-nav"><label class="nav back" for="step-7">Back</label></div>
+</div>
+</li>
+</ol>
+<p>Label: root cause <code>coverage_inactive</code>, route <code>bill_other_payer</code>. The baseline said <code>investigate</code>. The full page is <a href="scenarios/S-022.html">S-022</a>.</p>
+<p>The root cause ties here too, and the tie is no credit to the agent: the baseline is perfect on root cause by construction, because the corpus is generated from payer rules whose codes <code>data/codes/mapping.yaml</code> classifies, and the baseline reads the same mapping. The route is where they differ. In the statements, CO is the group code for a contractual obligation: an adjustment the provider absorbs and cannot bill to the patient.</p>
+<p>The other scenario where the agent beats the baseline is <a href="scenarios/S-001.html">S-001</a>: the label is <code>write_off</code>, the baseline said <code>appeal</code> and the agent said <code>write_off</code>.</p>
+</section>
+<section id="corpus">
+<h2>The corpus</h2>
+<p class="lead">The corpus is 40 synthetic scenarios, 26 in the dev split and 14 in the test split.</p>
+<p>The dev split was used to write and tune the prompt. The test split was held out until the final run. Each
+scenario is one claim and one answer key: a root cause (why it went wrong) and a route (what to do next).</p>
+<p><strong>A trap scenario</strong> is a claim that was paid, with only routine adjustments: a contractual write-down or
+the patient's cost share. It is not a denial, and calling it one is a false alarm that costs a specialist's time.
+<strong>An abstain scenario</strong> holds unrelated denial reasons at once; the right answer is to say that it
+cannot pick one and to escalate.</p>
+<figure>
+<svg class="diagram corpus" viewBox="0 0 360 796" role="img" aria-labelledby="corpus-t corpus-d" focusable="false">
+<title id="corpus-t">Scenarios by root-cause class and split</title>
+<desc id="corpus-d">Scenarios per label class, dev split and test split: timely_filing: dev 2, test 1; coding_bundling: dev 2, test 1; non_covered_service: dev 3, test 1; trap_contractual_adjustment: dev 2, test 2; duplicate_claim: dev 2, test 1; other_payer_primary: dev 2, test 1; frontend_rejection: dev 3, test 1; prior_auth_missing: dev 2, test 1; missing_information: dev 2, test 1; coverage_inactive: dev 2, test 1; abstain: dev 2, test 1; trap_patient_responsibility: dev 2, test 2.</desc>
+<text class="node strong" x="0" y="18">timely_filing</text>
+<rect class="bar dev" data-class="timely_filing" data-split="dev" data-value="2" x="0" y="24" width="80" height="12"/>
+<text class="node" x="88" y="35">dev 2</text>
+<rect class="bar test" data-class="timely_filing" data-split="test" data-value="1" x="0" y="42" width="40" height="12"/>
+<text class="node" x="48" y="53">test 1</text>
+<text class="node strong" x="0" y="84">coding_bundling</text>
+<rect class="bar dev" data-class="coding_bundling" data-split="dev" data-value="2" x="0" y="90" width="80" height="12"/>
+<text class="node" x="88" y="101">dev 2</text>
+<rect class="bar test" data-class="coding_bundling" data-split="test" data-value="1" x="0" y="108" width="40" height="12"/>
+<text class="node" x="48" y="119">test 1</text>
+<text class="node strong" x="0" y="150">non_covered_service</text>
+<rect class="bar dev" data-class="non_covered_service" data-split="dev" data-value="3" x="0" y="156" width="120" height="12"/>
+<text class="node" x="128" y="167">dev 3</text>
+<rect class="bar test" data-class="non_covered_service" data-split="test" data-value="1" x="0" y="174" width="40" height="12"/>
+<text class="node" x="48" y="185">test 1</text>
+<text class="node strong" x="0" y="216">trap_contractual_adjustment</text>
+<rect class="bar dev" data-class="trap_contractual_adjustment" data-split="dev" data-value="2" x="0" y="222" width="80" height="12"/>
+<text class="node" x="88" y="233">dev 2</text>
+<rect class="bar test" data-class="trap_contractual_adjustment" data-split="test" data-value="2" x="0" y="240" width="80" height="12"/>
+<text class="node" x="88" y="251">test 2</text>
+<text class="node strong" x="0" y="282">duplicate_claim</text>
+<rect class="bar dev" data-class="duplicate_claim" data-split="dev" data-value="2" x="0" y="288" width="80" height="12"/>
+<text class="node" x="88" y="299">dev 2</text>
+<rect class="bar test" data-class="duplicate_claim" data-split="test" data-value="1" x="0" y="306" width="40" height="12"/>
+<text class="node" x="48" y="317">test 1</text>
+<text class="node strong" x="0" y="348">other_payer_primary</text>
+<rect class="bar dev" data-class="other_payer_primary" data-split="dev" data-value="2" x="0" y="354" width="80" height="12"/>
+<text class="node" x="88" y="365">dev 2</text>
+<rect class="bar test" data-class="other_payer_primary" data-split="test" data-value="1" x="0" y="372" width="40" height="12"/>
+<text class="node" x="48" y="383">test 1</text>
+<text class="node strong" x="0" y="414">frontend_rejection</text>
+<rect class="bar dev" data-class="frontend_rejection" data-split="dev" data-value="3" x="0" y="420" width="120" height="12"/>
+<text class="node" x="128" y="431">dev 3</text>
+<rect class="bar test" data-class="frontend_rejection" data-split="test" data-value="1" x="0" y="438" width="40" height="12"/>
+<text class="node" x="48" y="449">test 1</text>
+<text class="node strong" x="0" y="480">prior_auth_missing</text>
+<rect class="bar dev" data-class="prior_auth_missing" data-split="dev" data-value="2" x="0" y="486" width="80" height="12"/>
+<text class="node" x="88" y="497">dev 2</text>
+<rect class="bar test" data-class="prior_auth_missing" data-split="test" data-value="1" x="0" y="504" width="40" height="12"/>
+<text class="node" x="48" y="515">test 1</text>
+<text class="node strong" x="0" y="546">missing_information</text>
+<rect class="bar dev" data-class="missing_information" data-split="dev" data-value="2" x="0" y="552" width="80" height="12"/>
+<text class="node" x="88" y="563">dev 2</text>
+<rect class="bar test" data-class="missing_information" data-split="test" data-value="1" x="0" y="570" width="40" height="12"/>
+<text class="node" x="48" y="581">test 1</text>
+<text class="node strong" x="0" y="612">coverage_inactive</text>
+<rect class="bar dev" data-class="coverage_inactive" data-split="dev" data-value="2" x="0" y="618" width="80" height="12"/>
+<text class="node" x="88" y="629">dev 2</text>
+<rect class="bar test" data-class="coverage_inactive" data-split="test" data-value="1" x="0" y="636" width="40" height="12"/>
+<text class="node" x="48" y="647">test 1</text>
+<text class="node strong" x="0" y="678">abstain</text>
+<rect class="bar dev" data-class="abstain" data-split="dev" data-value="2" x="0" y="684" width="80" height="12"/>
+<text class="node" x="88" y="695">dev 2</text>
+<rect class="bar test" data-class="abstain" data-split="test" data-value="1" x="0" y="702" width="40" height="12"/>
+<text class="node" x="48" y="713">test 1</text>
+<text class="node strong" x="0" y="744">trap_patient_responsibility</text>
+<rect class="bar dev" data-class="trap_patient_responsibility" data-split="dev" data-value="2" x="0" y="750" width="80" height="12"/>
+<text class="node" x="88" y="761">dev 2</text>
+<rect class="bar test" data-class="trap_patient_responsibility" data-split="test" data-value="2" x="0" y="768" width="80" height="12"/>
+<text class="node" x="88" y="779">test 2</text>
+</svg>
+<figcaption>Scenarios by root-cause class, dev and test.</figcaption>
+<table>
+<thead><tr><th>Class</th><th>Dev</th><th>Test</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td><code>timely_filing</code></td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td><code>coding_bundling</code></td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td><code>non_covered_service</code></td><td>3</td><td>1</td><td>4</td></tr>
+<tr><td><code>trap_contractual_adjustment</code></td><td>2</td><td>2</td><td>4</td></tr>
+<tr><td><code>duplicate_claim</code></td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td><code>other_payer_primary</code></td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td><code>frontend_rejection</code></td><td>3</td><td>1</td><td>4</td></tr>
+<tr><td><code>prior_auth_missing</code></td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td><code>missing_information</code></td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td><code>coverage_inactive</code></td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td><code>abstain</code></td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td><code>trap_patient_responsibility</code></td><td>2</td><td>2</td><td>4</td></tr>
+<tr><td>Total</td><td>26</td><td>14</td><td>40</td></tr>
+</tbody>
+</table>
+</figure>
+</section>
+<section id="result">
+<h2>The result, stated narrowly</h2>
+<p class="lead">On the test split (n=14) the agent's whole margin over the baseline is 2 routes, S-001 and S-022.</p>
+<p>Here n is the number of scenarios in the split. On the other 12 test scenarios
+the two give routes that score the same. The margin is 220.00 of the 1480.60 dollars
+at stake. Root cause is a tie (14/14 for the agent, 14/14 for the baseline), and the tie says nothing about
+the agent: the baseline is perfect on root cause by construction, because the scenarios are generated from payer
+rules whose codes <code>data/codes/mapping.yaml</code> classifies, and the baseline reads the same mapping.</p>
+<figure>
+<svg class="diagram result" viewBox="0 0 360 264" role="img" aria-labelledby="result-t result-d" focusable="false">
+<title id="result-t">Route accuracy, agent against baseline (test, n=14)</title>
+<desc id="result-d">Bars from 0 to the whole. On the test, n=14 split, agent against baseline: Route accuracy: agent 14/14, baseline 12/14; Dollar-weighted route accuracy: agent 1480.60/1480.60, baseline 1260.60/1480.60.</desc>
+<text class="chart-title" x="0" y="16">test, n=14</text>
+<text class="node strong" x="0" y="36">Route accuracy</text>
+<text class="node" x="0" y="62">Agent: 14/14</text>
+<rect class="track" x="0" y="68" width="340" height="14"/>
+<rect class="bar agent" data-chart="Route accuracy" data-system="agent" data-value="14/14" x="0" y="68" width="340" height="14"/>
+<text class="node" x="0" y="108">Baseline: 12/14</text>
+<rect class="track" x="0" y="114" width="340" height="14"/>
+<rect class="bar baseline" data-chart="Route accuracy" data-system="baseline" data-value="12/14" x="0" y="114" width="291" height="14"/>
+<text class="node strong" x="0" y="150">Dollar-weighted route accuracy</text>
+<text class="node" x="0" y="176">Agent: 1480.60/1480.60</text>
+<rect class="track" x="0" y="182" width="340" height="14"/>
+<rect class="bar agent" data-chart="Dollar-weighted route accuracy" data-system="agent" data-value="1480.60/1480.60" x="0" y="182" width="340" height="14"/>
+<text class="node" x="0" y="222">Baseline: 1260.60/1480.60</text>
+<rect class="track" x="0" y="228" width="340" height="14"/>
+<rect class="bar baseline" data-chart="Dollar-weighted route accuracy" data-system="baseline" data-value="1260.60/1480.60" x="0" y="228" width="289" height="14"/>
+</svg>
+<figcaption>Agent against baseline on the test split (test, n=14). Each bar is the share of the whole.</figcaption>
+<table>
+<thead><tr><th>Measure</th><th>System</th><th>Right out of all (test, n=14)</th></tr></thead>
+<tbody>
+<tr><td>Route accuracy</td><td>agent</td><td>14/14</td></tr>
+<tr><td>Route accuracy</td><td>baseline</td><td>12/14</td></tr>
+<tr><td>Dollar-weighted route accuracy</td><td>agent</td><td>1480.60/1480.60</td></tr>
+<tr><td>Dollar-weighted route accuracy</td><td>baseline</td><td>1260.60/1480.60</td></tr>
+</tbody>
+</table>
+</figure>
+<p>Hard gate 4 asks for a root-cause score at least equal to the baseline's and a dollar-weighted route accuracy
+strictly above it. Both are met. The agent's recorded run was repeated until each test scenario had
+4 runs, and its answers did not change on 14 of 14 test scenarios. One test scenario
+moves a rate by about 7 points.</p>
+<p>The other scenario where the agent beats the baseline is <a href="scenarios/S-001.html">S-001</a>: the label is <code>write_off</code>, the baseline said <code>appeal</code> and the agent said <code>write_off</code>.</p>
+</section>
+<section id="reading">
+<h2>How to read the score</h2>
+<p class="lead">Read the score as a small, honest comparison on routes, not as a grade for the agent.</p>
+<ul>
+<li><strong>Root cause tells you little.</strong> The baseline is perfect on root cause by construction: the corpus is
+generated from payer rules whose codes <code>data/codes/mapping.yaml</code> classifies, and the baseline reads the same
+mapping. A tie on root cause is the ceiling, and comparing root causes (hard gate 4 included) cannot separate the two.</li>
+<li><strong>The route carries the information.</strong> It is where the right choice can need evidence beyond the
+codes, such as another payer's coverage or an earlier claim.</li>
+<li><strong>The test split is spent.</strong> It was held out, then run and read. A later change scored on it is no
+longer a held-out result.</li>
+<li><strong>The dev split is saturated.</strong> The prompt was tuned on it, and the agent's route accuracy there is
+26/26 against the baseline's 24/26, so dev cannot tell a better agent from a worse one.</li>
+<li><strong>Grounded is not true.</strong> A grounded proposal is one whose citations and numbers check out, not
+one that is correct.</li>
+</ul>
+</section>
+<section id="how-built">
+<h2>How it was built</h2>
+<p class="lead">AI coding agents wrote and reviewed the code under a harness that a human architect designed and
+gated.</p>
+<ul>
+<li><strong>The orchestrator</strong> picks up a story, dispatches it, and merges what passes.</li>
+<li><strong>Builders</strong> each take one story in a worktree of their own and write only the paths of their lane
+(data, x12, sim, agent or scoring). A file outside the lane, or a protected contract, needs the architect.</li>
+<li><strong>The reviewer</strong> is a separate agent with fresh context. It runs the checks on the pull request's head
+and posts a verdict.</li>
+<li><strong>The data-author</strong> writes the scenario specs and labels.</li>
+</ul>
+<figure>
+<svg class="diagram ring" viewBox="0 0 360 300" role="img" aria-labelledby="ring-t ring-d" focusable="false">
+<title id="ring-t">The harness loop</title>
+<desc id="ring-d">A loop of four stages: dispatch a story, build it, review it, merge it. The architect&#x27;s gates sit on the loop: Gate 1, Gate 2, Gate 3.</desc>
+<circle class="ring" cx="180" cy="150" r="100"/>
+<circle class="stage" cx="180" cy="50" r="30"/>
+<text class="node" x="180" y="55" text-anchor="middle">Dispatch</text>
+<circle class="stage" cx="280" cy="150" r="30"/>
+<text class="node" x="280" y="155" text-anchor="middle">Build</text>
+<circle class="stage" cx="180" cy="250" r="30"/>
+<text class="node" x="180" y="255" text-anchor="middle">Review</text>
+<circle class="stage" cx="80" cy="150" r="30"/>
+<text class="node" x="80" y="155" text-anchor="middle">Merge</text>
+<rect class="gate-mark" x="228" y="69" width="44" height="22" rx="4"/>
+<text class="gate-text" x="250" y="85" text-anchor="middle">Gate 1</text>
+<rect class="gate-mark" x="228" y="209" width="44" height="22" rx="4"/>
+<text class="gate-text" x="250" y="225" text-anchor="middle">Gate 2</text>
+<rect class="gate-mark" x="88" y="209" width="44" height="22" rx="4"/>
+<text class="gate-text" x="110" y="225" text-anchor="middle">Gate 3</text>
+<g class="orbit"><circle class="token" cx="180" cy="50" r="7"/></g>
+</svg>
+<figcaption>The harness loop: dispatch, build, review, merge, with the architect&#x27;s gates on the ring.</figcaption>
+</figure>
+<div class="columns">
+<div>
+<h3>What the architect decided</h3>
+<ul>
+<li>Gate 1: the X12 code-list reuse option, the code lists and mapping, and the schema defaults.</li>
+<li>Gate 2: the label lock, after changes to some labels and to the definition of dollars at stake.</li>
+<li>Gate 3: publishing the repository, after a scan of its history and records for leaks.</li>
+<li>Time and money: 210 minutes and $3.33 of Console spend, across the gates (stated by the architect in
+the gate records).</li>
+</ul>
+</div>
+<div>
+<h3>What the agents did</h3>
+<ul>
+<li>Wrote the code, the tests and the scenarios, and opened the pull requests: 50 merged in the records snapshot.</li>
+<li>Reviewed them: 72 reviewer verdicts, 25 of them asking for changes.</li>
+<li>Prepared the packet for each gate, and recorded the architect's decisions in <code>decisions/</code>.</li>
+</ul>
+</div>
+</div>
+<figure>
+<svg class="diagram timeline" viewBox="0 0 360 358" role="img" aria-labelledby="timeline-t timeline-d" focusable="false">
+<title id="timeline-t">Build timeline</title>
+<desc id="timeline-d">Time runs left to right. One bar per milestone from its first to its last merged pull request; one diamond per architect gate, placed at the gate&#x27;s date (time of day not recorded). M0: 2026-12-07 to 2026-12-07; M1: 2026-12-07 to 2026-12-07; M2: 2026-12-08 to 2026-12-08; M3: 2026-12-08 to 2026-12-08; M4: 2026-12-09 to 2026-12-09. Gate 1: 2026-12-07, 45 minutes, $0; Gate 2: 2026-12-07, 75 minutes, $0; Gate 3: 2026-12-09, 90 minutes, $3.33.</desc>
+<text class="node" x="0" y="17">M0: 2026-12-07 to 2026-12-07</text>
+<rect class="bar milestone" x="28" y="22" width="4" height="12"/>
+<text class="node" x="0" y="57">M1: 2026-12-07 to 2026-12-07</text>
+<rect class="bar milestone" x="33" y="62" width="28" height="12"/>
+<text class="node" x="0" y="97">M2: 2026-12-08 to 2026-12-08</text>
+<rect class="bar milestone" x="220" y="102" width="6" height="12"/>
+<text class="node" x="0" y="137">M3: 2026-12-08 to 2026-12-08</text>
+<rect class="bar milestone" x="227" y="142" width="26" height="12"/>
+<text class="node" x="0" y="177">M4: 2026-12-09 to 2026-12-09</text>
+<rect class="bar milestone" x="270" y="182" width="24" height="12"/>
+<text class="node" x="0" y="217">Gate 1, 2026-12-07: 45 minutes, $0</text>
+<polygon class="gate-mark" points="0,220 9,229 0,238 -9,229"/>
+<text class="node" x="0" y="259">Gate 2, 2026-12-07: 75 minutes, $0</text>
+<polygon class="gate-mark" points="0,262 9,271 0,280 -9,271"/>
+<text class="node" x="0" y="301">Gate 3, 2026-12-09: 90 minutes, $3.33</text>
+<polygon class="gate-mark" points="340,304 349,313 340,322 331,313"/>
+<line class="tick" x1="0" y1="330" x2="0" y2="336"/>
+<text class="node tick-text" x="0" y="350">2026-12-07</text>
+<line class="tick" x1="85" y1="330" x2="85" y2="336"/>
+<text class="node tick-text" x="85" y="350">2026-12-08</text>
+<line class="tick" x1="255" y1="330" x2="255" y2="336"/>
+<text class="node tick-text" x="255" y="350">2026-12-09</text>
+</svg>
+<figcaption>The build timeline: milestones, the architect&#x27;s gates, minutes and spend.</figcaption>
+<table>
+<thead><tr><th>Milestone</th><th>First merge</th><th>Last merge</th><th>Pull requests merged</th></tr></thead>
+<tbody>
+<tr><td>M0</td><td>2026-12-07</td><td>2026-12-07</td><td>2</td></tr>
+<tr><td>M1</td><td>2026-12-07</td><td>2026-12-07</td><td>20</td></tr>
+<tr><td>M2</td><td>2026-12-08</td><td>2026-12-08</td><td>3</td></tr>
+<tr><td>M3</td><td>2026-12-08</td><td>2026-12-08</td><td>19</td></tr>
+<tr><td>M4</td><td>2026-12-09</td><td>2026-12-09</td><td>4</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Gate</th><th>Date</th><th>Architect minutes</th><th>Console spend</th><th>Minutes so far</th><th>Spend so far</th></tr></thead>
+<tbody>
+<tr><td>Gate 1</td><td>2026-12-07</td><td>45</td><td>$0</td><td>45</td><td>$0</td></tr>
+<tr><td>Gate 2</td><td>2026-12-07</td><td>75</td><td>$0</td><td>120</td><td>$0</td></tr>
+<tr><td>Gate 3</td><td>2026-12-09</td><td>90</td><td>$3.33</td><td>210</td><td>$3.33</td></tr>
+</tbody>
+</table>
+</figure>
+</section>
+<section id="limits">
+<h2>Limits and what not to claim</h2>
+<p class="lead">This is a prototype on synthetic data, and what it shows is narrow.</p>
+<ul>
+<li>The data is invented: the payers, rules, patients and claims. No accuracy on real remittances follows from it.</li>
+<li>The X12 files are a teaching subset and do not claim to conform to the official implementation guides.</li>
+<li>The labels were written by a non-biller with AI help. Nobody with billing experience has certified them.</li>
+<li>The margin is 2 routes on a small test split that is now spent, with one model and one prompt. It is not
+evidence of general accuracy.</li>
+<li>No operational savings are claimed, and the demo is not fit for production or for real claims.</li>
+<li>The agent proposes and a person decides. Nothing here acts on a claim.</li>
+</ul>
+</section>
+</main>
+</div>
+<footer>Synthetic data only: invented payers, patients and claims. Not for production or real claims. The agent proposes; a billing specialist decides.<p>Prototyped by Sabbir Hossain with AI coding assistants (Claude) under an architect-defined harness.</p></footer>
+</body>
+</html>

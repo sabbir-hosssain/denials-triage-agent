@@ -47,6 +47,8 @@ scenario spec and label -> payer simulator (YAML rules) -> 837P, 277CA and 835 f
   -> scorer: agent and rule-based baseline against the labels
 ```
 
+Explainer: [viewer/explainer.html](viewer/explainer.html), a short page for readers new to denials work (a page of the static viewer).
+
 More: [viewer/how-it-works.html](viewer/how-it-works.html) (a page of the static viewer), `docs/SPEC.md` (the design), `docs/TOOLS.md` (the tools), `docs/X12_SUBSET.md` (the file subset), `docs/RCM_PRIMER.md` (the billing terms).
 
 ## Run it
