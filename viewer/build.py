@@ -27,6 +27,11 @@ only beside the agent's own runs, and only when its scores are the ones this bui
 No names (invariant 4): nothing here reads a name to show it. As a second check the build reads the patient and
 provider names of data/universe only to refuse to write any page that would contain one: tool inputs and results,
 rationale, statements and the report included.
+
+Minimum necessary (issue #100; decisions/m3-close.md, decision 1): where a tool input or result is shown, the
+birth date, sex and address of a patient are left out, and the page says so. Patient, member and provider IDs
+stay. Only the display filters: runs, recordings, results and tool outputs are untouched. As for names, the
+build then refuses to write any page that holds a patient's birth date or street line, or a sex value.
 """
 
 from __future__ import annotations
@@ -65,6 +70,10 @@ FIXTURE = "fixture"
 NO_AGENT_RUN = "No agent run exists yet"
 NOT_THE_MODEL = "NOT A MODEL PROPOSAL"
 TITLES = frozenset({"dr", "dr."})
+PATIENT_ROLES = frozenset({"patient", "subscriber"})  # a patient is always the subscriber (docs/X12_SUBSET.md)
+PATIENT_FIELDS_HIDDEN = frozenset({"birth_date", "sex", "address"})  # decisions/m3-close.md, decision 1
+HIDDEN_NOTE = ('<p class="note">Not shown: the patient\'s birth date, sex and address. The tool returned them; '
+               "this page leaves them out, because the triage decision does not need them.</p>\n")  # fmt: skip
 
 
 class AgentRun(BaseModel):
@@ -87,6 +96,10 @@ class AgentRun(BaseModel):
 
 class NameLeak(ValueError):
     """A page would contain a patient or provider name. The message names the page, never the person."""
+
+
+class PatientDetailLeak(ValueError):
+    """A page would contain a patient's birth date, sex or street address. The message names the page only."""
 
 
 class StaleReport(ValueError):
@@ -282,12 +295,28 @@ def _json_block(value: Any) -> str:
     return f"<pre>{esc(json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False))}</pre>\n"
 
 
+def _minimum_necessary(value: Any) -> Any:
+    """A copy of a tool input or result for display, without the birth date, sex and address of any patient.
+
+    A patient is a party object whose role is the patient's. Everything else is kept as the tool gave it: the
+    patient's ID, the member ID, the providers and their address. The run itself is not changed (issue #100)."""
+    if isinstance(value, Mapping):
+        hide = value.get("role") in PATIENT_ROLES
+        return {k: _minimum_necessary(v) for k, v in value.items() if not (hide and k in PATIENT_FIELDS_HIDDEN)}
+    if isinstance(value, list | tuple):
+        return [_minimum_necessary(inner) for inner in value]
+    return value
+
+
 def _call(call: ToolCallRecord, cited: bool) -> str:
     flags = ("cited" if cited else "not cited") + (", returned an error" if call.is_error else "")
+    shown, whole = _json_block(_minimum_necessary(call.input)), _json_block(call.input)
+    result, whole_result = _json_block(_minimum_necessary(call.output)), _json_block(call.output)
+    hidden = HIDDEN_NOTE if (shown, result) != (whole, whole_result) else ""
     return (
         f'<div class="call" id="{esc(call.tool_call_id)}">\n'
         f"<h4>{_code(call.tool_call_id)} {_code(call.tool)} <span class=\"gist\">({esc(flags)})</span></h4>\n"
-        f"<p>Input</p>\n{_json_block(call.input)}<p>Result</p>\n{_json_block(call.output)}</div>\n"
+        f"<p>Input</p>\n{shown}<p>Result</p>\n{result}{hidden}</div>\n"
     )
 
 
@@ -616,6 +645,32 @@ def _refuse_names(pages: Mapping[str, str], universe_dir: Path) -> None:
                        "nothing was written")  # fmt: skip
 
 
+# ---------------------------------------------------------------- no patient birth date, sex or street address
+
+_SEX_SHOWN = re.compile(r"\bsex\b[\"'\s:=]*[A-Za-z]\b", re.IGNORECASE)  # the word, then a one-letter value
+
+
+def _detail_patterns(universe_dir: Path) -> tuple[re.Pattern[str], ...]:
+    """One pattern per patient birth date (as an ISO date and as X12's eight digits) and per street line."""
+    patients = yaml.safe_load((universe_dir / "patients.yaml").read_text())["patients"]
+    born = {form for p in patients for form in (p["birth_date"].isoformat(), p["birth_date"].strftime("%Y%m%d"))}
+    streets = {p["address"]["line1"] for p in patients}
+    return (*(re.compile(rf"(?<!\d){re.escape(b)}(?!\d)") for b in sorted(born)),
+            *(re.compile(rf"(?<![0-9A-Za-z]){re.escape(s)}(?![0-9A-Za-z])", re.IGNORECASE) for s in sorted(streets)),
+            _SEX_SHOWN)  # fmt: skip
+
+
+def _refuse_patient_details(pages: Mapping[str, str], universe_dir: Path) -> None:
+    """The second check behind `_minimum_necessary`: whatever its source (a result, an input, the rationale, a
+    statement, the report), no page is written with a patient's birth date or street line, or with a sex value."""
+    patterns = _detail_patterns(universe_dir)
+    shown = {name: html.unescape(text) for name, text in pages.items()}
+    leaky = sorted(name for name, text in shown.items() if any(p.search(text) for p in patterns))
+    if leaky:
+        raise PatientDetailLeak("a patient's birth date, sex or street address from data/universe would be written "
+                                f"to {', '.join(leaky)}; nothing was written")  # fmt: skip
+
+
 # ---------------------------------------------------------------- build
 
 
@@ -675,6 +730,7 @@ def render(
         after = ids[at + 1] if at + 1 < len(ids) else None
         pages[f"scenarios/{ids[at]}.html"] = _scenario_page(s, system, bool(runs), before, after)
     _refuse_names(pages, universe_dir)
+    _refuse_patient_details(pages, universe_dir)
     return pages
 
 

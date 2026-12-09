@@ -4,6 +4,8 @@ What is pinned here is what the pages must show and must never show, not their w
   scenario -> 835 view -> proposal with cited evidence -> label -> baseline, in that order, on every scenario page;
   the agent's replayed proposal with the tool calls it cites, its grounding verdict and whose proposal it is;
   no patient or provider name anywhere; no script and no network address; no key material;
+  no patient birth date, sex or street address anywhere (issue #100): the display leaves them out of the tool
+  results it shows, and the runs, recordings and tool outputs stay as they are;
   every amount equal to the string code already computed (meta.json, the parsed 835, the scorer);
   every score with its split and size beside it, and the results report one relative link away.
 Expected values are read from the corpus, the scorer and the agent's replay at test time, so no label, amount,
@@ -17,6 +19,8 @@ tests do, decisions/36.md). No fixture is committed.
 from __future__ import annotations
 
 import argparse
+import copy
+import html
 import ipaddress
 import json
 import re
@@ -600,9 +604,240 @@ def test_the_build_refuses_a_run_that_carries_a_name_and_writes_nothing(tmp_path
     assert site_files(tmp_path) == []
 
 
+# ---------------------------------------------------------------- no patient birth date, sex or address (issue #100)
+
+PATIENT_ROLES = ("patient", "subscriber")  # a patient is always the subscriber (docs/X12_SUBSET.md)
+HIDDEN = ("birth_date", "sex", "address")
+DETAILS = {"birth date", "sex", "street address"}
+PRE = re.compile(r"<pre>(.*?)</pre>", re.DOTALL)
+
+
+def patients() -> list[dict]:
+    """The patients of data/universe/patients.yaml, read here and not through the viewer's own code."""
+    return yaml.safe_load((corpus.UNIVERSE_DIR / "patients.yaml").read_text())["patients"]
+
+
+def details_in(text: str) -> set[str]:
+    """Which kinds of patient detail occur in `text` (a page or JSON), for any patient of the universe.
+
+    A birth date as an ISO date or as the eight digits X12 writes; a street line as a whole phrase; a sex value
+    where it follows the word `sex`, as a key or in a sentence (the value alone is one letter)."""
+    shown = html.unescape(text)
+    found: set[str] = set()
+    for patient in patients():
+        born = patient["birth_date"]
+        if any(re.search(rf"(?<!\d){form}(?!\d)", shown) for form in (born.isoformat(), born.strftime("%Y%m%d"))):
+            found.add("birth date")
+        street = re.escape(patient["address"]["line1"])
+        if re.search(rf"(?<![0-9A-Za-z]){street}(?![0-9A-Za-z])", shown, re.IGNORECASE):
+            found.add("street address")
+        if re.search(rf"\bsex\b[\"'\s:=]*{re.escape(patient['sex'])}\b", shown, re.IGNORECASE):
+            found.add("sex")
+    return found
+
+
+def details_in_folder(folder: Path) -> dict[str, set[str]]:
+    found = {p.relative_to(folder).as_posix(): details_in(p.read_text()) for p in site_files(folder)
+             if p.suffix in (".html", ".css")}  # fmt: skip
+    return {name: kinds for name, kinds in found.items() if kinds}
+
+
+def patient_objects(value: object) -> list[dict]:
+    """Every object in a JSON value that stands for a patient: a party whose role is the patient's."""
+    if isinstance(value, dict):
+        mine = [value] if value.get("role") in PATIENT_ROLES else []
+        return mine + [found for inner in value.values() for found in patient_objects(inner)]
+    if isinstance(value, list | tuple):
+        return [found for inner in value for found in patient_objects(inner)]
+    return []
+
+
+def without_patient_details(value: object) -> object:
+    """A tool result as the pages must show it: everything, less three fields of each patient object.
+
+    Written here and not through the viewer's own code."""
+    if isinstance(value, dict):
+        hide = value.get("role") in PATIENT_ROLES
+        return {k: without_patient_details(v) for k, v in value.items() if not (hide and k in HIDDEN)}
+    if isinstance(value, list | tuple):
+        return [without_patient_details(inner) for inner in value]
+    return value
+
+
+def shown_json(folder: Path, name: str) -> list[object]:
+    """Every block of JSON a page shows (tool inputs and results), parsed back."""
+    return [json.loads(html.unescape(block)) for block in PRE.findall((folder / name).read_text())]
+
+
+def leaves(value: object, keys: tuple[str, ...], under: str = "") -> list[str]:
+    """The string values held under any of `keys`, anywhere in a JSON value."""
+    if isinstance(value, dict):
+        return [found for key, inner in value.items() for found in leaves(inner, keys, key)]
+    if isinstance(value, list | tuple):
+        return [found for inner in value for found in leaves(inner, keys, under)]
+    return [value] if isinstance(value, str) and under in keys else []
+
+
+def patient_party(at: int = 0) -> dict:
+    """One patient of the universe as a tool gives a party: ID and details, no name."""
+    patient = patients()[at]
+    return {"id": patient["id"], "role": "patient", "birth_date": patient["birth_date"].isoformat(),
+            "sex": patient["sex"], "address": dict(patient["address"]), "npi_like": None, "synthetic": True}  # fmt: skip
+
+
+def billing_party() -> dict:
+    provider = yaml.safe_load((corpus.UNIVERSE_DIR / "providers.yaml").read_text())["billing_provider"]
+    return {key: value for key, value in provider.items() if key != "name"}
+
+
+def claim_like_run(scenario_id: str) -> AgentRun:
+    """A fixture run whose one tool result holds a patient and a provider, as `get_claim` gives them."""
+    output = {"claim_id": meta(scenario_id)["claim_id"], "patient": patient_party(),
+              "billing_provider": billing_party(), "coverage": {"member_id": "FIXTUREMEMBER01"}}  # fmt: skip
+    call = ToolCallRecord(tool_call_id="tc-001", tool="get_claim", input={"scenario_id": scenario_id}, output=output)
+    return fixture_run(scenario_id, claims=(ProposalClaim(statement="Fixture statement.", tool_call_id="tc-001"),),
+                       trajectory=(call,))  # fmt: skip
+
+
+def test_the_universe_has_patient_details_to_look_for() -> None:
+    people = patients()
+    assert len(people) > 10
+    for patient in people:
+        assert patient["birth_date"].year > 1900  # a date, not a string: `details_in` formats it two ways
+        assert patient["sex"].strip() and patient["address"]["line1"].strip()
+    assert len({p["birth_date"] for p in people}) > 10 and len({p["address"]["line1"] for p in people}) > 10
+
+
+def test_the_detail_check_fails_on_the_tool_results_the_pages_are_built_from(
+    agent_site: Path, agent_runs: tuple[AgentRun, ...]
+) -> None:
+    """The check can fail, and the display is the only filter: after the build, the runs still hold all three."""
+    assert agent_site.is_dir()  # the build has run
+    outputs = [call.output for run in agent_runs for call in run.trajectory]
+    assert set().union(*(details_in(json.dumps(output)) for output in outputs)) == DETAILS
+    holders = [party for output in outputs for party in patient_objects(output)]
+    for key in HIDDEN:  # a scenario may leave one out of its claim; each is held by some patient of some run
+        assert any(party.get(key) for party in holders), key
+
+
+def test_the_detail_check_finds_each_kind_in_a_sentence_and_in_x12() -> None:
+    patient = patients()[0]
+    born = patient["birth_date"]
+    assert details_in(f"born {born.isoformat()}.") == {"birth date"}
+    assert details_in(f"DMG*D8*{born.strftime('%Y%m%d')}*{patient['sex']}~") == {"birth date"}
+    assert details_in(f"lives at {patient['address']['line1'].upper()}, somewhere") == {"street address"}
+    assert details_in(html.escape(json.dumps({"sex": patient["sex"]}))) == {"sex"}
+    assert details_in(f"sex: {patient['sex']}") == {"sex"}
+    assert details_in("The claim was paid in full on 2026-11-20 for 110.00.") == set()
+
+
+def test_no_patient_birth_date_sex_or_street_address_is_in_the_committed_viewer() -> None:
+    assert (COMMITTED / "index.html").is_file()
+    assert len(generated_files(COMMITTED)) > len(ALL_IDS)
+    assert details_in_folder(COMMITTED) == {}
+
+
+@pytest.mark.parametrize("which", ["site", "fixture_site", "agent_site"])
+def test_no_patient_birth_date_sex_or_street_address_is_in_a_fresh_build(
+    which: str, request: pytest.FixtureRequest
+) -> None:
+    assert details_in_folder(request.getfixturevalue(which)) == {}
+
+
+@pytest.mark.parametrize("which", ["agent_site", "committed"])
+def test_every_patient_a_page_shows_is_an_id_with_none_of_the_three_fields(
+    which: str, request: pytest.FixtureRequest, agent_runs: tuple[AgentRun, ...]
+) -> None:
+    folder = COMMITTED if which == "committed" else request.getfixturevalue(which)
+    seen = 0
+    for run in agent_runs:
+        name = f"scenarios/{run.proposal.scenario_id}.html"
+        shown = [party for block in shown_json(folder, name) for party in patient_objects(block)]
+        given = [party for call in run.trajectory for party in patient_objects([call.input, call.output])]
+        assert [party["id"] for party in shown] == [party["id"] for party in given]  # none dropped, none added
+        for party in shown:
+            assert not set(HIDDEN) & set(party)
+        seen += len(shown)
+    assert seen > 0  # the pages do show patients, so the loop above looked at something
+
+
+def test_the_ids_the_evidence_needs_stay_on_the_page(agent_site: Path, agent_runs: tuple[AgentRun, ...]) -> None:
+    """Patient, member and provider IDs are what the coverage and duplicate evidence is read by; they stay."""
+    kept = ("id", "patient_id", "member_id", "npi_like", "tax_id_like", "payer_id", "claim_id")
+    members = 0
+    for run in agent_runs:
+        text = scenario_page(agent_site, run.proposal.scenario_id).section("proposal")
+        for call in run.trajectory:
+            for value in leaves(call.output, kept):
+                assert value in text
+            members += len(leaves(call.output, ("member_id",)))
+    assert members > 0
+
+
+def test_only_the_three_fields_of_a_patient_are_left_out_of_a_shown_result(tmp_path: Path) -> None:
+    sid = DEV_IDS[0]
+    run = claim_like_run(sid)
+    before = copy.deepcopy(run.model_dump(mode="json"))
+    viewer_build.build(tmp_path, runs=[run], system="fixture")
+    assert run.model_dump(mode="json") == before  # the run is not changed: only what is displayed
+    patient, provider = patient_party(), billing_party()
+    (shown,) = [block for block in shown_json(tmp_path, f"scenarios/{sid}.html") if "patient" in block]
+    assert shown["patient"] == {key: value for key, value in patient.items() if key not in HIDDEN}
+    assert shown["billing_provider"] == provider and provider["address"]["line1"]  # a provider's address stays
+    assert shown["coverage"] == {"member_id": "FIXTUREMEMBER01"}
+    assert shown == without_patient_details(run.trajectory[0].output)
+    assert details_in_folder(tmp_path) == {}
+
+
+def test_a_result_with_fields_left_out_says_so_and_a_result_shown_whole_does_not(
+    tmp_path: Path, fixture_site: Path
+) -> None:
+    sid = DEV_IDS[0]
+    viewer_build.build(tmp_path, runs=[claim_like_run(sid)], system="fixture")
+    text = scenario_page(tmp_path, sid).section("proposal")
+    assert "Not shown" in text and "birth date" in text and "address" in text
+    assert "Not shown" not in scenario_page(fixture_site, sid).section("proposal")  # no patient in those results
+
+
+@pytest.mark.parametrize("what", ["birth date", "street address"])
+@pytest.mark.parametrize("where", ["rationale", "statement", "tool output", "tool input"])
+def test_the_build_refuses_a_run_that_carries_a_patient_detail_outside_a_patient_object(
+    tmp_path: Path, where: str, what: str
+) -> None:
+    """Belt and braces, as for names: a page is never written with one, whatever its source."""
+    sid = DEV_IDS[0]
+    patient = patients()[-1]
+    detail = patient["birth_date"].isoformat() if what == "birth date" else patient["address"]["line1"]
+    call = ToolCallRecord(tool_call_id="tc-001", tool="get_remit_claim",
+                          input={"q": detail if where == "tool input" else "x"},
+                          output={"note": detail if where == "tool output" else "none"})  # fmt: skip
+    statement = f"The record says {detail}." if where == "statement" else "Fixture statement."
+    run = fixture_run(
+        sid,
+        rationale=f"The record says {detail}." if where == "rationale" else "Fixture rationale.",
+        claims=(ProposalClaim(statement=statement, tool_call_id="tc-001"),),
+        trajectory=(call,),
+    )
+    with pytest.raises(viewer_build.PatientDetailLeak) as raised:
+        viewer_build.build(tmp_path, runs=[run], system="fixture")
+    assert detail not in str(raised.value) and f"{sid}.html" in str(raised.value)  # the page, never the detail
+    assert site_files(tmp_path) == []
+
+
+def test_the_build_refuses_a_sex_value_shown_outside_a_patient_object(tmp_path: Path) -> None:
+    sid = DEV_IDS[0]
+    call = ToolCallRecord(tool_call_id="tc-001", tool="get_remit_claim", input={"scenario_id": sid},
+                          output={"subject": {"sex": patients()[0]["sex"]}})  # fmt: skip
+    run = fixture_run(sid, claims=(ProposalClaim(statement="Fixture statement.", tool_call_id="tc-001"),),
+                      trajectory=(call,))  # fmt: skip
+    with pytest.raises(viewer_build.PatientDetailLeak):
+        viewer_build.build(tmp_path, runs=[run], system="fixture")
+    assert site_files(tmp_path) == []
+
+
 # ---------------------------------------------------------------- the agent's replayed runs (what is published)
 
-RULE = re.compile(r"\|(-+\|)+")  # the line under a markdown table's header
+RULE =re.compile(r"\|(-+\|)+")  # the line under a markdown table's header
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
@@ -659,8 +894,9 @@ def test_an_agent_page_shows_the_proposal_and_the_result_of_every_call_of_its_ru
         assert f"#{claim.tool_call_id}" in parsed.hrefs  # the statement links to its evidence
         assert claim.tool_call_id in parsed.ids  # and the evidence is on the page
         assert tools[claim.tool_call_id] in text
-    for call in run.trajectory:  # cited or not, with its result as the tool gave it
-        assert " ".join(json.dumps(call.output, indent=2, sort_keys=True, ensure_ascii=False).split()) in text
+    for call in run.trajectory:  # cited or not, with its result as the tool gave it, less the hidden fields (#100)
+        shown = without_patient_details(call.output)
+        assert " ".join(json.dumps(shown, indent=2, sort_keys=True, ensure_ascii=False).split()) in text
     assert "No agent run exists yet" not in text and "not agent output" not in text
 
 
