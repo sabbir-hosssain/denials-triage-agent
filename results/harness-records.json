@@ -244,6 +244,20 @@
    "sha": "4f13ccf056605bec6ba21fdaa0d992f3562d4f34",
    "status": "completed",
    "workflow": "ci"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-09T02:55:20Z",
+   "sha": "46fabf4a9d28131fc21d1923fb0a36632a02b36d",
+   "status": "completed",
+   "workflow": "ci"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-09T05:30:26Z",
+   "sha": "b9f624dafa3ea2971d87ce22b09c36d59b386cca",
+   "status": "completed",
+   "workflow": "ci"
   }
  ],
  "issues": [
@@ -448,7 +462,7 @@
    "tag": "E5"
   },
   {
-   "closed_at": null,
+   "closed_at": "2026-12-09T05:30:44Z",
    "created_at": "2026-11-30T20:38:05Z",
    "events": [
     {
@@ -460,6 +474,10 @@
      "at": "2026-11-30T20:38:07Z",
      "event": "labeled",
      "label": "type:epic"
+    },
+    {
+     "at": "2026-12-09T05:30:44Z",
+     "event": "closed"
     }
    ],
    "labels": [
@@ -468,7 +486,7 @@
    ],
    "milestone": "M4",
    "number": 7,
-   "state": "open",
+   "state": "closed",
    "tag": "E6"
   },
   {
@@ -2180,7 +2198,7 @@
    "tag": "E5.5"
   },
   {
-   "closed_at": null,
+   "closed_at": "2026-12-09T02:55:22Z",
    "created_at": "2026-11-30T20:38:59Z",
    "events": [
     {
@@ -2207,6 +2225,10 @@
      "at": "2026-12-09T02:20:16Z",
      "event": "labeled",
      "label": "in-progress"
+    },
+    {
+     "at": "2026-12-09T02:55:23Z",
+     "event": "closed"
     }
    ],
    "labels": [
@@ -2216,11 +2238,11 @@
    ],
    "milestone": "M4",
    "number": 40,
-   "state": "open",
+   "state": "closed",
    "tag": "E6.1"
   },
   {
-   "closed_at": null,
+   "closed_at": "2026-12-09T05:30:39Z",
    "created_at": "2026-11-30T20:39:01Z",
    "events": [
     {
@@ -2247,6 +2269,10 @@
      "at": "2026-12-09T02:20:17Z",
      "event": "unlabeled",
      "label": "ready"
+    },
+    {
+     "at": "2026-12-09T05:30:40Z",
+     "event": "closed"
     }
    ],
    "labels": [
@@ -2256,7 +2282,7 @@
    ],
    "milestone": "M4",
    "number": 41,
-   "state": "open",
+   "state": "closed",
    "tag": "E6.2"
   },
   {
@@ -5031,19 +5057,33 @@
      "at": "2026-12-09T02:41:39Z",
      "event": "labeled",
      "label": "changes-requested"
+    },
+    {
+     "at": "2026-12-09T02:54:56Z",
+     "event": "labeled",
+     "label": "reviewer-approved"
+    },
+    {
+     "at": "2026-12-09T02:54:56Z",
+     "event": "unlabeled",
+     "label": "changes-requested"
+    },
+    {
+     "at": "2026-12-09T02:55:17Z",
+     "event": "closed"
     }
    ],
-   "head_sha": "027f9d60f1e35ae81b34240842d5b283f23549fc",
+   "head_sha": "78ebdc204bb84f4da4c83322c025b2e81a20adef",
    "labels": [
-    "changes-requested"
+    "reviewer-approved"
    ],
-   "merge_commit_sha": null,
-   "merged_at": null,
+   "merge_commit_sha": "46fabf4a9d28131fc21d1923fb0a36632a02b36d",
+   "merged_at": "2026-12-09T02:55:17Z",
    "number": 103,
    "part_of": [
     40
    ],
-   "state": "open",
+   "state": "merged",
    "tag": "E6.1",
    "verdicts": [
     {
@@ -5061,10 +5101,81 @@
      "tests_passed": 4493,
      "tests_skipped": 1,
      "verdict": "changes-requested"
+    },
+    {
+     "at": "2026-12-09T02:54:55Z",
+     "id": 7538683185,
+     "sha": "78ebdc204bb84f4da4c83322c025b2e81a20adef",
+     "tests_passed": 4525,
+     "tests_skipped": 1,
+     "verdict": "approved"
+    }
+   ]
+  },
+  {
+   "base": "main",
+   "created_at": "2026-12-09T02:52:14Z",
+   "events": [
+    {
+     "at": "2026-12-09T03:05:49Z",
+     "event": "labeled",
+     "label": "changes-requested"
+    },
+    {
+     "at": "2026-12-09T04:59:25Z",
+     "event": "labeled",
+     "label": "reviewer-approved"
+    },
+    {
+     "at": "2026-12-09T04:59:25Z",
+     "event": "unlabeled",
+     "label": "changes-requested"
+    },
+    {
+     "at": "2026-12-09T05:30:24Z",
+     "event": "closed"
+    }
+   ],
+   "head_sha": "8ff4a78b3de6909ab5baadf6cdcdd7d02da2b234",
+   "labels": [
+    "reviewer-approved"
+   ],
+   "merge_commit_sha": "b9f624dafa3ea2971d87ce22b09c36d59b386cca",
+   "merged_at": "2026-12-09T05:30:24Z",
+   "number": 104,
+   "part_of": [
+    41
+   ],
+   "state": "merged",
+   "tag": "E6.2",
+   "verdicts": [
+    {
+     "at": "2026-12-09T03:05:44Z",
+     "id": 7538880616,
+     "sha": "cd7840dff8e06b34668fd77e7fa13250bd1a25b0",
+     "tests_passed": 4570,
+     "tests_skipped": 1,
+     "verdict": "changes-requested"
+    },
+    {
+     "at": "2026-12-09T03:27:29Z",
+     "id": 7539275841,
+     "sha": "3d7f7916a7f77710ec6ca42f492842021f0b8cf6",
+     "tests_passed": 4626,
+     "tests_skipped": 1,
+     "verdict": "changes-requested"
+    },
+    {
+     "at": "2026-12-09T04:49:12Z",
+     "id": 7540710954,
+     "sha": "8ff4a78b3de6909ab5baadf6cdcdd7d02da2b234",
+     "tests_passed": 4643,
+     "tests_skipped": 1,
+     "verdict": "approved"
     }
    ]
   }
  ],
  "schema": 1,
- "taken_at": "2026-12-09T02:48:55Z"
+ "taken_at": "2026-12-09T05:45:42Z"
 }
