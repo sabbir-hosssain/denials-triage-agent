@@ -858,6 +858,7 @@ def m4_row() -> str:
 def stated_in_file() -> list[Fact]:
     """Statements that a file on main records. The test checks the file, not the statement."""
     g1, g2, g2b = "decisions/gate-1.md", "decisions/gate-2.md", "decisions/gate-2b.md"
+    g3 = "decisions/gate-3.md"
     d16, d26, d29 = "decisions/16.md", "decisions/26.md", "decisions/29.md"
     plan, design = "docs/PLAN.md", "docs/HARNESS_DESIGN.md"
     gates = "Architect minutes and Console spend per gate"
@@ -901,6 +902,16 @@ def stated_in_file() -> list[Fact]:
         filed(gates, "| 75 | $0 |", g2, "75 minutes (1 h 15 min), $0 Console spend", says=architect),
         filed(gates, "15:58 ET", g2, "STATED, 7 Dec 2026 15:58 ET", says=architect),
         filed(gates, "| 120 | $0 |", g2, "120 minutes and $0 in total so far"),
+        filed(gates, "| 90 | $3.33 |", g3, "90 minutes, $3.33", says=architect),
+        filed(gates, "9 Dec 2026", g3, "All rows STATED by the architect on 9 Dec 2026", says=architect),
+        filed(gates, "| 210 | $3.33 |", g3, "210 minutes (3 h 30 min) and $3.33 in total"),
+        filed("Summary", "90 minutes and $3.33, so 210 minutes (3 h 30 min) and $3.33 in all", g3, "90 minutes, $3.33",
+              "210 minutes (3 h 30 min) and $3.33 in total", says=architect),
+        filed("Comparison with the earlier demos", "210 minutes (3 h 30 min) through Gate 3", g3,
+              "210 minutes (3 h 30 min) and $3.33 in total", says=architect),
+        filed("Comparison with the earlier demos", "$0 through Gate 2", g2, "120 minutes and $0 in total so far"),
+        filed("Comparison with the earlier demos", "$3.33 since", g3, "90 minutes, $3.33", says=architect),
+        filed("Comparison with the earlier demos", "~4 hours", plan, "(~4 hours)"),
         filed(gates, "about 1 hour each", plan, "About 1 hour each for Phase 0, Gate 1, Gate 2 and Gate 3"),
         filed(gates, "~4 hours in all", plan, "(~4 hours)"),
         filed(gates, "#30 3 of 3", "decisions/30.md", "3 of 3 scenario runs used"),
