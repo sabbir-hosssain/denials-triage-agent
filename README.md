@@ -88,7 +88,7 @@ Most checks here are tests and CI jobs. Where a claim rests on someone's word, t
 - **Grounded is not the same as true.** A grounded proposal is one whose citations and numbers check out. The checker's known false passes and false failures are listed in `results/report.md` (Limits) and `decisions/32.md`.
 - **Labels and routes are judgement calls.** `data/labels_card.md` lists them and the corpus's other limits. The evidence each label expects is not scored.
 - **Cost.** An estimated $0.0403 per scenario (test, n=14), from list prices: an estimate, not a billed amount.
-- **Patient detail in tool results.** The tools return patient IDs and never names. `get_claim` does return the synthetic patient's birth date, sex and address, and `make demo` prints tool results as the tools gave them (`docs/TOOLS.md`, `decisions/39.md`).
+- **Patient detail in tool results.** The tools return patient IDs and never names. `get_claim` does return the synthetic patient's birth date, sex and address, and `make demo` prints tool results as the tools gave them (`docs/TOOLS.md`, `decisions/39.md`). The viewer pages leave those fields of a patient out and say so on each call; a provider's address stays (`decisions/100.md`).
 
 ## What not to claim
 

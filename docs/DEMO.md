@@ -69,6 +69,8 @@ It builds static pages into `viewer/` from the same recordings, then serves them
 - `viewer/report.html`: the results report.
 - `viewer/how-it-works.html`: the pipeline and how to read the scores.
 
+Unlike `make demo`, the pages leave a patient's birth date, sex and address out of the tool results they show, and each call that had something left out says so. A provider's address stays (`decisions/100.md`).
+
 A test compares the committed pages with a fresh build (`tests/scoring/test_viewer.py`). `decisions/m3-close.md` records that, when it was written, only the build half of this command had been run and the serve half had not.
 
 ## `make score`: the scorer
