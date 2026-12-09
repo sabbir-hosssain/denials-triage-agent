@@ -4,6 +4,22 @@ An AI agent that triages healthcare claim denials from synthetic X12 835 remits,
 
 *The claim says what was done; the remit says what was paid; the agent explains the gap and a person decides what to do about it.*
 
+## How it works
+
+- **Code computes.** The simulator and the tools work out every amount, balance and dollars-at-stake figure. The agent copies amounts from tool results.
+- **The agent proposes.** It reads one scenario through read-only tools and returns a root cause and a route, with a tool call cited for every statement. A grounding checker fails any proposal whose citations or numbers do not check out. The agent has no tool that can resubmit, appeal, write off or bill.
+- **A person decides.** A billing specialist accepts, overrides or escalates each proposal. Only those decisions go into a hash-chained audit log.
+
+```
+scenario spec and label -> payer simulator (YAML rules) -> 837P, 277CA and 835 files
+  -> read-only tools -> agent -> cited proposal -> human decision queue -> audit log
+  -> scorer: agent and rule-based baseline against the labels
+```
+
+Explainer: [viewer/explainer.html](viewer/explainer.html), a short page for readers new to denials work (a page of the static viewer).
+
+More: [viewer/how-it-works.html](viewer/how-it-works.html) (a page of the static viewer), `docs/SPEC.md` (the design), `docs/TOOLS.md` (the tools), `docs/X12_SUBSET.md` (the file subset), `docs/RCM_PRIMER.md` (the billing terms).
+
 ## The result, stated narrowly
 
 On the held-out test split (test, n=14) the agent's whole margin over a rule-based baseline is 2 routes: S-001 and S-022, 220.00 of the 1480.60 dollars at stake. The agent made no route error of its own on that split. On root cause the agent and the baseline tie, and that tie says little about the agent, for the reason below.
@@ -34,22 +50,6 @@ Both are cases where the route depends on evidence that a code table does not ho
 - **One model, one day.** Every run of the test split was made on one day against one model version, and the runs are compared on those fields, not on their wording (`results/report.md`, Limits).
 
 Every metric, the hard gates, the variance runs and the full list of limits are in [results/report.md](results/report.md).
-
-## How it works
-
-- **Code computes.** The simulator and the tools work out every amount, balance and dollars-at-stake figure. The agent copies amounts from tool results.
-- **The agent proposes.** It reads one scenario through read-only tools and returns a root cause and a route, with a tool call cited for every statement. A grounding checker fails any proposal whose citations or numbers do not check out. The agent has no tool that can resubmit, appeal, write off or bill.
-- **A person decides.** A billing specialist accepts, overrides or escalates each proposal. Only those decisions go into a hash-chained audit log.
-
-```
-scenario spec and label -> payer simulator (YAML rules) -> 837P, 277CA and 835 files
-  -> read-only tools -> agent -> cited proposal -> human decision queue -> audit log
-  -> scorer: agent and rule-based baseline against the labels
-```
-
-Explainer: [viewer/explainer.html](viewer/explainer.html), a short page for readers new to denials work (a page of the static viewer).
-
-More: [viewer/how-it-works.html](viewer/how-it-works.html) (a page of the static viewer), `docs/SPEC.md` (the design), `docs/TOOLS.md` (the tools), `docs/X12_SUBSET.md` (the file subset), `docs/RCM_PRIMER.md` (the billing terms).
 
 ## Run it
 
