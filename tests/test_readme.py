@@ -203,11 +203,55 @@ NAMES = ("X12", "x12sdk", "837P", "277CA", "835", "TR3")  # the standard, its gu
 PATH = re.compile(r"(?<![\w/.<>-])[A-Za-z.][\w.-]*/(?:[\w.-]+/)*[\w.-]*")
 FILE = re.compile(r"(?<![\w/.<>-])[A-Za-z][\w-]*\.(?:md|json|jsonl|py|yaml|yml|html|css|txt)\b")
 TOKEN = re.compile(r"[A-Za-z_]*\d\w*(?:\.\d+)*")
+_UNITS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+_TENS = ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+QUANTITY_WORDS = (
+    "zero", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+    "nineteen", *_UNITS, *_TENS, *(f"{tens}-{unit}" for tens in _TENS for unit in _UNITS),
+    "hundred", "hundreds", "thousand", "thousands", "million", "millions", "billion", "billions", "dozen", "dozens",
+    "once", "twice", "thrice", "half", "halves", "quarter", "quarters", "double", "doubled", "triple", "tripled",
+    "twofold", "threefold",
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "thirds", "fifths",
+    "both", "couple", "pair", "several", "most", "majority", "percent", "percentage",
+)  # fmt: skip
+# Quantity words the pages may use, each with the reason it is not an unchecked count.
+ALLOWED_QUANTITY_WORDS = {
+    "one": "also an ordinary word (\"one recorded run per scenario\", \"one day\"); where it counts scenarios "
+           "(\"one dev scenario and one test scenario\") another test compares it with the report's own sentence",
+    "first": "an order, not a count (\"the first route its table allows\")",
+    "both": "points back at things the page has just named (the margin routes, the dev and test splits)",
+}  # fmt: skip
 NUMBER_WORDS = re.compile(
-    r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|"
-    r"eighteen|nineteen|twenty|thirty|forty|fifty|sixty|hundred|thousand|dozen)\b",
+    r"(?<![\w-])(" + "|".join(sorted((w for w in QUANTITY_WORDS if w not in ALLOWED_QUANTITY_WORDS), key=len,
+                                     reverse=True)) + r")(?![\w-])|%|per cent",
     re.IGNORECASE,
-)
+)  # fmt: skip
+SPELLED_OUT = ("The agent is ninety percent accurate.", "It was right in seventy cases.", "It is twice as fast.",
+               "It runs at half the cost.", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+               "a hundred runs", "a thousand claims", "a dozen payers", "once", "twice", "thrice", "half", "a third",
+               "a quarter", "double the margin", "triple the margin", "90 percent", "90%", "ninety-nine",
+               "two", "most of them")  # fmt: skip
+
+
+def spelled_counts(text: str) -> list[str]:
+    """Quantities written as words, or as a share, that the digit check cannot read."""
+    return [m.group(0) for m in NUMBER_WORDS.finditer(text)]
+
+
+@pytest.mark.parametrize("phrase", SPELLED_OUT)
+def test_a_quantity_written_in_words_is_refused(phrase: str) -> None:
+    """The reviewer's sentence, and each word on its own: appended to a real page, the check must find it."""
+    clean = text_of("README.md")
+    assert spelled_counts(clean) == []
+    assert spelled_counts(f"{clean}\n{phrase}\n") != []
+    assert spelled_counts(f"{clean}\n{phrase.upper()}\n") != []
+
+
+def test_every_allowed_quantity_word_has_a_reason() -> None:
+    assert set(ALLOWED_QUANTITY_WORDS) <= set(QUANTITY_WORDS)
+    assert all(len(reason) > 20 for reason in ALLOWED_QUANTITY_WORDS.values())
+    for word in ALLOWED_QUANTITY_WORDS:
+        assert spelled_counts(f"{word} thing") == []
 
 
 def scenario_ids() -> set[str]:
@@ -251,6 +295,9 @@ def without_identifiers(name: str) -> str:
     for number in set(re.findall(r"§(\d+)", text)):
         assert re.search(rf"^## {number}\. ", spec, re.MULTILINE), f"{name}: SPEC has no section {number}"
     text = re.sub(r"§\d+", " ", text)
+    for gate in set(re.findall(r"\bGate (\d\w?)\b", text)):  # a project gate (capital G) is named by its record
+        assert (ROOT / "decisions" / f"gate-{gate}.md").exists(), f"{name}: no decisions/gate-{gate}.md"
+    text = re.sub(r"\bGate \d\w?\b", " ", text)
     return re.sub(rf"(?<![\w.])(?:{'|'.join(NAMES)})(?!\w|\.\d)", " ", text)
 
 
@@ -269,8 +316,8 @@ def test_every_number_on_the_page_is_a_figure_worked_out_from_the_results_files(
 
 @pytest.mark.parametrize("name", DOCS)
 def test_no_count_is_spelled_out_to_get_past_the_number_check(name: str) -> None:
-    """Counts are digits, so the check above reads them. ("One" is left alone: it is also an ordinary word.)"""
-    assert NUMBER_WORDS.findall(text_of(name)) == []
+    """Counts are digits, so the check above reads them. The words let through are ALLOWED_QUANTITY_WORDS."""
+    assert spelled_counts(text_of(name)) == []
 
 
 def test_the_number_check_can_fail(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -534,6 +581,51 @@ def test_the_page_says_what_not_to_claim(name: str) -> None:
         assert words in said, words
 
 
+# SPEC §12, item by item: the words of the contract, and the words a page must carry for that item.
+SPEC_12_ITEMS = {
+    "No appeal letters": "appeal letters",
+    "eligibility": "eligibility",
+    "payment posting": "payment posting",
+    "underpayment detection": "underpayment detection",
+    "prior auth workflows": "prior auth workflows",
+    "No live payer": "live payer",
+    "clearinghouse": "clearinghouse",
+    "real codes beyond the public code sets": "public code sets",
+    "No CPT codes": "CPT",
+    "TR3 conformance": "TR3",
+    "accuracy on real-world remits": "real-world remits",
+    "operational savings": "operational savings",
+    "corpus size and split": "corpus size and split",
+}
+
+
+def test_the_items_walked_below_are_every_line_of_spec_section_12() -> None:
+    spec = section((ROOT / "docs" / "SPEC.md").read_text(), "Non-goals and honesty")
+    lines = [line for line in spec.splitlines() if line.startswith("- ")]
+    assert lines
+    for words in SPEC_12_ITEMS:
+        assert words in spec, words
+    for line in lines:  # a line added to §12 that no item covers fails here
+        left = line.removeprefix("- ")
+        for words in SPEC_12_ITEMS:
+            left = left.replace(words, "")
+        assert len(re.findall(r"[A-Za-z]{4,}", left)) <= 6, line
+
+
+@pytest.mark.parametrize("name", MARKDOWN)
+def test_what_not_to_claim_covers_every_item_of_spec_section_12(name: str) -> None:
+    said = section(text_of(name), "What not to claim")
+    assert [words for words in SPEC_12_ITEMS.values() if words not in said] == []
+
+
+def test_the_walk_through_carries_every_what_not_to_claim_entry_of_the_readme() -> None:
+    """Each entry of the README's list starts with its claim in bold; the walk-through has the same entries."""
+    entries = re.findall(r"^- \*\*(.+?)\*\*", section(text_of("README.md"), "What not to claim"), re.MULTILINE)
+    assert len(entries) >= 5
+    demo = section(text_of("docs/DEMO.md"), "What not to claim")
+    assert [entry for entry in entries if f"**{entry}**" not in demo] == []
+
+
 def test_the_readme_has_a_limitations_section_with_the_corpus_size_beside_it() -> None:
     limits = section(text_of("README.md"), "Limits")
     assert figures()["corpus"] in text_of("README.md")
@@ -591,6 +683,43 @@ def test_the_readme_says_which_x12_files_the_oracle_reads_and_which_it_does_not(
     rows = [" ".join(row) for row in who_checked_what() if "X12" in row[0]]
     assert [r for r in rows if "oracle-conformance" in r and "837P" in r and "835" in r]
     assert [r for r in rows if "277CA" in r and "decisions/M0.md" in r and "not" in r]
+
+
+# What each X12 row of "Who checked what" leans on: the file it cites, and the words in that file.
+X12_SOURCES = {
+    "docs/X12_SUBSET.md": ("for all three sets by the architect's Gate 2 spot-check",),
+    "docs/SPEC.md": ("golden-file and structural tests", "and the Gate 2 spot-check"),
+    "decisions/M0.md": ("golden-file tests and the Gate 2 spot-check",),
+    "docs/gate-2-packet.md": ("## 3. Three rendered 835s", "## 4. X12_SUBSET §6 spot-check list",
+                              "data/x12/S-020/277ca.edi", "No oracle for the 277CA",
+                              "No person with billing or X12 experience has read any of this"),
+    "decisions/gate-2.md": ("STATED by the architect", "all as recommended", "Packet decisions 1–16 accepted",
+                            "line-level denials, filing indicator `12` for Plan A"),
+}  # fmt: skip
+
+
+def test_the_x12_rows_say_what_their_sources_say_about_the_gate_2_spot_check() -> None:
+    """The contracts planned a spot-check by the architect; the packet put files in front of the architect; the
+    record of the gate holds acceptances and no spot-check of a file. The rows must say all of that, with each file."""
+    for path, phrases in X12_SOURCES.items():
+        source = (ROOT / path).read_text()
+        for phrase in phrases:
+            assert phrase in source, (path, phrase)
+    record = (ROOT / "decisions" / "gate-2.md").read_text().lower()
+    assert "spot-check" not in record and "spot check" not in record  # so "no record says it was done" is true
+    rows = [" ".join(row) for row in who_checked_what() if "X12" in row[0]]
+    assert len(rows) >= 2
+    for row in rows:
+        assert "spot-check" in row and "planned" in row, row
+        assert "docs/gate-2-packet.md" in row and "decisions/gate-2.md" in row, row
+        assert "No record" in row and "X12 or billing experience" in row, row
+        assert "only by" not in row and "checked only" not in row, row
+    (remits,) = [r for r in rows if "oracle-conformance" in r]
+    (acks,) = [r for r in rows if "oracle-conformance" not in r]
+    assert "docs/X12_SUBSET.md" in remits and "rendered 835" in remits and "STATED by the architect" in remits
+    assert "decisions/M0.md" in acks and "docs/SPEC.md" in acks and "UNKNOWN" in acks
+    cited = {path for row in rows for path in paths_in(row)}
+    assert set(X12_SOURCES) <= cited
 
 
 # ---------------------------------------------------------------- the walk-through

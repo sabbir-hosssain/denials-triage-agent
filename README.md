@@ -28,7 +28,7 @@ Both are cases where the route depends on evidence that a code table does not ho
 ### What this result does not show
 
 - **Small and synthetic.** The corpus is 40 synthetic scenarios with fictional payers. One scenario moves a test-split rate by about 7 points. This is a demo, not a benchmark.
-- **The test split is spent.** It was held out, run once for the reference (1 recorded run per scenario), then 3 more times per scenario to see how far the answers move. Root cause, route, denial flag and grounding verdict were the same in all 4 runs for 14 of 14 test scenarios (`results/report.md`, Variance). The split has now been run and read, so any later change scored on it is not a held-out result.
+- **The test split is spent.** It was held out, run for the reference (1 recorded run per scenario), then 3 more times per scenario to see how far the answers move. Root cause, route, denial flag and grounding verdict were the same in all 4 runs for 14 of 14 test scenarios (`results/report.md`, Variance). The split has now been run and read, so any later change scored on it is not a held-out result.
 - **Dev is saturated.** The prompt was tuned on the dev split (dev, n=26), where the agent now has every root cause and every route right. Those are not held-out figures. With the test split spent and dev saturated, no held-out data remains for future prompt changes.
 - **The abstain example in the prompt.** The prompt's generic abstain example has the same structure as one dev scenario and one test scenario (`results/report.md`, Limits; noted by the reviewer of story #34). The prompt names no scenario, code or payer, but that test scenario is not a clean test of abstention.
 - **One model, one day.** Every run of the test split was made on one day against one model version, and the runs are compared on those fields, not on their wording (`results/report.md`, Limits).
@@ -66,15 +66,15 @@ The walk-through, with what each command shows, is [docs/DEMO.md](docs/DEMO.md).
 
 ## Who checked what
 
-Most checks here are tests and CI jobs. Where a claim rests on someone's word, the table says whose.
+The checks here are tests and CI jobs, except where the table says a claim rests on someone's word; then it says whose. No record says that anyone with X12 or billing experience checked anything here (`docs/gate-2-packet.md`, `data/labels_card.md`).
 
 | Claim | Checked by | Source |
 |---|---|---|
 | Every figure in the results report | A test works each one out again from the recordings and compares the page with it. No person re-derived them. | `tests/scoring/test_report.py`; `results/report.md` (How this page is made) |
 | Every number in this README, in the walk-through and on the How it works page | A test works each one out from the files under `results/` and fails on any number it cannot. | `tests/test_readme.py` |
 | The hard gates | The scorer decides gates 1, 3, 4 and 5 in CI job `score-replay`. Other CI jobs enforce gates 2 and 6. | `results/report.md` (Hard gates); `scoring/gates.yaml`; `.github/workflows/ci.yml` |
-| X12 837P and 835 files | A pinned open-source parser (x12sdk) reads every generated file, and key values are compared, in CI job `oracle-conformance`. They were not checked against the X12 implementation guides, which were not available to this build. | `docs/X12_SUBSET.md`; `tests/x12/test_oracle.py` |
-| X12 277CA files | That parser does not cover this file type. They are checked only by this project's own golden-file tests. | `decisions/M0.md`; `tests/x12/test_render_277ca.py` |
+| X12 837P and 835 files | A pinned open-source parser (x12sdk) reads every generated file, and key values are compared, in CI job `oracle-conformance`. They were not checked against the X12 implementation guides, which were not available to this build. The contract also planned a spot-check by the architect at Gate 2 for every X12 file type. The Gate 2 packet put rendered 835 files and a list of X12 choices in front of the architect, and says that no person with billing or X12 experience had read any of it. STATED by the architect, with the date in the record: the packet's decisions were accepted as recommended, and line-level denials and a filing indicator were confirmed. The record does not mention a spot-check of a file. No record says that the architect read an 837P file, or that anyone with X12 or billing experience checked these files. | `docs/X12_SUBSET.md`; `tests/x12/test_oracle.py`; `docs/gate-2-packet.md`; `decisions/gate-2.md` |
+| X12 277CA files | That parser does not cover this file type, so no outside parser reads them. This project's own golden-file and structural tests check them. The contract also planned the architect's Gate 2 spot-check. The Gate 2 packet pointed the architect at the status lines of one 277CA file and noted that it has no oracle. The record of that gate holds the architect's acceptances and does not mention a spot-check of a 277CA file. No record says that one was done, or that anyone with X12 or billing experience checked these files: UNKNOWN. | `decisions/M0.md`; `docs/SPEC.md`; `docs/gate-2-packet.md`; `decisions/gate-2.md`; `tests/x12/test_render_277ca.py` |
 | The labels (root cause and route) | Written by a non-biller with AI help. Nobody with billing experience has certified them. STATED by the author and not independently verified: they were written without reading the agent, its tools or its prompts. | `data/labels_card.md`; `decisions/28.md` |
 | The code-to-class mapping | Every row is an inference by a non-biller with AI help. | `data/labels_card.md`; `decisions/M0.md` |
 | Code review | The harness asks for a verdict on each story's pull request from a separate AI reviewer agent, not from a person. The verdict is a comment on the pull request. | `docs/HARNESS_DESIGN.md`; `docs/HARNESS.md` |
@@ -97,8 +97,10 @@ From `docs/SPEC.md` §12 and `decisions/M0.md`:
 - **No conformance with the X12 implementation guides (TR3).** The files are a teaching subset; the guides were not available to this build (`docs/X12_SUBSET.md`).
 - **No accuracy on real-world remits.** Everything is synthetic: the provider (TeleHealthSH), the payers (SH Plan A, B and C), their rules, the patients and the claims are invented. There are no real payer rules, claims, remits or PHI here.
 - **No operational savings.** Dollars at stake is not a forecast of what an appeal recovers (`data/labels_card.md`).
-- **Not for production or real claims.** The agent takes no action, and nothing here writes appeal letters, checks eligibility or posts payments.
+- **Not for production or real claims.** The agent takes no action. There is no live payer or clearinghouse here, and no real codes beyond the public code sets.
+- **Nothing beyond triage.** No appeal letters, and no eligibility, payment posting, underpayment detection or prior auth workflows.
 - **No endorsement by X12.** The code descriptions in `data/codes/` are this project's own short wording, not X12 text, and no CPT codes are used (`decisions/M0.md`, `decisions/gate-1.md`).
+- **No result without its size.** Results are reported with the corpus size and split beside them.
 
 ## Credit
 

@@ -71,7 +71,7 @@ It builds static pages into `viewer/` from the same recordings, then serves them
 
 Unlike `make demo`, the pages leave a patient's birth date, sex and address out of the tool results they show, and each call that had something left out says so. A provider's address stays (`decisions/100.md`).
 
-A test compares the committed pages with a fresh build (`tests/scoring/test_viewer.py`). `decisions/m3-close.md` records that, when it was written, only the build half of this command had been run and the serve half had not.
+A test compares the committed pages with a fresh build (`tests/scoring/test_viewer.py`). `decisions/m3-close.md` records that, when it was written, only the build step of this command had been run and the serve step had not.
 
 ## `make score`: the scorer
 
@@ -107,10 +107,13 @@ uv run triage audit verify
 
 From `docs/SPEC.md` §12 and `decisions/M0.md`:
 
-- No conformance with the X12 implementation guides (TR3). The files are a teaching subset.
-- No accuracy on real-world remits. Everything is synthetic: the provider, the payers, their rules, the patients and the claims are invented.
-- No operational savings. Dollars at stake is not a forecast of what an appeal recovers.
-- Not for production or real claims. The agent takes no action.
+- **No conformance with the X12 implementation guides (TR3).** The files are a teaching subset.
+- **No accuracy on real-world remits.** Everything is synthetic: the provider, the payers, their rules, the patients and the claims are invented.
+- **No operational savings.** Dollars at stake is not a forecast of what an appeal recovers.
+- **Not for production or real claims.** The agent takes no action. There is no live payer or clearinghouse here, and no real codes beyond the public code sets.
+- **Nothing beyond triage.** No appeal letters, and no eligibility, payment posting, underpayment detection or prior auth workflows.
+- **No endorsement by X12.** The code descriptions in `data/codes/` are this project's own short wording, not X12 text, and no CPT codes are used (`decisions/M0.md`, `decisions/gate-1.md`).
+- **No result without its size.** Results are reported with the corpus size and split beside them.
 
 ## Credit
 
