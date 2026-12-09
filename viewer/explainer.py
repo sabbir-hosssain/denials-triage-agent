@@ -630,6 +630,7 @@ moves a rate by about {round(100 / result.test_n)} points.</p>
 
 
 def _reading(result: Result) -> str:
+    # "Spent", "tuned on dev" and "saturated" are results/report.md Limits (decisions/108.md names the sources).
     agent, base = result.route[("agent", "dev")], result.route[("baseline", "dev")]
     return f"""<section id="reading">
 <h2>{esc(SECTIONS[5][1])}</h2>
@@ -652,6 +653,8 @@ one that is correct.</li>
 
 
 def _how_built(records: Records, gates: Sequence[Gate]) -> str:
+    # Sources of the prose below are named in decisions/108.md: the gate summaries are rows of decisions/gate-1.md,
+    # gate-2.md and gate-3.md; the roles are .claude/agents/ and docs/HARNESS_DESIGN.md; lanes are CLAUDE.md.
     total = sum(g.minutes for g in gates)
     spend = sum((g.spend for g in gates), Decimal(0))
     return f"""<section id="how-built">
