@@ -790,3 +790,91 @@ def test_the_decision_record_has_the_three_stated_rulings() -> None:
     assert record.count("STATED") >= 3
     for ruling in ("No JavaScript", "Dispatched by the local Claude Code orchestrator", "README.md gets one link line"):
         assert ruling in record
+
+
+# ---------------------------------------------------------------- issue #110: each figure tied to its own value
+
+
+def agent_and_baseline(key: str, split: str) -> tuple[str, str]:
+    return fraction(scores("agent", split)[key]), fraction(scores("baseline", split)[key])
+
+
+def expected_sentences() -> dict[str, list[str]]:
+    """Per section, the sentences of the prose that carry a figure, each with its own value worked out from the
+    source files (the report, the scenario specs, the records snapshot, the gate records), not from the page."""
+    gained, total = margin_dollars()
+    k, test, dev = len(margin_ids()), n_of("test"), n_of("dev")
+    root_agent, root_base = agent_and_baseline("root_cause_top1", "test")
+    route_agent, route_base = agent_and_baseline("route_accuracy", "dev")
+    variance = REPORT["variance"]
+    gates = gate_rows()
+    minutes, spend = sum(g[2] for g in gates), sum((g[3] for g in gates), Decimal(0))
+    merged = sum(1 for p in RECORDS["pulls"] if p["merged_at"])
+    verdicts = [v["verdict"] for p in RECORDS["pulls"] for v in p["verdicts"]]
+    return {
+        "corpus": [f"The corpus is {len(SPECS)} synthetic scenarios, {dev} in the dev split and {test} in the test split."],
+        "result": [
+            f"agent's whole margin over the baseline is {k} routes",
+            f"On the other {test - k} test scenarios",
+            f"The margin is {gained} of the {total} dollars at stake.",
+            f"Root cause is a tie ({root_agent} for the agent, {root_base} for the baseline)",
+            (f"each test scenario had {variance['runs_per_scenario']} runs, and its answers did not change on "
+             f"{variance['scenarios_stable']['all'][0]} of {test} test scenarios."),
+            f"moves a rate by about {round(100 / test)} points.",
+        ],
+        "reading": [f"route accuracy there is {route_agent} against the baseline's {route_base}"],
+        "how-built": [
+            f"Time and money: {minutes} minutes and ${spend} of Console spend",
+            f"{merged} merged in the records snapshot",
+            f"{len(verdicts)} reviewer verdicts, {verdicts.count('changes-requested')} of them asking for changes",
+        ],
+        "limits": [f"The margin is {k} routes on a small test split"],
+    }  # fmt: skip
+
+
+def missing_sentences(texts: dict[str, str]) -> list[str]:
+    return [f"{sid}: {s}" for sid, found in expected_sentences().items() for s in found if s not in texts[sid]]
+
+
+def section_texts() -> dict[str, str]:
+    page = doc()
+    return {sid: page.sections[sid].text for sid in expected_sentences()}
+
+
+def test_each_figure_in_the_prose_is_its_own_value_worked_out_from_the_source_files() -> None:
+    assert missing_sentences(section_texts()) == []
+
+
+def test_a_sentence_with_another_figure_of_the_pool_is_found_missing() -> None:
+    """Each wrong value is a figure the shared pool accepts, put in the sentence of another figure."""
+    texts = section_texts()
+    gained, total = margin_dollars()
+    stable = REPORT["variance"]["scenarios_stable"]["all"][0]
+    gates = gate_rows()
+    cases = [  # (section, the sentence start, the right figure, a wrong figure the pool accepts)
+        ("how-built", "Time and money: {} minutes", str(sum(g[2] for g in gates)), str(gates[0][2])),
+        ("result", "The margin is {} of the", str(gained), str(total)),
+        ("result", "did not change on {} of", str(stable), str(n_of("dev"))),
+        ("corpus", "The corpus is {} synthetic", str(len(SPECS)), str(n_of("dev"))),
+        ("limits", "The margin is {} routes on a small", str(len(margin_ids())), str(len(margin_ids()) + 1)),
+    ]  # fmt: skip
+    for sid, template, right, wrong in cases:
+        good = template.format(right)
+        assert good in texts[sid], good
+        assert right != wrong
+        edited = {**texts, sid: texts[sid].replace(good, template.format(wrong))}
+        assert missing_sentences(edited), f"{sid}: {template} with {wrong} passes"
+
+
+# ---------------------------------------------------------------- issue #110: the tool results start collapsed
+
+
+def test_the_tool_results_are_collapsed_and_the_input_and_citations_stay_visible() -> None:
+    raw = PAGE.read_text()
+    panels = re.split(r'<li class="step">', raw)[1:-1]  # the last step is the proposal
+    assert len(panels) == len(trace()["tool_calls"])
+    for panel in panels:
+        assert panel.count("<details") == 1 and "<details open" not in panel
+        outside = re.sub(r"<details.*?</details>", " ", panel, flags=re.DOTALL)
+        assert "<p>Input</p>" in outside
+        assert "The proposal cites this call in:" in outside or "The proposal does not cite this call." in outside
