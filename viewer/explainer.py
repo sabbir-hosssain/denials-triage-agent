@@ -475,7 +475,7 @@ def _step_panel(at: int, total: int, step: Step) -> str:
         f'<div class="step-panel" id="step-{at}-panel">\n'
         f"<h3>Step {at} of {total}: {_code(step.tool)} <span class=\"gist\">({_code(step.call_id)})</span></h3>\n"
         f"<p>Input</p>\n{step.input_html}"
-        f"<details open><summary>Result{esc(flag)}</summary>\n{step.output_html}</details>\n"
+        f"<details><summary>Result{esc(flag)}</summary>\n{step.output_html}</details>\n"
         f"{step.note_html}{_statements(step)}</div>\n"
     )
 
